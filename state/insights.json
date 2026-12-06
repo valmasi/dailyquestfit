@@ -1,19 +1,19 @@
 {
- "at": "2026-12-06T13:17+00:00",
+ "at": "2026-12-06T18:01+00:00",
  "ours": [],
  "rival": {
   "handle": "@Workout4D",
   "subscribers": 4880000,
-  "videos_total": 3895,
-  "median_views": 5168,
-  "median_likes_per_1k": 23.6,
+  "videos_total": 3897,
+  "median_views": 5200,
+  "median_likes_per_1k": 24.6,
   "median_comments_per_1k": 0.23,
   "median_seconds": 19,
   "shorts_in_last": "35 of 50",
   "top": [
    {
     "title": "Can You Actually Flatten Your Belly in Bed? Let's Try This 🤫💕 #fitness #lazyworkout #shorts",
-    "views": 16767,
+    "views": 16770,
     "likes_per_1k": 15.2,
     "comments_per_1k": 0.06,
     "seconds": 19,
@@ -22,7 +22,7 @@
    },
    {
     "title": "Armpit Fat Shrinks While You Lie Down",
-    "views": 14276,
+    "views": 14279,
     "likes_per_1k": 21.9,
     "comments_per_1k": 0.14,
     "seconds": 19,
@@ -31,7 +31,7 @@
    },
    {
     "title": "Flabby Underarms Firm Up Standing In Your Kitchen-P2",
-    "views": 12791,
+    "views": 12793,
     "likes_per_1k": 24.9,
     "comments_per_1k": 0.31,
     "seconds": 19,
@@ -40,7 +40,7 @@
    },
    {
     "title": "Flatter Belly Under Your Sweater",
-    "views": 12016,
+    "views": 12074,
     "likes_per_1k": 22.1,
     "comments_per_1k": 0.17,
     "seconds": 19,
@@ -49,7 +49,7 @@
    },
    {
     "title": "Your Waist Changes In 18 Minutes - Standing Chair Sculpt For Belly & Love Handles",
-    "views": 11258,
+    "views": 11262,
     "likes_per_1k": 17.6,
     "comments_per_1k": 0.44,
     "seconds": 13,
@@ -58,16 +58,25 @@
    },
    {
     "title": "Saggy Upper Arms Tighten With Bottles",
-    "views": 9738,
-    "likes_per_1k": 20.4,
+    "views": 9784,
+    "likes_per_1k": 20.3,
     "comments_per_1k": 0.51,
     "seconds": 19,
     "hour_utc": 21,
     "published": "2026-11-30"
    },
    {
+    "title": "Back Rolls Smooth Out Before You Get Up",
+    "views": 8802,
+    "likes_per_1k": 20.8,
+    "comments_per_1k": 0.11,
+    "seconds": 19,
+    "hour_utc": 21,
+    "published": "2026-12-04"
+   },
+   {
     "title": "Too Cold To Leave Bed Full Body",
-    "views": 8634,
+    "views": 8637,
     "likes_per_1k": 19.3,
     "comments_per_1k": 0.23,
     "seconds": 19,
@@ -75,31 +84,22 @@
     "published": "2026-11-26"
    },
    {
-    "title": "Back Rolls Smooth Out Before You Get Up",
-    "views": 8617,
-    "likes_per_1k": 20.5,
-    "comments_per_1k": 0.12,
-    "seconds": 19,
-    "hour_utc": 21,
-    "published": "2026-12-04"
-   },
-   {
-    "title": "Your Hip Dips Aren't The Problem - 15 Min Lower Body Sculpt",
-    "views": 8363,
-    "likes_per_1k": 20.1,
-    "comments_per_1k": 0.0,
-    "seconds": 13,
-    "hour_utc": 17,
-    "published": "2026-11-17"
-   },
-   {
     "title": "Heavy Thighs Slim Down Lying Flat",
-    "views": 7891,
-    "likes_per_1k": 20.9,
+    "views": 7971,
+    "likes_per_1k": 21.0,
     "comments_per_1k": 0.25,
     "seconds": 19,
     "hour_utc": 21,
     "published": "2026-12-02"
+   },
+   {
+    "title": "Day 3 Of 6 One Pillow, Smoother Thighs",
+    "views": 7882,
+    "likes_per_1k": 41.4,
+    "comments_per_1k": 0.25,
+    "seconds": 62,
+    "hour_utc": 17,
+    "published": "2026-11-25"
    }
   ],
   "upload_hours": [

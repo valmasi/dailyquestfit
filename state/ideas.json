@@ -44,6 +44,51 @@
    "test": "Analyze YouTube Studio relative retention curves specifically between second 15 and 22 to confirm a flatter retention slope with reduced drop-off.",
    "day": "2026-12-06",
    "status": "new"
+  },
+  {
+   "idea": "Add an animated Boss HP Bar at the screen header that visibly chunks down on each completed rep and shatters with a victory sound effect on rep 10.",
+   "where": "canvas engine",
+   "why": "Gamers possess strong completion bias tied to defeating health bars, creating immediate visual incentive to stay through the final rep rather than swiping early.",
+   "effort": "S",
+   "test": "A/B test across 10 consecutive uploads to measure whether Average Percentage Viewed (APV) increases, specifically analyzing retention drop-off between reps 7 and 10.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Replace generic 'Comment DONE' prompts with a single-letter branch poll: 'Vote our next dungeon buff: [A] Grip Strength or [B] Core Stability — comment A or B.'",
+   "where": "script writer / comments",
+   "why": "Reduces cognitive friction for engagement from an open-ended response to a low-effort binary decision while granting audience agency over future content.",
+   "effort": "S",
+   "test": "Track comments per 1,000 views on 10 polling Shorts versus our trailing baseline median comments per 1,000 views.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Embed a 2-frame secret rune symbol during rep 5 with a brief visual banner: 'Secret rune spotted — pause to decode for bonus XP.'",
+   "where": "canvas engine",
+   "why": "Appeals to gamer completionist culture and hunting for hidden Easter eggs, prompting deliberate pauses, rewinds, and repeated viewing loops.",
+   "effort": "S",
+   "test": "Compare view-to-rewatch ratio and audience retention spikes over 100% around rep 5 against baseline uploads without the hidden frame.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Structure uploads into numbered weekly campaigns (e.g., 'Dungeon Floor 4 of 7') with pinned comment links routing directly to the next and previous floor quests.",
+   "where": "series / upload / comments",
+   "why": "Transforms standalone workout clips into an episodic RPG progression run, creating habituation and multi-video binge behavior among subscribers.",
+   "effort": "M",
+   "test": "Monitor channel-level returning viewer percentage and click-through rates on pinned comment links across a complete 7-day campaign.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Implement an escalating rhythm combo meter (Good, Great, Perfect, S-Rank) that pitches up phonk-aligned arcade audio chimes with each rep completed on tempo.",
+   "where": "sound / canvas engine",
+   "why": "Leverages rhythm-game dopamine loops (like Beat Saber or DDR) where auditory escalation keeps viewers tuned in to hear the final S-Rank fanfare.",
+   "effort": "M",
+   "test": "Inspect second-by-second retention curves during the active exercise segment (seconds 8 to 20) to detect flatter retention lines compared to baseline.",
+   "day": "2026-12-06",
+   "status": "new"
   }
  ]
 }
