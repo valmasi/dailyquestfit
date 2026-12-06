@@ -29,7 +29,7 @@
   {
    "name": "file under 60 MB",
    "ok": true,
-   "detail": "13.1 MB",
+   "detail": "13.0 MB",
    "block": true
   },
   {
@@ -53,25 +53,25 @@
   {
    "name": "no black frames",
    "ok": true,
-   "detail": "min mean luminance 18.8",
+   "detail": "min mean luminance 17.6",
    "block": true
   },
   {
    "name": "no frozen stretch over 2 s",
    "ok": true,
-   "detail": "longest still 0.75s",
+   "detail": "longest still 0.50s",
    "block": true
   },
   {
    "name": "frame 0 is the thumbnail (busy, bright)",
    "ok": true,
-   "detail": "std 43, mean 67",
+   "detail": "std 44, mean 67",
    "block": true
   },
   {
    "name": "thumbnail 1080x1920 under 2 MB",
    "ok": true,
-   "detail": "(1080, 1920), 298 kB",
+   "detail": "(1080, 1920), 297 kB",
    "block": true
   },
   {
@@ -83,13 +83,13 @@
   {
    "name": "speech matches script (WER <= 12%)",
    "ok": true,
-   "detail": "WER 0%: heard 'Stop flaring your elbows like a rookie.  Daily Quest, 10 clean push-ups.  Keep body straight. Tuck elbows 45 degrees.  Drop chest near the floor.  Scan, chest and triceps activated.  At the top of a p'",
+   "detail": "WER 2%: heard 'Stop flaring your elbows like a rookie.  Daily Quest, 10 clean push-ups.  Keep body straight. Tuck elbows 45 degrees.  Drop chest near the floor.  Scan, chest and triceps activated.  At the top of the'",
    "block": true
   },
   {
    "name": "captions in sync with speech (median <= 0.25 s)",
    "ok": true,
-   "detail": "median 0.05s over 46/51 words",
+   "detail": "median 0.05s over 45/51 words",
    "block": true
   },
   {
@@ -113,7 +113,7 @@
   {
    "name": "AI viewer: overall >= 75, correct form, no bad glitches",
    "ok": true,
-   "detail": "{\"hook_score\": 88, \"muscle_info_clear\": 85, \"form_correct\": true, \"form_notes\": \"Plank alignment is maintained throughout with a straight spine, neutral neck, and proper depth to near floor level with controlled tempo.\", \"glitch_severity\": 2, \"glitches\": [\"00:03 - Character body is awkwardly occluded/cut off behind the Quest pop-up window.\", \"00:15 - Muscle scan UI box dims and cuts out abruptly when the scan line passes.\", \"00:21 - Quest Complete overlay card directly covers character's head and torso.\"], \"readability\": 90, \"overall\": 84, \"fixes\": [\"Reposition the Quest Complete banner at 00:",
+   "detail": "{\"hook_score\": 80, \"muscle_info_clear\": 85, \"form_correct\": true, \"form_notes\": \"Clean push-up form: maintains neutral spine and pelvis alignment, achieves full range of motion, and keeps elbows tucked at roughly 45 degrees.\", \"glitch_severity\": 1, \"glitches\": [\"00:12 - Minor alignment seam visible at the neck/deltoid boundary during the anatomical muscle scan transition.\"], \"readability\": 90, \"overall\": 84, \"fixes\": [\"Increase font size and contrast for the secondary muscle list under the main muscle scan header.\", \"Add an angle overlay or arrow graphic at 00:07 to visually demonstrate the 45",
    "block": true
   }
  ]

@@ -91,7 +91,7 @@ function frameIndex(p) {
 function drawSprite(kind, idx, alpha = 1, clipX = null) {
   const e = S.ex, im = IMG[`${kind}_${idx}`]; if (!im) return;
   const s = e.scale, x = e.cx - e.ux * s, y = e.floor - e.uy * s;
-  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.save(); ctx.globalAlpha *= alpha;     // multiply: the frame fades the whole character via the outer alpha
   if (clipX !== null) { ctx.beginPath(); ctx.rect(0, 0, clipX, H); ctx.clip(); }
   ctx.drawImage(im, x, y, im.width * s, im.height * s);
   ctx.restore();
