@@ -26,3 +26,5 @@ Read docs/ARCHITECTURE.md first. Run everything with `.venv\Scripts\python` (Win
   the title must name the exercise, the description's first line carries one exact search phrase, tags lead with
   phrases; every upload gets an English caption track from the narration (search-indexed). dqf.insights.brainstorm
   adds 5 engagement ideas a day to state/ideas.json / docs/IDEAS.md for the daily improvement task to build.
+- Boss HP bar (2026-12-06): the quest tracker is a boss fight (dqf/spec.py BOSSES, or quest.boss in the episode,
+  max 14 chars). Bosses are lazy-habit villains only: never body parts, fat or body-shaming.

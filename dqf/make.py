@@ -41,6 +41,7 @@ def layout(ep, durs, max_rep=1.65):
 def cues(sp):
     c = [{"name": "whoosh", "t": sp["hook"]["t1"] - .2}, {"name": "quest", "t": sp["quest"]["t0"]}]
     c += [{"name": "coin", "t": b, "k": i} for i, (a, b) in enumerate(sp["reps"])]
+    if sp["quest"].get("boss"): c += [{"name": "shatter", "t": sp["reps"][-1][1], "g": .8}]     # the boss bar breaks
     c += [{"name": "scan", "t": sp["scan"]["t0"]}]
     if sp.get("fact"): c += [{"name": "chime", "t": sp["fact"]["t0"]}]
     c += [{"name": "stamp", "t": sp["outro"]["t0"]}, {"name": "levelup", "t": sp["outro"]["t0"] + .4}]

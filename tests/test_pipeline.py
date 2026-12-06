@@ -92,3 +92,22 @@ def test_writer_seo_rules():
     assert any("search phrase" in e for e in writer.check({**ok, "description": "Ten reps.\npush-up form"}, ex, None, kw))
     assert any("name the exercise" in e for e in writer.check({**ok, "title": "LV.1 Chest → LV.99 Chest"}, ex, None, kw))
     assert any("cta" in e for e in writer.check({**ok, "cta": "Subscribe for more"}, ex, None, kw))
+
+
+def test_boss_name_is_stable_short_and_overridable():
+    a = spec.boss_name({"id": "20261208-16-squat"})
+    assert a == spec.boss_name({"id": "20261208-16-squat"}) and a in spec.BOSSES
+    assert all(len(b) <= 14 for b in spec.BOSSES)
+    assert spec.boss_name({"id": "x", "quest": {"boss": "Lag Lord"}}) == "LAG LORD"
+    assert spec.boss_name({"id": "x", "quest": {"boss": "A" * 20}}) in spec.BOSSES     # too long for the HUD
+    banned = ("FAT", "BELLY", "FLAB", "LOVE HANDLE")
+    assert not any(w in b for b in spec.BOSSES for w in banned)
+
+
+def test_boss_bar_shatters_on_the_last_rep():
+    sp = {"hook": {"t1": 2.0}, "quest": {"t0": 2.05, "boss": "SOFA GOLEM"}, "reps": [[5, 6.4], [6.4, 7.8]],
+          "scan": {"t0": 5.5}, "fact": None, "outro": {"t0": 7.85, "sub": 9.5}}
+    c = make.cues(sp)
+    assert [x["t"] for x in c if x["name"] == "shatter"] == [7.8]
+    sp["quest"].pop("boss")
+    assert not any(x["name"] == "shatter" for x in make.cues(sp))

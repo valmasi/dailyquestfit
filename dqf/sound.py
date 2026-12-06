@@ -160,6 +160,16 @@ def stamp():
     return norm(out, .9)
 
 
+def shatter():
+    """The boss HP bar breaks on the last rep: a glassy crack (bright filtered noise + falling sparkle tones)."""
+    out = np.zeros(int(.9 * R)); rng = np.random.default_rng(13)
+    n = int(.5 * R); add(out, hp(rng.standard_normal(n), 3500) * dec(n, .07), 0, .8)
+    for k, m in enumerate((100, 96, 103, 98, 105)):
+        n = int(.25 * R); add(out, np.sin(2 * np.pi * midi(m) * _t(n)) * dec(n, .06), .02 + k * .05, .35)
+    add(out, kick808(.35, 120, 50, 3), 0, .5)
+    return norm(out, .6)
+
+
 # ---------- mix ----------
 def _env(x, win=.08):
     k = max(1, int(win * R)); e = np.sqrt(np.convolve(x ** 2, np.ones(k) / k, mode="same")); return e
@@ -179,7 +189,7 @@ def mix(duration, voice_wav, cues, rep, seed, intro, outro_at, out_wav, lufs=-14
     duck = signal.sosfilt(_sos("lowpass", 6), duck)
     m = m[:n] * duck[: len(m)]
     fx = np.zeros(n)
-    lib = {"whoosh": whoosh, "quest": quest_open, "scan": scan_sweep, "chime": chime, "levelup": level_up, "stamp": stamp}
+    lib = {"whoosh": whoosh, "quest": quest_open, "scan": scan_sweep, "chime": chime, "levelup": level_up, "stamp": stamp, "shatter": shatter}
     for c in cues:
         x = coin(c.get("k", 0)) if c["name"] == "coin" else lib[c["name"]]()
         add(fx, x, c["t"], c.get("g", 1.0))

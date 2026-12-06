@@ -45,6 +45,19 @@ def web_copies(ex_id, build="lv99"):
     return w
 
 
+# Boss HP bar (2026-12-06, idea backlog): the reps drain a boss's HP, the last rep shatters the bar. Gamer-only
+# villains (lazy habits, not body parts): no body-shaming, no fat or health claims. Max 14 chars to fit the HUD.
+BOSSES = ["SOFA GOLEM", "AFK WRAITH", "LAG SPIKE", "SNOOZE DRAGON", "DESK GOBLIN", "COUCH LICH", "SCROLL HYDRA", "IDLE SLIME"]
+
+
+def boss_name(ep):
+    """The episode's own boss (quest.boss) or a stable pick by episode id, so re-renders keep the same boss."""
+    b = (ep.get("quest", {}).get("boss") or "").strip().upper()
+    if b and len(b) <= 14: return b
+    key = str(ep.get("id") or ep.get("title") or "")
+    return BOSSES[sum(key.encode()) % len(BOSSES)]
+
+
 def build(ep, voice=None):
     """ep: episode dict. voice: {"words": [{"w","t0","t1"}], "duration": s} from dqf.voice (optional)."""
     ex = exercises()[ep["exercise"]]
@@ -69,7 +82,7 @@ def build(ep, voice=None):
         "hook": {"t1": T["hook_end"], "lines": ep["hook"]["lines"], "lv_before": "LV. 1", "lv_after": "LV. 99"},
         "quest": {"t0": T["hook_end"] + .05, "t1": T["reps_start"] - .1, "objective": ep["quest"]["objective"],
                   "detail": ep["quest"]["detail"], "reward": ep["quest"]["reward"], "penalty": ep["quest"].get("penalty", ""),
-                  "short": ep["quest"]["short"]},
+                  "short": ep["quest"]["short"], "boss": boss_name(ep)},
         "reps": reps,
         "scan": {"t0": T["scan"][0], "t1": T["scan"][1], "primary": ep["scan"]["primary"], "secondary": ep["scan"].get("secondary", "")},
         "fact": ({"t0": T["fact"][0], "t1": T["fact"][1], "lines": ep["fact"]["lines"], "source": ep["fact"].get("source_short", "")}

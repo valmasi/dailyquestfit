@@ -179,18 +179,56 @@ function questWindow(t) {
   ctx.restore();
 }
 
+// Boss HP bar (2026-12-06): each finished rep chunks the boss's HP (hit flash + shake, a pale "damage lag" bar
+// catches up), the last rep shatters the bar and the HUD says BOSS DEFEATED. Without quest.boss: the old progress bar.
 function tracker(t, rs) {
-  const q = S.quest; if (t < q.t1 + .3 || t > S.outro.t0 + .2) return;
-  const a = easeOut(win(t, q.t1 + .3, q.t1 + .7));
-  const done = Math.min(S.reps.length, Math.max(0, rs.i));
-  ctx.save(); ctx.globalAlpha = a;
-  panel(60, 200, 600, 112, { fill: 'rgba(6,16,34,.78)' });
-  text('DAILY QUEST', 92, 246, { size: 30, fam: 'Orbitron', wt: 800, fill: C.cyan, align: 'left', name: 'trk_title' });
-  text(`${q.short} ${done}/${S.reps.length}`, 92, 294, { size: 44, fam: 'Rajdhani', wt: 700, fill: C.white, align: 'left', name: 'trk_obj' });
-  // progress bar
-  const px = 400, pw = 230, f = (done + (rs.i >= 0 && rs.i < S.reps.length ? rs.p : 0)) / S.reps.length;
-  rr(px, 270, pw, 22, 11); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill();
-  rr(px, 270, Math.max(22, pw * f), 22, 11); ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 16; ctx.fill();
+  const q = S.quest, n = S.reps.length, boss = q.boss, tEnd = n ? S.reps[n - 1][1] : 0;
+  const tOff = boss ? S.outro.t0 + 1.0 : S.outro.t0 + .2;
+  if (t < q.t1 + .3 || t > tOff) return;
+  const a = easeOut(win(t, q.t1 + .3, q.t1 + .7)) * (boss ? 1 - clamp((t - (tOff - .3)) / .3) : 1);
+  const done = Math.min(n, Math.max(0, rs.i));
+  // time since the latest finished rep (the hit)
+  let hitD = 9; for (let i = 0; i < n; i++) { const d = t - S.reps[i][1]; if (d >= 0 && d < hitD) hitD = d; }
+  const shake = boss && hitD < .22 ? Math.sin(hitD * 120) * 7 * (1 - hitD / .22) : 0;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(shake, 0);
+  panel(60, 200, 600, 112, { fill: 'rgba(6,16,34,.78)', stroke: boss ? C.red : C.cyan, glow: boss ? C.red : C.cyan });
+  const px = 400, pw = 230;
+  if (!boss) {
+    text('DAILY QUEST', 92, 246, { size: 30, fam: 'Orbitron', wt: 800, fill: C.cyan, align: 'left', name: 'trk_title' });
+    text(`${q.short} ${done}/${n}`, 92, 294, { size: 44, fam: 'Rajdhani', wt: 700, fill: C.white, align: 'left', name: 'trk_obj' });
+    const f = (done + (rs.i >= 0 && rs.i < n ? rs.p : 0)) / n;
+    rr(px, 270, pw, 22, 11); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill();
+    rr(px, 270, Math.max(22, pw * f), 22, 11); ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 16; ctx.fill();
+    ctx.restore(); return;
+  }
+  const dead = t >= tEnd, dd = t - tEnd;
+  text('BOSS: ' + boss, 92, 246, { size: 30, fam: 'Orbitron', wt: 800, fill: C.red, align: 'left', maxW: 540, name: 'trk_title' });
+  if (dead) text('BOSS DEFEATED', 92, 294, { size: 44, fam: 'Rajdhani', wt: 700, fill: C.gold, align: 'left', glow: 'rgba(255,201,74,.7)', name: 'trk_obj' });
+  else text(`${q.short} ${done}/${n}`, 92, 294, { size: 44, fam: 'Rajdhani', wt: 700, fill: C.white, align: 'left', maxW: 290, name: 'trk_obj' });
+  const by = 262, bh = 30;
+  if (!dead) {
+    const hp = 1 - done / n, lag = hitD < .45 ? Math.min(1, hp + (1 / n) * (1 - easeOut(clamp((hitD - .12) / .33)))) : hp;
+    rr(px, by, pw, bh, 6); ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fill();
+    if (lag > hp) { rr(px, by, pw * lag, bh, 6); ctx.fillStyle = 'rgba(255,230,230,.85)'; ctx.fill(); }
+    if (hp > 0) {
+      ctx.save(); rr(px, by, Math.max(12, pw * hp), bh, 6);
+      const g = ctx.createLinearGradient(0, by, 0, by + bh); g.addColorStop(0, '#ff7a6a'); g.addColorStop(1, '#c4102a');
+      ctx.fillStyle = hitD < .1 ? '#fff' : g; ctx.shadowColor = C.red; ctx.shadowBlur = 18; ctx.fill(); ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(6,10,19,.75)'; ctx.lineWidth = 3;       // one notch per rep
+    for (let i = 1; i < n; i++) { ctx.beginPath(); ctx.moveTo(px + pw * i / n, by + 3); ctx.lineTo(px + pw * i / n, by + bh - 3); ctx.stroke(); }
+    rr(px, by, pw, bh, 6); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.stroke();
+  } else if (dd < 1.0) {
+    // the frame of the bar bursts into shards that fly out and fall
+    for (let k = 0; k < 12; k++) {
+      const sx = px + pw * (k + .5) / 12, vx = (rnd(k + 40) - .5) * 520, vy = -120 - rnd(k + 60) * 260;
+      const x = sx + vx * dd, y = by + bh / 2 + vy * dd + 900 * dd * dd, r = dd * (rnd(k + 80) - .5) * 14;
+      ctx.save(); ctx.globalAlpha = a * (1 - clamp((dd - .5) / .5)); ctx.translate(x, y); ctx.rotate(r);
+      ctx.fillStyle = k % 3 ? C.red : '#fff'; ctx.shadowColor = C.red; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.moveTo(-10, -9); ctx.lineTo(12, -4); ctx.lineTo(4, 11); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    if (dd < .2) { ctx.save(); ctx.globalAlpha = a * (1 - dd / .2); ctx.fillStyle = '#fff'; rr(px - 10, by - 10, pw + 20, bh + 20, 10); ctx.fill(); ctx.restore(); }
+  }
   ctx.restore();
 }
 

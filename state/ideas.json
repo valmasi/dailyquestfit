@@ -52,7 +52,9 @@
    "effort": "S",
    "test": "A/B test across 10 consecutive uploads to measure whether Average Percentage Viewed (APV) increases, specifically analyzing retention drop-off between reps 7 and 10.",
    "day": "2026-12-06",
-   "status": "new"
+   "status": "done",
+   "done": "2026-12-06",
+   "note": "Built in the existing quest tracker: a named gamer-villain boss (dqf/spec.py BOSSES or quest.boss), HP chunks per rep with hit flash/shake/damage-lag bar, shatters + BOSS DEFEATED + glass SFX on the last rep. QA PASSED, AI viewer 85."
   },
   {
    "idea": "Replace generic 'Comment DONE' prompts with a single-letter branch poll: 'Vote our next dungeon buff: [A] Grip Strength or [B] Core Stability — comment A or B.'",
