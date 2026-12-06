@@ -1,7 +1,7 @@
 """Learning loop: pull numbers for published Shorts and steer the angle mix toward what works.
 
-Score per video (once it is 48 h old) = 0.5 * reach (views vs the channel median) + 0.35 * average % viewed
-+ 0.15 * engagement (likes+comments+shares per 100 views). Angles are chosen by Thompson-style sampling
+Score per video (once it is 48 h old) = 0.4 * reach (views vs the channel median) + 0.25 * average % viewed
++ 0.2 * engaged share (views that did not swipe away) + 0.15 * engagement (likes+comments+shares per 100 views). Angles are chosen by Thompson-style sampling
 over their scores, with a floor so every angle keeps being tested. Numbers go to state/metrics.json;
 docs/GROWTH.md is written by the weekly review task, not here.
 """
@@ -26,13 +26,15 @@ def update(hist):
         m[v] = {"id": e["id"], "angle": e.get("angle"), "exercise": e.get("exercise"), "title": e.get("title"),
                 "views": s.get("viewCount", 0), "likes": s.get("likeCount", 0), "comments": s.get("commentCount", 0),
                 "avg_pct": a.get("averageViewPercentage"), "shares": a.get("shares", 0), "subs": a.get("subscribersGained", 0),
+                "engaged": (a["engagedViews"] / a["views"]) if a.get("engagedViews") and a.get("views") else None, "look": e.get("look"),
                 "at": str(core.today())}
     med = statistics.median([x["views"] for x in m.values()] or [1]) or 1
     for x in m.values():
         reach = min(3, x["views"] / med) / 3
         watch = min(1.5, (x["avg_pct"] or 50) / 100) / 1.5
         eng = min(1, (x["likes"] + x["comments"] + x.get("shares", 0)) / max(1, x["views"]) * 100 / 8)
-        x["score"] = round(.5 * reach + .35 * watch + .15 * eng, 3)
+        stay = x.get("engaged") if x.get("engaged") is not None else .5      # Shorts: not swiping away is the first gate
+        x["score"] = round(.4 * reach + .25 * watch + .2 * stay + .15 * eng, 3)
     core.save(METRICS, m)
     core.log(f"learning: {len(m)} videos scored")
     return m

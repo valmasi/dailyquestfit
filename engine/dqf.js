@@ -282,15 +282,15 @@ function hookScene(t, alpha = 1, inVideo = false) {
   ctx.restore();
   // figures
   const z = 1 + .03 * Math.sin(t * 2.2);
-  const fig = (im, cx, hgt, filt, glow) => {
-    if (!im) return; const s = hgt / im.height, w = im.width * s;
+  const fig = (im, cx, hgt, filt, glow, maxW) => {      // height-led, but a wide gag pose must not cross the split line
+    if (!im) return; const s = Math.min(hgt / im.height, maxW / im.width); hgt = im.height * s; const w = im.width * s;
     ctx.save(); ctx.translate(cx, 1540); ctx.scale(z, z);
     if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 60; }
     if (filt) ctx.filter = filt;
     ctx.drawImage(im, -w / 2, -hgt, w, hgt); ctx.restore();
   };
-  fig(IMG.stand_lv1, 285, 1020, 'saturate(.35) brightness(.8)', null);
-  fig(IMG.stand_lv99, 800, 1080, 'saturate(1.15) brightness(1.06)', 'rgba(255,190,70,.9)');
+  fig(IMG.stand_lv1, 285, 1020, 'saturate(.6) brightness(.88)', null, 470);
+  fig(IMG.stand_lv99, 800, 1080, 'saturate(1.15) brightness(1.06)', 'rgba(255,190,70,.9)', 560);
   // split line
   ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.shadowColor = C.cyan; ctx.shadowBlur = 30;
   ctx.beginPath(); ctx.moveTo(585, 560); ctx.lineTo(495, 1700); ctx.stroke(); ctx.restore();

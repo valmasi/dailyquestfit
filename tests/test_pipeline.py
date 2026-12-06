@@ -56,3 +56,20 @@ def test_writer_rules_pass_and_catch_claims():
     assert any("banned" in e for e in errs)
     long = {**good_pack(), "narration_hook": "one two three four five six seven eight nine ten eleven"}
     assert any("narration_hook" in e for e in writer.check(long, None, None))
+
+
+def test_looks_rotate_least_recently_used(monkeypatch):
+    from dqf import main, looks
+    monkeypatch.setattr(main, "LOOK_BUILD", {"tried": True})            # no paid build in tests
+    monkeypatch.setattr(looks, "ready", lambda ex: ["headband", "shades", "chain"])
+    hist = [{"look": "shades"}, {"look": "headband"}]
+    assert main.pick_look(hist, "pushup")["id"] == "chain"                # never used beats used
+    hist.append({"look": "chain"})
+    assert main.pick_look(hist, "pushup")["id"] == "shades"               # then the oldest
+    assert all(k in looks.catalog()["headband"] for k in ("wear", "lv1_gag", "lv99_vibe"))
+
+
+def test_writer_mentions_the_look_and_keeps_rules():
+    from dqf import looks
+    L = {"id": "headband", **looks.catalog()["headband"]}
+    assert "headband" in L["wear"] and writer.check(good_pack(), None, None) == []

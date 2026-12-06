@@ -42,11 +42,11 @@ jobs:
           elif [ -n "${{ inputs.library }}" ]; then python -m dqf.main --library "${{ inputs.library }}";
           elif [ "${{ inputs.dry_run }}" = "true" ]; then python -m dqf.main --dry-run;
           else python -m dqf.main; fi
-      - name: Keep the state and any new library sprites
+      - name: Keep the state, new looks/sprites and the insights report
         if: always()
         run: |
           git config user.name "dailyquestfit-bot"; git config user.email "actions@users.noreply.github.com"
-          git add state assets/sprites/*/lv99/strip/web assets/sprites/*/lv99/strip/strip.json assets/sprites/*/lv99/*.json episodes/*/episode.json episodes/*/qa.json episodes/*/thumb.jpg || true
+          git add -A state assets docs episodes || true      # .gitignore keeps renders and big sprite PNGs out
           git commit -m "daily run $(date -u +%F)" || exit 0
           git stash --include-untracked || true      # leftovers from the render must not block the rebase
           git pull --rebase && git push

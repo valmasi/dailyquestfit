@@ -94,7 +94,7 @@ def choose_path(K):
     return list(path), [E[(a, b)] for a, b in zip(path, path[1:])]
 
 
-def build(ex_id, build_name="lv99", per_seg=5, pad=140):
+def build(ex_id, build_name="lv99", per_seg=5, pad=140, path=None):
     ex = exercises()[ex_id]
     d = core.ROOT / "assets/sprites" / ex_id / build_name
     meta = json.loads((d / "meta.json").read_text())
@@ -110,7 +110,8 @@ def build(ex_id, build_name="lv99", per_seg=5, pad=140):
             keys[k].append(_premul(_warp_affine(_load(d, k, i), M, (w, h))))
     out = d / "strip"; out.mkdir(exist_ok=True)
     for p in out.glob("*.png"): p.unlink()
-    path, errs = choose_path(keys["pose"])
+    if path is None: path, errs = choose_path(keys["pose"])
+    else: errs = [segment_error(keys["pose"][a], keys["pose"][b]) for a, b in zip(path, path[1:])]     # a look keeps its base's path
     core.log(f"key path {path}, segment errors {[round(e, 4) for e in errs]}")
     for k in kinds: keys[k] = [keys[k][i] for i in path]
     n = len(path)

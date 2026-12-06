@@ -14,3 +14,10 @@ Read docs/ARCHITECTURE.md first. Run everything with `.venv\Scripts\python` (Win
 - Gemini spend is capped in config/channel.yml (max_usd_per_day, day_cap_overrides); the key is shared with other
   projects, so stop at the cap. Never run two renders at once on the 7.7 GB laptop (RENDER_WORKERS=3 max).
 - A PAUSE file in the repo root stops the daily run.
+- Looks (2026-12-06, owner request): every Short wears a different accessory (data/looks.yml, dqf/looks.py). The daily
+  run builds at most one new look a day (~$0.9: 4 key edits + 2 thumbnail figures + AI reviews), then rotates least
+  recently used. Edit each key from its own base frame ONLY (an extra accessory reference made the model copy its pose).
+  Thumbnail: LV.1 = a funny gag, LV.99 = confident and attractive but tasteful (no nudity; YouTube demotes it).
+- Insights (dqf/insights.py, daily): our retention per scene, engaged views, traffic sources vs @Workout4D's Shorts;
+  Gemini turns it into writer_notes (read by the writer) and scene_fixes (for a person/Claude). Report: docs/INSIGHTS.md.
+  @Workout4D's titles use fat-loss claims: never copy those.

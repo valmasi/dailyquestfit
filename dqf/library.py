@@ -32,7 +32,7 @@ def build(ex_id, build_name="lv99"):
     return info
 
 
-def review(ex_id, build_name="lv99"):
+def review(ex_id, build_name="lv99", accessory=None):
     """AI vision check of the keyframes actually used (2026-12-06: the squat set passed the numeric checks but its
     'standing' key was already half-squatting and the camera turned between keys)."""
     import base64, io
@@ -47,14 +47,17 @@ def review(ex_id, build_name="lv99"):
         bg = Image.new("RGBA", k.size, (30, 32, 40, 255)); bg.alpha_composite(k); sheet.paste(bg.convert("RGB").resize((w, h)), (i * w, 0))
     buf = io.BytesIO(); sheet.save(buf, "JPEG", quality=88); sheet.save(d / "library_review.jpg", quality=88)
     S, STR, BOOL = core.S, core.STR, core.BOOL
+    acc = (f" accessory_ok (every frame shows the character wearing {accessory}, the same in every frame, fitted"
+           f" naturally to the head/body),") if accessory else ""
+    fields = ("start_ok", "end_ok", "same_view", "form_ok", "order_ok") + (("accessory_ok",) if accessory else ())
     prompt = f"""These are the keyframes, left to right, of one rep of a {ex['name']} animation for a fitness channel.
 Expected first frame: {ex['poses'][0]}
 Expected last frame: {ex['poses'][-1]}
 Answer strictly: start_ok (first frame matches the expected start), end_ok (last frame matches the expected end, full range),
 same_view (every frame uses the same camera angle and facing direction), form_ok (safe, correct form in every frame),
-order_ok (frames progress smoothly from start to end), notes. {core.UNTRUSTED}"""
+order_ok (frames progress smoothly from start to end),{acc} notes. {core.UNTRUSTED}"""
     r, _ = core.ask(core.CFG["models"]["viewer"], [{"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
-                    {"text": prompt}], schema=S({"start_ok": BOOL, "end_ok": BOOL, "same_view": BOOL, "form_ok": BOOL, "order_ok": BOOL, "notes": STR}))
-    r["pass"] = all(r[k] for k in ("start_ok", "end_ok", "same_view", "form_ok", "order_ok"))
+                    {"text": prompt}], schema=S({**{k: BOOL for k in fields}, "notes": STR}))
+    r["pass"] = all(r[k] for k in fields)
     core.log(f"library vision review {ex_id}: {'PASS' if r['pass'] else 'FAIL'} - {r['notes'][:200]}")
     return r

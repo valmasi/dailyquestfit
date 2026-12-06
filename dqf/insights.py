@@ -1,0 +1,195 @@
+"""Traffic analysis: what makes our Shorts work, measured against @Workout4D, fed back into the writer.
+
+  python -m dqf.insights              (runs inside the daily run too; ~$0.01 of Gemini)
+
+Every run:
+  ours        per published Short: views, engaged views (the share that did not swipe away straight off), average %
+              viewed, likes/comments/shares per 1k views, subscribers gained, traffic sources (Shorts feed, search,
+              browse...), and the RETENTION CURVE mapped onto our own timeline (hook, quest card, form, scan, fact,
+              outro), so a drop is pinned to the scene that caused it;
+  benchmark   @Workout4D's last 50 uploads (public numbers only): views, like and comment rates, length, titles,
+              upload hour, and their top 10 titles;
+  analysis    Gemini compares the two and returns concrete changes: writer_notes (fed into every new script),
+              scene fixes for the engine, title patterns, best upload hour, and which angle/look/exercise to lean on.
+Output: state/insights.json (machine), docs/INSIGHTS.md (latest report), one line per run in docs/GROWTH.md.
+"""
+import datetime as dt, json, re, statistics
+from . import core
+from . import youtube as YT
+
+RIVAL = "@Workout4D"
+OUT = core.STATE / "insights.json"
+SCENES = ("hook", "quest", "form", "scan", "fact", "reps", "outro")
+
+
+def _iso_dur(s):
+    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", s or "")
+    return sum(int(x or 0) * k for x, k in zip(m.groups(), (3600, 60, 1))) if m else 0
+
+
+def rival(handle=RIVAL, n=50):
+    """Public numbers for the rival's latest uploads (Data API, ~3 quota units)."""
+    ch = YT.call("GET", YT.API + "/channels", params=dict(part="contentDetails,statistics,snippet", forHandle=handle)).json().get("items", [])
+    if not ch: return {}
+    c = ch[0]; up = c["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = [i["contentDetails"]["videoId"] for i in YT.call("GET", YT.API + "/playlistItems",
+           params=dict(part="contentDetails", playlistId=up, maxResults=n)).json().get("items", [])]
+    vids = YT.call("GET", YT.API + "/videos", params=dict(part="snippet,statistics,contentDetails", id=",".join(ids))).json().get("items", [])
+    rows = []
+    for v in vids:
+        s = v.get("statistics", {}); views = int(s.get("viewCount", 0)) or 1
+        rows.append({"title": v["snippet"]["title"], "views": views, "likes_per_1k": round(int(s.get("likeCount", 0)) / views * 1000, 1),
+                     "comments_per_1k": round(int(s.get("commentCount", 0)) / views * 1000, 2), "seconds": _iso_dur(v["contentDetails"]["duration"]),
+                     "hour_utc": int(v["snippet"]["publishedAt"][11:13]), "published": v["snippet"]["publishedAt"][:10]})
+    longs = [r for r in rows if r["seconds"] > 180]
+    rows = [r for r in rows if r["seconds"] <= 180]        # Shorts only: they also post long workouts
+    rows.sort(key=lambda r: -r["views"])
+    med = lambda k: statistics.median([r[k] for r in rows]) if rows else None
+    return {"handle": handle, "subscribers": int(c["statistics"].get("subscriberCount", 0)), "videos_total": int(c["statistics"].get("videoCount", 0)),
+            "median_views": med("views"), "median_likes_per_1k": med("likes_per_1k"), "median_comments_per_1k": med("comments_per_1k"),
+            "median_seconds": med("seconds"), "shorts_in_last": f"{len(rows)} of {len(rows) + len(longs)}", "top": rows[:10], "upload_hours": sorted({r["hour_utc"] for r in rows})}
+
+
+def _report(params):
+    d = YT.call("GET", YT.ANALYTICS, params={"ids": "channel==MINE", **params}).json()
+    cols = [c["name"] for c in d.get("columnHeaders", [])]
+    return [dict(zip(cols, r)) for r in d.get("rows", [])]
+
+
+def _scenes(ep):
+    """Scene boundaries (fractions of the video) from the episode's timing."""
+    T = ep.get("timing") or {}
+    if not T.get("duration"): return []
+    D = T["duration"]; reps_end = T["reps_start"] + ep["quest"]["reps"] * T["rep"]
+    marks = [("hook", 0), ("quest", T["hook_end"]), ("form", T["reps_start"])]
+    if T.get("scan"): marks.append(("scan", T["scan"][0]))
+    if T.get("fact"): marks.append(("fact", T["fact"][0]))
+    if T.get("fact"): marks.append(("reps", T["fact"][1]))
+    marks.append(("outro", reps_end))
+    return [(n, round(t / D, 3)) for n, t in sorted(marks, key=lambda m: m[1])]
+
+
+def retention(vid, ep, start):
+    """Audience retention by scene: where people leave. Analytics only reports it once a video has some views."""
+    try:
+        rows = _report(dict(startDate=start, endDate=str(dt.date.today()), metrics="audienceWatchRatio,relativeRetentionPerformance",
+                            dimensions="elapsedVideoTimeRatio", filters=f"video=={vid}"))
+    except RuntimeError as e:
+        core.log(f"  retention {vid}: {str(e)[:120]}"); return None
+    if not rows: return None
+    sc = _scenes(ep); out = []
+    for i, (name, f0) in enumerate(sc):
+        f1 = sc[i + 1][1] if i + 1 < len(sc) else 1.0
+        seg = [r for r in rows if f0 <= r["elapsedVideoTimeRatio"] <= f1]
+        if not seg: continue
+        out.append({"scene": name, "from": f0, "to": f1, "watch_start": round(seg[0]["audienceWatchRatio"], 3),
+                    "watch_end": round(seg[-1]["audienceWatchRatio"], 3), "lost": round(seg[0]["audienceWatchRatio"] - seg[-1]["audienceWatchRatio"], 3),
+                    "vs_similar": round(statistics.mean(r["relativeRetentionPerformance"] for r in seg), 3)})
+    return out
+
+
+def ours(hist):
+    now = dt.datetime.now(dt.timezone.utc)
+    pub = [e for e in hist if e.get("status") == "scheduled" and e.get("video")
+           and dt.datetime.fromisoformat(e["publish_at"].replace("Z", "+00:00")) < now - dt.timedelta(hours=20)]
+    if not pub: return []
+    ids = [e["video"] for e in pub]; start = min(e["publish_at"][:10] for e in pub)
+    st = YT.stats(ids); an = YT.analytics(ids, start)
+    try:
+        src = _report(dict(startDate=start, endDate=str(dt.date.today()), metrics="views", dimensions="video,insightTrafficSourceType",
+                           filters="video==" + ",".join(ids[:200]), maxResults=200))
+    except RuntimeError: src = []
+    rows = []
+    for e in pub:
+        v = e["video"]; s = st.get(v, {}); a = an.get(v, {}); views = s.get("viewCount", 0) or 0
+        ep = core.load(core.ROOT / "episodes" / e["id"] / "episode.json", {}) or {}
+        k = lambda n: round(n / views * 1000, 1) if views else None
+        rows.append({"video": v, "id": e["id"], "title": e.get("title"), "angle": e.get("angle"), "look": e.get("look"), "exercise": e.get("exercise"),
+                     "published": e["publish_at"], "views": views, "engaged_ratio": round(a["engagedViews"] / a["views"], 3) if a.get("engagedViews") and a.get("views") else None,
+                     "avg_pct": a.get("averageViewPercentage"), "avg_seconds": a.get("averageViewDuration"),
+                     "likes_per_1k": k(s.get("likeCount", 0)), "comments_per_1k": k(s.get("commentCount", 0)), "shares_per_1k": k(a.get("shares", 0)),
+                     "subs": a.get("subscribersGained", 0), "hook": " / ".join(l["text"] for l in ep.get("hook", {}).get("lines", [])),
+                     "sources": {r["insightTrafficSourceType"]: r["views"] for r in src if r.get("video") == v},
+                     "retention": retention(v, ep, e["publish_at"][:10]) if views >= 50 else None})
+    return rows
+
+
+SYS = """You are the growth analyst for "Daily Quest Fit", a YouTube Shorts channel: home workouts as video-game quests
+(gamer/nerd audience, under 30), competing with @Workout4D. You get our per-Short numbers (with retention per scene) and the
+rival's public numbers. Be concrete and evidence-led; say when the data is too thin to conclude. Never suggest fat-loss,
+timeline or medical claims, fake numbers, or clickbait that the video does not deliver."""
+
+
+def analyse(our, riv, hist):
+    S, STR, A, NUM = core.S, core.STR, core.A, core.NUM
+    schema = S({"summary": STR, "verdict_vs_rival": STR, "writer_notes": A(STR), "scene_fixes": A(STR),
+                "title_patterns": A(STR), "best_hour_utc": NUM, "lean_into": A(STR), "stop_doing": A(STR), "confidence": STR})
+    prompt = f"""Our Shorts so far (newest last; engaged_ratio = share of views that did not swipe away at once;
+retention = audience watch ratio per scene, 'lost' = share of viewers who left during that scene, vs_similar > 0.5 = better
+than similar Shorts):
+{json.dumps(our[-30:], ensure_ascii=False)}
+
+Rival {RIVAL} (public data, their Shorts among the last 50 uploads, top 10 shown; they use fat-loss claims we must NOT copy):
+{json.dumps(riv, ensure_ascii=False)}
+
+Our Shorts so far: {len([e for e in hist if e.get('status') == 'scheduled'])} scheduled/published. Our scenes in order:
+hook (thumbnail frame + spoken hook, first ~1.5 s), quest (quest card), form (reps start, form cues), scan (muscle scan),
+fact (lore card), reps, outro (quest complete + CTA). Angles we rotate: transformation, gamer, mistake, science, challenge.
+
+Return:
+- summary: 2-3 sentences on how we are doing and why.
+- verdict_vs_rival: one sentence, honest.
+- writer_notes: up to 6 short instructions for the script writer (titles, hooks, narration, CTA), each testable.
+- scene_fixes: up to 4 changes to the video itself, naming the scene.
+- title_patterns: up to 4 patterns that work for the rival or for us, as templates.
+- best_hour_utc: the upload hour to use (0-23) or -1 if unclear.
+- lean_into / stop_doing: angles, looks, exercises or habits.
+- confidence: low / medium / high (low while we have under ~10 Shorts with 500+ views)."""
+    r, _ = core.ask(core.CFG["models"]["text"], prompt, schema=schema, system=SYS, temperature=.3)
+    return r
+
+
+def run(hist=None):
+    if not YT.connected(): core.log("insights: YouTube not connected"); return None
+    hist = hist if hist is not None else core.history()
+    try: riv = rival()
+    except RuntimeError as e: riv = {}; core.log(f"  rival numbers unavailable: {str(e)[:160]}")
+    our = ours(hist)
+    if not our and not riv: return None
+    r = analyse(our, riv, hist) if our else {"summary": "No published Shorts yet: benchmark only.", "writer_notes": [], "confidence": "low"}
+    out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "ours": our, "rival": riv, **r}
+    core.save(OUT, out)
+    _write_docs(out)
+    core.log(f"insights: {len(our)} of ours vs {RIVAL} ({r.get('confidence')} confidence)")
+    return out
+
+
+def _write_docs(o):
+    riv = o.get("rival") or {}
+    L = [f"# Insights ({o['at'][:16]} UTC)", "", "Written by `python -m dqf.insights` (daily run). The writer reads `writer_notes`.", "",
+         f"**Summary:** {o.get('summary', '')}", "", f"**Vs {RIVAL}:** {o.get('verdict_vs_rival', '-')}  (confidence: {o.get('confidence')})", ""]
+    if o.get("ours"):
+        L += ["## Our Shorts", "", "| Short | Views | Engaged | Avg % | Likes/1k | Subs | Worst scene |", "|---|---|---|---|---|---|---|"]
+        for x in o["ours"][-15:]:
+            worst = max(x["retention"] or [{}], key=lambda s: s.get("lost", -1)).get("scene", "-")
+            L.append(f"| {(x['title'] or '').replace('|', '/')} | {x['views']} | {x['engaged_ratio'] or '-'} | {x['avg_pct'] or '-'} | {x['likes_per_1k'] or '-'} | {x['subs']} | {worst} |")
+        L.append("")
+    if riv:
+        L += [f"## {RIVAL} benchmark", "", f"{riv.get('subscribers'):,} subscribers, {riv.get('videos_total')} videos. Median of their Shorts among the last 50 uploads ({riv.get('shorts_in_last')}): "
+              f"{riv.get('median_views'):,} views, {riv.get('median_likes_per_1k')} likes/1k, {riv.get('median_seconds')} s long.", "",
+              "| Top titles | Views | Likes/1k | s |", "|---|---|---|---|"]
+        L += [f"| {t['title'].replace('|', '/')} | {t['views']:,} | {t['likes_per_1k']} | {t['seconds']} |" for t in riv.get("top", [])]
+        L.append("")
+    for k, h in (("writer_notes", "Writer notes (applied automatically)"), ("scene_fixes", "Scene fixes (for the weekly improvement pass)"),
+                 ("title_patterns", "Title patterns"), ("lean_into", "Lean into"), ("stop_doing", "Stop doing")):
+        if o.get(k): L += [f"## {h}", ""] + [f"- {x}" for x in o[k]] + [""]
+    (core.ROOT / "docs/INSIGHTS.md").write_text("\n".join(L), encoding="utf8")
+    g = core.ROOT / "docs/GROWTH.md"
+    if not g.exists(): g.write_text("# Growth log\n\nOne line per insights run (newest last). Full report: docs/INSIGHTS.md.\n\n", encoding="utf8")
+    tot = sum(x["views"] for x in o.get("ours", []))
+    with g.open("a", encoding="utf8") as f:
+        f.write(f"- {o['at'][:10]}: {len(o.get('ours', []))} Shorts, {tot:,} views total; {o.get('summary', '')[:220]}\n")
+
+
+if __name__ == "__main__":
+    run()

@@ -51,17 +51,22 @@ def check(o, ex, fact):
     return errs
 
 
-def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10):
+def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, look=None):
     ex = exercises()[ex_id]
     import yaml
     facts = yaml.safe_load((core.ROOT / "data/facts.yml").read_text(encoding="utf8")) or {}
     fact = facts.get(fact_id) if fact_id else next((f for f in facts.values() if f.get("exercise") == ex_id and f.get("verified")), None)
+    look_line = (f"\nThis episode's look: both wear a {look['name']}. BEFORE is a funny mess ({look['lv1_gag'][:120]}...); AFTER is the "
+                 f"confident, attractive glow-up. You may play on the {look['name']} in the title or hook (optional).") if look else ""
+    ins = core.load(core.STATE / "insights.json", {}) or {}
+    notes = ("What our channel's numbers say so far (follow it unless it breaks a rule): " + " ".join(ins.get("writer_notes", [])[:6])) if ins.get("writer_notes") else ""
     prompt = f"""Write the packaging for Daily Quest #{number}.
 Exercise: {ex['name']} ({reps} reps). Equipment: {ex.get('equipment', 'none')}.
 Working muscles (fixed, do not change): primary {', '.join(ex['primary'])}; secondary {', '.join(ex['secondary'])}.
 Form cues you may use (pick the 2-3 most useful, shorten them): {'; '.join(ex['cues'])}.
 Angle for this episode: {angle} = {ANGLES[angle]}.
-The thumbnail shows the character at LV.1 (thin) next to LV.99 (strong), labelled BEFORE and AFTER.
+The thumbnail shows the character at LV.1 (thin) next to LV.99 (strong), labelled BEFORE and AFTER.{look_line}
+{notes}
 Recent titles to avoid repeating: {list(recent_titles)[-8:]}
 
 Write:
@@ -89,6 +94,7 @@ Write:
     prim = " + ".join(short_names.get(m, m.upper()) for m in ex["primary"][:2])
     ep = {
         "id": ep_id, "exercise": ex_id, "number": number, "angle": angle,
+        **({"look": look["id"], "build": f"lv99-{look['id']}"} if look else {}),
         "title": o["title"],
         "hook": {"lines": [{"text": o["hook_small"].upper(), "size": 92, "color": "white"}, {"text": o["hook_big"].upper(), "size": 128, "color": "gold"}]},
         "quest": {"objective": f"{ex['name'].upper()}S x{reps}" if not ex['name'].upper().endswith("S") else f"{ex['name'].upper()} x{reps}",

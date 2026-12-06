@@ -8,7 +8,7 @@ Stops at the first failed gate (core.Hold) and leaves the reason in state/histor
 A file called PAUSE in the repo root stops everything.
 """
 import argparse, datetime as dt, json, random
-from . import core, writer, make, qa, learn
+from . import core, writer, make, qa, learn, looks
 from . import youtube as YT
 
 H = core.HISTORY
@@ -37,6 +37,28 @@ def pick(hist, ready):
     ex = min(ready, key=lambda x: (last.get(x, -1), random.random()))
     angle = learn.choose_angle(hist)
     return ex, angle
+
+
+LOOK_BUILD = {"tried": False}
+
+
+def pick_look(hist, ex):
+    """A different accessory every Short: build at most one new look a run (while the catalogue lasts and the budget
+    allows), else rotate to the least recently used ready look. None = the plain base set."""
+    if not LOOK_BUILD["tried"]:
+        LOOK_BUILD["tried"] = True
+        new = looks.next_to_build(ex)
+        room = core.CFG["max_usd_per_run"] - core.spent["usd"]
+        if new and room > 1.5:
+            try: looks.build(new, ex)
+            except Exception as err:          # a failed look never blocks the day's Short
+                looks.mark_failed(new, err); core.log(f"  look {new} not built: {str(err)[:200]}")
+    ready = looks.ready(ex)
+    if not ready: return None
+    last = {e.get("look"): i for i, e in enumerate(hist) if e.get("look")}
+    cat = looks.catalog()
+    k = min(ready, key=lambda x: (last.get(x, -1), random.random()))
+    return {"id": k, **cat[k]}
 
 
 def post_publish(hist):
@@ -73,6 +95,9 @@ def run(dry=False):
         retry_thumbnails(hist)
         try: learn.update(hist)
         except Exception as e: core.log(f"  learning step skipped: {str(e)[:200]}")
+        try:
+            from . import insights; insights.run(hist)       # traffic analysis vs @Workout4D -> writer notes for today's script
+        except Exception as e: core.log(f"  insights skipped: {str(e)[:200]}")
     day = core.today() + dt.timedelta(days=core.CFG["publish"]["days_ahead"])
     taken = {e["publish_at"] for e in hist if e.get("status") == "scheduled"}
     ready = ready_exercises()
@@ -82,10 +107,11 @@ def run(dry=False):
         at = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
         if at in taken: core.log(f"slot {at} already filled"); continue
         ex, angle = pick(hist, ready)
+        look = pick_look(hist, ex)
         ep_id = f"{day:%Y%m%d}-{slot:%H}-{ex}"
         recent = [e.get("title", "") for e in hist if e.get("title")]
         try:
-            ep = writer.write(ep_id, ex, angle, n, recent)
+            ep = writer.write(ep_id, ex, angle, n, recent, look=look)
             make.build(ep_id)
             rep = qa.run(ep_id)
             if not rep["passed"]:
@@ -93,7 +119,7 @@ def run(dry=False):
         except core.Hold as h:
             record({"status": "held", "id": ep_id, "exercise": ex, "angle": angle, "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
             core.log(f"HELD {ep_id}: {h}"); continue
-        entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "title": ep["title"], "publish_at": at, "number": n,
+        entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "look": look and look["id"], "title": ep["title"], "publish_at": at, "number": n,
                  "usd": round(core.spent["usd"], 3), "viewer": next((c["detail"][:300] for c in rep["checks"] if "AI viewer" in c["name"]), "")}
         if up:
             d = core.ROOT / "episodes" / ep_id

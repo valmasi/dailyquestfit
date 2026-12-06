@@ -20,3 +20,6 @@ assets/sprites/*/_*/
 assets/character/master_*.png
 episodes/*/*.jpg
 !episodes/*/thumb.jpg
+# look working files: only the cut-out stands and look.json are kept
+assets/looks/*/raw_*.png
+assets/looks/*/cropped_*.png

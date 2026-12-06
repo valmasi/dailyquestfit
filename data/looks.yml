@@ -1,0 +1,65 @@
+# Looks: one accessory per Short, plus the thumbnail gag (LV.1, funny) and vibe (LV.99, attractive and confident).
+# Built once per exercise by dqf.looks (~$0.9 each); the daily run builds at most one new look a day and otherwise
+# rotates to the least recently used one, so consecutive Shorts never share an accessory.
+# Keep it tasteful: YouTube demotes sexualised thumbnails. "Attractive" = confident, charming, fit; no nudity.
+
+headband:
+  name: red sports headband
+  wear: a bright red sports headband worn across the forehead, above the eyebrows, hair poking out above it
+  lv1_gag: the headband has slipped down over one eye, he squints with the other eye, tongue poking out in concentration,
+    one hand holding a half-eaten bag of crisps, knees slightly knocked together
+  lv99_vibe: confident smouldering half-smile, one eyebrow raised, flexing his right bicep, vest unzipped halfway to show
+    defined abs, chest out, a single sparkle glint on his teeth
+
+backwards_cap:
+  name: backwards cap
+  wear: a black baseball cap worn backwards with a small teal chevron logo on the side
+  lv1_gag: the cap sits crooked and far too big, slipping over his ears, he holds a game controller with both hands and
+    stares at it, mouth hanging open, slouching
+  lv99_vibe: cool knowing smirk, a playful wink, thumb tugging the vest collar, vest unzipped halfway showing abs and chest,
+    relaxed powerful stance
+
+headset:
+  name: gaming headset
+  wear: a black and teal over-ear gaming headset resting around his neck, the cable-free kind
+  lv1_gag: the headset is on his head lopsided with the microphone poking him in the cheek, eyes huge and tired with dark
+    circles, an energy drink can in one hand, hunched like he has been gaming all night
+  lv99_vibe: headset around the neck, charming confident grin, arms crossed so the biceps bulge, chin up, heroic glow
+
+shades:
+  name: aviator sunglasses
+  wear: gold-framed aviator sunglasses with dark reflective lenses
+  lv1_gag: the sunglasses are upside down on his face, he is mid-sneeze, arms flailing, one shoe untied
+  lv99_vibe: sliding the sunglasses down his nose with one finger, flirty confident look over the top of the lenses,
+    other hand on his hip, vest unzipped halfway showing abs
+
+chain:
+  name: copper chain
+  wear: a chunky copper chain necklace resting on the collar of the vest
+  lv1_gag: the chain is tangled around his neck and one ear, he looks confused, holding a slice of pizza, belly pushed out
+    on purpose comedically under the vest
+  lv99_vibe: biting his lip slightly in a confident grin, both arms raised in a double-bicep pose, chain gleaming,
+    vest unzipped showing abs
+
+towel:
+  name: gym towel
+  wear: a small white gym towel hanging over his left shoulder
+  lv1_gag: the towel is draped over his whole head like a ghost costume with only his nose and a sweat drop showing,
+    arms dangling like noodles
+  lv99_vibe: wiping his brow with the towel, glistening athletic sheen, confident relaxed smile, vest unzipped halfway
+    showing abs
+
+gloves:
+  name: fingerless training gloves
+  wear: black fingerless training gloves with copper stitching on both hands
+  lv1_gag: the gloves are on the wrong hands and far too big, fingers flopping, he is trying to open a jar of pickles
+    and losing, face red
+  lv99_vibe: pulling one glove tight with his teeth, eyes looking straight at the viewer with a confident smirk, forearm
+    veins visible, vest unzipped halfway
+
+bandana:
+  name: copper bandana
+  wear: a copper-orange bandana tied around his head, knot at the back, two short tails visible
+  lv1_gag: the bandana is tied over his mouth like a cowboy but slipping, eyes crossed, holding a tiny dumbbell with both
+    hands and trembling
+  lv99_vibe: hero pose, fists on hips, wind-swept bandana tails, confident grin, vest unzipped halfway showing abs
