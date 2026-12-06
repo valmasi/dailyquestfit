@@ -48,11 +48,12 @@ def pick_look(hist, ex):
     if not LOOK_BUILD["tried"]:
         LOOK_BUILD["tried"] = True
         new = looks.next_to_build(ex)
-        room = core.CFG["max_usd_per_run"] - core.spent["usd"]
-        if new and room > 1.5:
+        room = min(core.CFG["max_usd_per_run"] - core.spent["usd"], core.day_cap() - core.day_spent())
+        if new and room > 1.5:                # a look costs ~$0.9; keep room for the Short itself
             try: looks.build(new, ex)
             except Exception as err:          # a failed look never blocks the day's Short
-                looks.mark_failed(new, err); core.log(f"  look {new} not built: {str(err)[:200]}")
+                core.log(f"  look {new} not built: {str(err)[:200]}")
+                if "cost ceiling" not in str(err): looks.mark_failed(new, err)     # budget stops are retried tomorrow
     ready = looks.ready(ex)
     if not ready: return None
     last = {e.get("look"): i for i, e in enumerate(hist) if e.get("look")}
