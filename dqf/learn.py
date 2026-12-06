@@ -1,0 +1,51 @@
+"""Learning loop: pull numbers for published Shorts and steer the angle mix toward what works.
+
+Score per video (once it is 48 h old) = 0.5 * reach (views vs the channel median) + 0.35 * average % viewed
++ 0.15 * engagement (likes+comments+shares per 100 views). Angles are chosen by Thompson-style sampling
+over their scores, with a floor so every angle keeps being tested. Numbers go to state/metrics.json;
+docs/GROWTH.md is written by the weekly review task, not here.
+"""
+import datetime as dt, random, statistics
+from . import core
+from .writer import ANGLES
+
+METRICS = core.STATE / "metrics.json"
+
+
+def update(hist):
+    from . import youtube as YT
+    vids = [e for e in hist if e.get("status") == "scheduled" and e.get("video")]
+    old = [e for e in vids if dt.datetime.fromisoformat(e["publish_at"].replace("Z", "+00:00")) < dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=48)]
+    if not old: return {}
+    ids = [e["video"] for e in old]
+    st = YT.stats(ids)
+    an = YT.analytics(ids, min(e["publish_at"][:10] for e in old))
+    m = core.load(METRICS, {})
+    for e in old:
+        v = e["video"]; s = st.get(v, {}); a = an.get(v, {})
+        m[v] = {"id": e["id"], "angle": e.get("angle"), "exercise": e.get("exercise"), "title": e.get("title"),
+                "views": s.get("viewCount", 0), "likes": s.get("likeCount", 0), "comments": s.get("commentCount", 0),
+                "avg_pct": a.get("averageViewPercentage"), "shares": a.get("shares", 0), "subs": a.get("subscribersGained", 0),
+                "at": str(core.today())}
+    med = statistics.median([x["views"] for x in m.values()] or [1]) or 1
+    for x in m.values():
+        reach = min(3, x["views"] / med) / 3
+        watch = min(1.5, (x["avg_pct"] or 50) / 100) / 1.5
+        eng = min(1, (x["likes"] + x["comments"] + x.get("shares", 0)) / max(1, x["views"]) * 100 / 8)
+        x["score"] = round(.5 * reach + .35 * watch + .15 * eng, 3)
+    core.save(METRICS, m)
+    core.log(f"learning: {len(m)} videos scored")
+    return m
+
+
+def choose_angle(hist):
+    m = core.load(METRICS, {})
+    by = {a: [x["score"] for x in m.values() if x.get("angle") == a and "score" in x] for a in ANGLES}
+    recent = [e.get("angle") for e in hist if e.get("status") in ("scheduled", "made")][-2:]
+    best, pick = -1, None
+    for a, sc in by.items():
+        mean = statistics.mean(sc) if sc else .5           # untested angles look average, so they get tried
+        draw = random.gauss(mean, .25 / (1 + len(sc)) ** .5)
+        if a in recent: draw -= .15                         # variety: don't repeat the last two angles
+        if draw > best: best, pick = draw, a
+    return pick

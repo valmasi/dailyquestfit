@@ -1,0 +1,51 @@
+# Daily Quest Fit: make tomorrow's Short(s), run the QA gate, schedule on YouTube.
+# Renders a day ahead and uses publishAt, so a late GitHub schedule never moves the publish time.
+name: daily
+on:
+  schedule:
+    - cron: "23 9 * * *"        # 09:23 UTC; publish slots are tomorrow (config/channel.yml)
+  workflow_dispatch:
+    inputs:
+      dry_run: {description: "make + test only, no upload", type: boolean, default: false}
+      library: {description: "build this exercise's sprite set instead (paid ~$1-1.5)", type: string, default: ""}
+concurrency: {group: daily, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
+      RENDER_WORKERS: "3"
+      HF_HOME: ${{ github.workspace }}/models/hf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/cache@v4
+        with: {path: models, key: models-v1}
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y espeak-ng
+      - name: Run
+        run: |
+          if [ -n "${{ inputs.library }}" ]; then python -m dqf.main --library "${{ inputs.library }}";
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then python -m dqf.main --dry-run;
+          else python -m dqf.main; fi
+      - name: Keep the state and any new library sprites
+        if: always()
+        run: |
+          git config user.name "dailyquestfit-bot"; git config user.email "actions@users.noreply.github.com"
+          git add state assets/sprites/*/lv99/strip/web assets/sprites/*/lv99/strip/strip.json assets/sprites/*/lv99/*.json episodes/*/episode.json episodes/*/qa.json || true
+          git commit -m "daily run $(date -u +%F)" || exit 0
+          git pull --rebase && git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: shorts, path: "episodes/*/final.mp4\nepisodes/*/thumb.jpg\nepisodes/*/sheet.jpg", retention-days: 7, if-no-files-found: ignore}

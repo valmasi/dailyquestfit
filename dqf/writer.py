@@ -1,0 +1,109 @@
+"""Writes episodes/<id>/episode.json for one exercise: title, hook, quest, narration, description.
+
+Facts and muscles come from data/ (never from the model). The model only writes the packaging (title,
+hook, quest flavour, narration) inside hard limits that are checked in code; one retry on failure.
+Cost: one gemini flash call (~$0.005).
+"""
+import json, re
+from . import core
+from .sprites import exercises
+from .qa import BANNED
+
+ANGLES = {
+    "transformation": "before/after promise: what doing this daily builds (honest: strength, shape, posture; no fat-loss promises)",
+    "gamer": "speak to gamers and desk sitters: posture, long sessions, 'touch grass', boss fights, grinding XP in real life",
+    "mistake": "the #1 form mistake people make on this move and the fix",
+    "science": "the verified fact as the hook (nerd energy, 'lore')",
+    "challenge": "a simple daily challenge (Day 1 of a series), comment DONE to log it",
+}
+
+SYSTEM = """You write YouTube Shorts packaging for "Daily Quest Fit": short home workouts presented like a video-game
+quest system (daily quests, XP, levels, stats). Audience: gamers, nerds and young people under 30.
+Voice: confident, playful game-announcer, short punchy lines. Never shame bodies. Never promise fat loss, spot reduction,
+exact results or timelines. No medical claims. No emojis in on-screen text. American English."""
+
+
+def _schema():
+    S, STR, A = core.S, core.STR, core.A
+    return S({"title": STR, "hook_small": STR, "hook_big": STR, "quest_detail": STR, "quest_penalty": STR,
+              "narration_hook": STR, "narration_quest": STR, "narration_form": STR, "narration_scan": STR, "narration_outro": STR,
+              "cta": STR, "highlight": A(STR), "description": STR, "tags": A(STR), "first_comment": STR})
+
+
+def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s))
+
+
+def check(o, ex, fact):
+    errs = []
+    lim = {"narration_hook": 9, "narration_quest": 7, "narration_form": 16, "narration_scan": 9, "narration_outro": 8}
+    for k, n in lim.items():
+        if _words(o[k]) > n: errs.append(f"{k} has {_words(o[k])} words (max {n})")
+    if not (20 <= len(o["title"]) <= 60): errs.append(f"title must be 20-60 characters (is {len(o['title'])})")
+    if len(o["hook_small"]) > 22: errs.append("hook_small max 22 characters")
+    if len(o["hook_big"]) > 18: errs.append("hook_big max 18 characters")
+    if len(o["quest_detail"]) > 40: errs.append("quest_detail max 40 characters")
+    if len(o["quest_penalty"]) > 42: errs.append("quest_penalty max 42 characters")
+    if len(o["cta"]) > 34: errs.append("cta max 34 characters")
+    allt = " ".join(str(v) for v in o.values()).lower()
+    hits = [b for b in BANNED if re.search(b, allt)]
+    if hits: errs.append(f"banned claims: {hits}")
+    if re.search(r"[\U0001F300-\U0001FAFF]", o["hook_small"] + o["hook_big"] + o["cta"]): errs.append("no emojis on screen")
+    return errs
+
+
+def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10):
+    ex = exercises()[ex_id]
+    import yaml
+    facts = yaml.safe_load((core.ROOT / "data/facts.yml").read_text(encoding="utf8")) or {}
+    fact = facts.get(fact_id) if fact_id else next((f for f in facts.values() if f.get("exercise") == ex_id and f.get("verified")), None)
+    prompt = f"""Write the packaging for Daily Quest #{number}.
+Exercise: {ex['name']} ({reps} reps). Equipment: {ex.get('equipment', 'none')}.
+Working muscles (fixed, do not change): primary {', '.join(ex['primary'])}; secondary {', '.join(ex['secondary'])}.
+Form cues you may use (pick the 2-3 most useful, shorten them): {'; '.join(ex['cues'])}.
+Angle for this episode: {angle} = {ANGLES[angle]}.
+The thumbnail shows the character at LV.1 (thin) next to LV.99 (strong), labelled BEFORE and AFTER.
+Recent titles to avoid repeating: {list(recent_titles)[-8:]}
+
+Write:
+- title: 20-60 chars, catchy, curiosity + before->after or level-up framing (e.g. "Weak Arms -> Armor Arms", "LV.1 Chest vs LV.99 Chest"),
+  may use the arrow "->" written as "→". No clickbait lies. Do not add hashtags.
+- hook_small (<=22 chars, white line) and hook_big (<=18 chars, big gold line): the thumbnail headline, all caps.
+- quest_detail (<=40 chars) under the quest objective; quest_penalty (<=42 chars): a funny gamer-style "penalty for skipping".
+- narration_hook (<=9 words, spoken over the thumbnail in the first 1.5 s: must make them stay),
+  narration_quest (<=7 words, starts with "Daily quest"), narration_form (<=16 words: the cues, short sentences),
+  narration_scan (<=9 words, starts with "Scan:" and names the primary muscles in plain words),
+  narration_outro (<=8 words, starts with "Quest complete" and asks them to comment DONE).
+  Write numbers as words (ten, forty-five). Short sentences, easy for text-to-speech.
+- cta (<=34 chars, on screen at the end), highlight (3-6 words from the narration to colour gold),
+- description (2-3 short lines + a one-line safety note "Stop if anything hurts; ask a pro if you have an injury." + 3-5 hashtags incl. #shorts),
+- tags (8-12 search tags), first_comment (a question that invites replies, gamer flavour, <=120 chars)."""
+    errs = []
+    for attempt in range(2):
+        p = prompt + (f"\n\nYour last answer broke these rules, fix them: {errs}" if errs else "")
+        o, _ = core.ask(core.CFG["models"]["text"], p, schema=_schema(), system=SYSTEM, temperature=.9)
+        errs = check(o, ex, fact)
+        if not errs: break
+    if errs: raise core.Hold(f"writer broke rules twice: {errs}")
+    short_names = {"pectoralis major": "CHEST", "triceps brachii": "TRICEPS", "quadriceps": "QUADS", "gluteus maximus": "GLUTES",
+                   "lower trapezius": "LOWER TRAPS", "rhomboids": "RHOMBOIDS", "rectus abdominis": "ABS"}
+    prim = " + ".join(short_names.get(m, m.upper()) for m in ex["primary"][:2])
+    ep = {
+        "id": ep_id, "exercise": ex_id, "number": number, "angle": angle,
+        "title": o["title"],
+        "hook": {"lines": [{"text": o["hook_small"].upper(), "size": 92, "color": "white"}, {"text": o["hook_big"].upper(), "size": 128, "color": "gold"}]},
+        "quest": {"objective": f"{ex['name'].upper()}S x{reps}" if not ex['name'].upper().endswith("S") else f"{ex['name'].upper()} x{reps}",
+                  "short": ex["name"].upper() + "S", "reps": reps, "detail": o["quest_detail"], "reward": f"+3 {ex.get('stat', 'STR')}",
+                  "penalty": o["quest_penalty"], "rep_seconds": ex.get("rep_seconds", 1.4)},
+        "scan": {"primary": prim, "secondary": ", ".join(ex["secondary"][:3])},
+        "outro": {"xp": 50, "stat": f"{ex.get('stat', 'STR')} +3", "cta": o["cta"]},
+        "narration": {"hook": o["narration_hook"], "quest": o["narration_quest"], "form": o["narration_form"],
+                      "scan": o["narration_scan"], "outro": o["narration_outro"]},
+        "highlight": o["highlight"], "description": o["description"], "tags": o["tags"], "first_comment": o["first_comment"],
+    }
+    if fact:
+        ep["fact"] = {"id": next(k for k, v in facts.items() if v is fact), "lines": fact["card"], "source_short": fact["sources"][0]["short"]}
+        ep["narration"]["fact"] = fact["text"].replace("bodyweight", "body weight")
+    d = core.ROOT / "episodes" / ep_id; d.mkdir(parents=True, exist_ok=True)
+    (d / "episode.json").write_text(json.dumps(ep, indent=1, ensure_ascii=False), encoding="utf8")
+    core.log(f"wrote {ep_id}: {ep['title']} (${core.spent['usd']:.3f})")
+    return ep

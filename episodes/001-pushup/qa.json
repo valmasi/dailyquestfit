@@ -1,0 +1,120 @@
+{
+ "episode": "001-pushup",
+ "passed": true,
+ "checks": [
+  {
+   "name": "format 1080x1920 h264 yuv420p",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 25.12}",
+   "block": true
+  },
+  {
+   "name": "30 fps",
+   "ok": true,
+   "detail": "30.0",
+   "block": true
+  },
+  {
+   "name": "duration 12-60 s and matches spec",
+   "ok": true,
+   "detail": "25.12s vs 25.12",
+   "block": true
+  },
+  {
+   "name": "audio aac 48 kHz stereo",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 25.12}",
+   "block": true
+  },
+  {
+   "name": "file under 60 MB",
+   "ok": true,
+   "detail": "13.1 MB",
+   "block": true
+  },
+  {
+   "name": "loudness -14 LUFS +/-1.5",
+   "ok": true,
+   "detail": "-14.0 LUFS",
+   "block": true
+  },
+  {
+   "name": "peak under -0.5 dBFS",
+   "ok": true,
+   "detail": "-1.21 dBFS",
+   "block": true
+  },
+  {
+   "name": "no silence over 1 s",
+   "ok": true,
+   "detail": "longest 0.0s",
+   "block": true
+  },
+  {
+   "name": "no black frames",
+   "ok": true,
+   "detail": "min mean luminance 18.9",
+   "block": true
+  },
+  {
+   "name": "no frozen stretch over 2 s",
+   "ok": true,
+   "detail": "longest still 0.50s",
+   "block": true
+  },
+  {
+   "name": "frame 0 is the thumbnail (busy, bright)",
+   "ok": true,
+   "detail": "std 46, mean 69",
+   "block": true
+  },
+  {
+   "name": "thumbnail 1080x1920 under 2 MB",
+   "ok": true,
+   "detail": "(1080, 1920), 309 kB",
+   "block": true
+  },
+  {
+   "name": "text inside Shorts safe area",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "speech matches script (WER <= 12%)",
+   "ok": true,
+   "detail": "WER 0%: heard '10 push-ups a day. Watch what they hit.  Daily Quest Unlocked. 10 push-ups.  Hands under your shoulders.  Body in one straight line.  Elbows at 45.  Scan, chest and triceps do the work.  At the top, y'",
+   "block": true
+  },
+  {
+   "name": "captions in sync with speech (median <= 0.25 s)",
+   "ok": true,
+   "detail": "median 0.05s over 44/50 words",
+   "block": true
+  },
+  {
+   "name": "title 20-70 chars",
+   "ok": true,
+   "detail": "41: Weak Arms â†’ Armor Arms | Daily Quest #1",
+   "block": true
+  },
+  {
+   "name": "no banned or misleading claims",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "fact comes from the verified fact bank",
+   "ok": true,
+   "detail": "fact id pushup_load",
+   "block": true
+  },
+  {
+   "name": "AI viewer: overall >= 75, correct form, no bad glitches",
+   "ok": true,
+   "detail": "{\"hook_score\": 88, \"muscle_info_clear\": 90, \"form_correct\": true, \"form_notes\": \"Solid execution with a straight plank line, neutral neck, controlled eccentric depth, and proper ~45-degree elbow flare.\", \"glitch_severity\": 1, \"glitches\": [\"00:03 - Character's hands and feet awkwardly clip around the Daily Quest popup modal before the transition.\", \"00:21 - End screen quest reward banner overlays awkwardly directly across the character's head and chest.\"], \"readability\": 86, \"overall\": 88, \"fixes\": [\"Fade out or hide the character sprite behind UI modals at 00:03 and 00:21 to avoid awkward visu",
+   "block": true
+  }
+ ]
+}

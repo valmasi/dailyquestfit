@@ -1,0 +1,101 @@
+"""Daily run: make tomorrow's Short(s), test them, schedule them on YouTube, learn from older ones.
+
+  python -m dqf.main                 normal run (skips slots already filled)
+  python -m dqf.main --dry-run       make + test, never upload
+  python -m dqf.main --library pushup  build one exercise's sprite set (paid, ~$1-1.5)
+
+Stops at the first failed gate (core.Hold) and leaves the reason in state/history.jsonl.
+A file called PAUSE in the repo root stops everything.
+"""
+import argparse, datetime as dt, json, random
+from . import core, writer, make, qa, learn
+from . import youtube as YT
+
+H = core.HISTORY
+
+
+def record(e):
+    H.parent.mkdir(exist_ok=True)
+    with H.open("a", encoding="utf8") as f: f.write(json.dumps(e, ensure_ascii=False) + "\n")
+
+
+def ready_exercises():
+    ex = []
+    for p in sorted((core.ROOT / "assets/sprites").glob("*/lv99/strip/web")):
+        if any(p.glob("pose_*.webp")) and not p.parts[-4].startswith("_"): ex.append(p.parts[-4])
+    return ex
+
+
+def slots_for(day):
+    P = core.CFG["publish"]
+    return [dt.datetime.combine(day, dt.time(h), dt.timezone.utc) for h in P["slots_utc"][: P["per_day"]]]
+
+
+def pick(hist, ready):
+    """Least recently used exercise; angle from the learner (explore/exploit over angles)."""
+    last = {e["exercise"]: i for i, e in enumerate(hist) if e.get("status") in ("scheduled", "published", "made")}
+    ex = min(ready, key=lambda x: (last.get(x, -1), random.random()))
+    angle = learn.choose_angle(hist)
+    return ex, angle
+
+
+def post_publish(hist):
+    """First comments on videos that have gone public (YouTube refuses comments while a video is private)."""
+    now = dt.datetime.now(dt.timezone.utc)
+    done = {e["video"] for e in hist if e.get("status") == "commented"}
+    for e in hist:
+        if e.get("status") != "scheduled" or e["video"] in done or not e.get("first_comment"): continue
+        if dt.datetime.fromisoformat(e["publish_at"].replace("Z", "+00:00")) > now: continue
+        try:
+            cid = YT.comment(e["video"], e["first_comment"])
+            record({"status": "commented", "video": e["video"], "comment": cid, "at": now.isoformat()})
+        except RuntimeError as err: core.log(f"  comment on {e['video']} failed: {str(err)[:160]}")
+
+
+def run(dry=False):
+    if (core.ROOT / "PAUSE").exists(): core.log("PAUSE file present: nothing to do"); return
+    hist = core.history()
+    up = YT.connected() and not dry
+    if up:
+        post_publish(hist)
+        try: learn.update(hist)
+        except Exception as e: core.log(f"  learning step skipped: {str(e)[:200]}")
+    day = core.today() + dt.timedelta(days=core.CFG["publish"]["days_ahead"])
+    taken = {e["publish_at"] for e in hist if e.get("status") == "scheduled"}
+    ready = ready_exercises()
+    if not ready: raise core.Hold("no exercise has a sprite set yet: run --library <exercise>")
+    n = sum(1 for e in hist if e.get("status") in ("scheduled", "made")) + 1
+    for slot in slots_for(day):
+        at = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if at in taken: core.log(f"slot {at} already filled"); continue
+        ex, angle = pick(hist, ready)
+        ep_id = f"{day:%Y%m%d}-{slot:%H}-{ex}"
+        recent = [e.get("title", "") for e in hist if e.get("title")]
+        try:
+            ep = writer.write(ep_id, ex, angle, n, recent)
+            make.build(ep_id)
+            rep = qa.run(ep_id)
+            if not rep["passed"]:
+                raise core.Hold("QA failed: " + "; ".join(c["name"] for c in rep["checks"] if c["block"] and not c["ok"]))
+        except core.Hold as h:
+            record({"status": "held", "id": ep_id, "exercise": ex, "angle": angle, "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+            core.log(f"HELD {ep_id}: {h}"); continue
+        entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "title": ep["title"], "publish_at": at, "number": n,
+                 "usd": round(core.spent["usd"], 3), "viewer": next((c["detail"][:300] for c in rep["checks"] if "AI viewer" in c["name"]), "")}
+        if up:
+            d = core.ROOT / "episodes" / ep_id
+            tags = core.CFG["publish"]["hashtags"]
+            desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(tags))
+            vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
+            YT.thumbnail(vid, d / "thumb.jpg")
+            entry.update(status="scheduled", video=vid, first_comment=ep.get("first_comment"))
+            core.log(f"scheduled https://youtube.com/shorts/{vid} for {at}")
+        record(entry); n += 1; hist.append(entry)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--library")
+    a = ap.parse_args()
+    if a.library:
+        from . import library; library.build(a.library)
+    else: run(a.dry_run)

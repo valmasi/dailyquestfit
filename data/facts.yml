@@ -1,0 +1,16 @@
+# Fact bank: the ONLY facts a Short may state. Each needs a DOI that Crossref resolves to the given title
+# (scripts/verify_sources.py sets `verified`). Phrase facts so they stay true across the cited numbers.
+
+pushup_load:
+  exercise: pushup
+  text: "At the top of a push-up you hold up about two-thirds of your bodyweight."
+  card: ["At the top of a push-up you", "hold up about 2/3 of your weight."]
+  numbers: "Suprak et al. 2011: ~69% of body mass in the up position, ~75% in the down position (full text). Ebben et al. 2011: regular push-up peak force ~64% of body mass."
+  sources:
+    - doi: 10.1519/jsc.0b013e3181bde2cf
+      title: "The Effect of Position on the Percentage of Body Mass Supported During Traditional and Modified Push-up Variants"
+      short: "Suprak et al., J Strength Cond Res, 2011"
+    - doi: 10.1519/jsc.0b013e31820c8587
+      title: "Kinetic Analysis of Several Variations of Push-Ups"
+      short: "Ebben et al., J Strength Cond Res, 2011"
+  verified: true

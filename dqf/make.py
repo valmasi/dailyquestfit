@@ -1,0 +1,98 @@
+"""Build one Short from episodes/<id>/episode.json.
+
+  python -m dqf.make 001-pushup            full render -> episodes/<id>/final.mp4 + thumb.jpg + qa.json
+  python -m dqf.make 001-pushup --stills   layout check only (contact sheet + layout audit)
+
+The timeline is laid out from the real narration lengths, so narration and visuals can't drift apart.
+"""
+import argparse, json, subprocess
+from . import core, spec as SP, stage, voice as V, sound
+
+HOOK_MIN, QUEST_PAD, GAP = 1.5, .45, .35
+
+
+def layout(ep, durs, max_rep=1.65):
+    """durs: spoken length of each narration line. Returns ep['timing'] plus where each line starts.
+    The rep tempo flexes (1.4 -> max_rep s) so the narration always fits inside the reps."""
+    n = ep["quest"]["reps"]
+    hook_end = max(HOOK_MIN, durs["hook"] + .25)
+    quest_at = hook_end + .15
+    reps_start = quest_at + durs["quest"] + QUEST_PAD
+    form_at = reps_start + .25
+    scan_t0 = form_at + durs["form"] + .2
+    scan_at = scan_t0 + .55
+    scan_t1 = scan_at + durs["scan"] + 1.0
+    fact_t0 = scan_t1 + .15
+    fact_at = fact_t0 + .2
+    fact_t1 = fact_at + durs.get("fact", 0) + .5
+    need = (fact_t1 if durs.get("fact") else scan_t1) - reps_start + .05
+    rep = max(ep["quest"].get("rep_seconds", 1.4), need / n)
+    if rep > max_rep:
+        raise core.Hold(f"narration does not fit {n} reps even at {max_rep}s a rep (needs {need:.1f}s): shorten the lines")
+    reps_end = reps_start + n * rep
+    outro_at = reps_end + .45
+    duration = round(outro_at + durs["outro"] + 1.5, 2)
+    timing = {"duration": duration, "hook_end": round(hook_end, 2), "reps_start": round(reps_start, 2), "rep": round(rep, 3),
+              "scan": [round(scan_t0, 2), round(scan_t1, 2)], "fact": [round(fact_t0, 2), round(fact_t1, 2)]}
+    at = {"hook": .12, "quest": quest_at, "form": form_at, "scan": scan_at, "fact": fact_at, "outro": outro_at}
+    return timing, at
+
+
+def cues(sp):
+    c = [{"name": "whoosh", "t": sp["hook"]["t1"] - .2}, {"name": "quest", "t": sp["quest"]["t0"]}]
+    c += [{"name": "coin", "t": b, "k": i} for i, (a, b) in enumerate(sp["reps"])]
+    c += [{"name": "scan", "t": sp["scan"]["t0"]}]
+    if sp.get("fact"): c += [{"name": "chime", "t": sp["fact"]["t0"]}]
+    c += [{"name": "stamp", "t": sp["outro"]["t0"]}, {"name": "levelup", "t": sp["outro"]["t0"] + .4}]
+    return c
+
+
+def build(ep_id, stills_only=False, workers=None):
+    d = core.ROOT / "episodes" / ep_id
+    ep = json.loads((d / "episode.json").read_text(encoding="utf8"))
+    nar = ep["narration"]
+    order = ["hook", "quest", "form", "scan", "fact", "outro"]
+    # 1. speak every line once to learn its length, then place them on the timeline
+    vo = ep.get("voice", "am_michael")
+    durs = {k: len(V.say(nar[k], vo)[0]) / V.SR for k in order if nar.get(k)}
+    timing, at = layout(ep, durs)
+    ep["timing"] = timing
+    vr = V.speak([{"text": nar[k], "at": at[k]} for k in order if nar.get(k)], d / "voice.wav", voice=vo)
+    core.save(d / "voice.json", vr)
+    sp = SP.build(ep, vr)
+    core.save(d / "spec.json", sp)
+    bad = stage.audit(sp)
+    if bad: raise core.Hold(f"layout audit failed: {bad[:5]}")
+    ts = [0, timing["hook_end"] + .6, timing["reps_start"] + 1, timing["scan"][0] + 1.2, timing["fact"][0] + 1, sp["outro"]["t0"] + 1.6]
+    stage.stills(sp, ts, d / "stills", scale=.4, sheet=d / "sheet.jpg", cols=6)
+    if stills_only: return d / "sheet.jpg"
+    # 2. picture
+    silent = stage.frames(sp, d, workers=workers, log=core.log)
+    # 3. sound
+    a = sound.mix(sp["duration"], d / "voice.wav", cues(sp), timing["rep"], seed=abs(hash(ep_id)) % 1000,
+                  intro=timing["hook_end"], outro_at=sp["outro"]["t0"], out_wav=d / "mix.wav")
+    core.log(f"audio {a}")
+    subprocess.run([stage.FF, "-y", "-loglevel", "error", "-i", str(silent), "-i", str(d / "mix.wav"), "-c:v", "copy", "-c:a", "aac",
+                    "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(d / "final.mp4")], check=True)
+    silent.unlink(missing_ok=True)
+    # 4. thumbnail = frame 0 at full size
+    thumb(sp, d)
+    core.log(f"built {d / 'final.mp4'}")
+    return d / "final.mp4"
+
+
+def thumb(sp, d):
+    from playwright.sync_api import sync_playwright
+    s, base = stage.serve()
+    with sync_playwright() as pw:
+        b, pg, errs = stage.open_page(pw, base, sp)
+        pg.evaluate("seek(0)"); pg.screenshot(path=str(d / "thumb.jpg"), type="jpeg", quality=92)
+        b.close()
+    s.shutdown()
+    return d / "thumb.jpg"
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("episode"); ap.add_argument("--stills", action="store_true"); ap.add_argument("--workers", type=int)
+    a = ap.parse_args()
+    print(build(a.episode, a.stills, a.workers))

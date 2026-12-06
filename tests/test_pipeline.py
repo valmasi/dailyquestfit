@@ -1,0 +1,58 @@
+"""Fast checks of the logic that decides whether a Short ships (no network, no rendering).
+Run: .venv\\Scripts\\python -m pytest -q tests"""
+import pytest
+from dqf import make, spec, qa, writer, core
+
+
+def ep(reps=10, rep=1.4):
+    return {"quest": {"reps": reps, "rep_seconds": rep}}
+
+
+def test_layout_fits_and_orders_events():
+    d = {"hook": 2.5, "quest": 2.4, "form": 4.5, "scan": 2.2, "fact": 3.2, "outro": 2.6}
+    t, at = make.layout(ep(), d)
+    assert t["hook_end"] >= 1.5
+    assert at["quest"] > t["hook_end"] and t["reps_start"] > at["quest"] + d["quest"]
+    assert t["scan"][0] > at["form"] + d["form"] and t["fact"][0] > t["scan"][1]
+    assert t["fact"][1] <= t["reps_start"] + 10 * t["rep"] + .06      # the lore card ends inside the reps
+    assert 1.4 <= t["rep"] <= 1.65
+
+
+def test_layout_flexes_tempo_then_refuses():
+    long = {"hook": 2.5, "quest": 2.4, "form": 6.0, "scan": 2.5, "fact": 4.0, "outro": 2.6}
+    t, _ = make.layout(ep(), long)
+    assert t["rep"] > 1.4
+    with pytest.raises(core.Hold):
+        make.layout(ep(), {**long, "form": 12.0})
+
+
+def test_captions_chunks_are_short_and_ordered():
+    words = [{"w": w, "t0": i * .3, "t1": i * .3 + .25} for i, w in enumerate("Hands under your shoulders. Body in one straight line.".split())]
+    cs = spec.captions(words, ["straight"])
+    assert all(len(c["words"]) <= 4 for c in cs)
+    assert all(a["t1"] <= b["t0"] + 1e-9 for a, b in zip(cs, cs[1:]))
+    assert any(w["hl"] for c in cs for w in c["words"] if w["w"].lower().startswith("straight"))
+    assert cs[0]["words"][-1]["w"] == "shoulders."                    # a sentence end closes a chunk
+
+
+def test_wer_spells_numbers():
+    assert qa.wer("Ten push-ups. Elbows at forty-five.", "10 push-ups. Elbows at 45.") == 0
+    assert qa.wer("about two-thirds of your body weight", "about 2 thirds of your bodywork") > 0
+
+
+def good_pack():
+    return {"title": "LV.1 Chest → LV.99 Chest | Daily Quest #3", "hook_small": "NO GYM NEEDED", "hook_big": "10 PUSH-UPS",
+            "quest_detail": "Any floor. Right now.", "quest_penalty": "Minus ten charisma next raid.",
+            "narration_hook": "Ten push-ups a day. Watch this.", "narration_quest": "Daily quest: ten push-ups.",
+            "narration_form": "Hands under shoulders. Body straight. Elbows at forty-five.",
+            "narration_scan": "Scan: chest and triceps do the work.", "narration_outro": "Quest complete. Comment done.",
+            "cta": "Comment DONE when you finish", "highlight": ["chest"], "description": "x", "tags": ["a"], "first_comment": "?"}
+
+
+def test_writer_rules_pass_and_catch_claims():
+    assert writer.check(good_pack(), None, None) == []
+    bad = {**good_pack(), "title": "Melt your belly fat in 7 days with push-ups!!"}
+    errs = writer.check(bad, None, None)
+    assert any("banned" in e for e in errs)
+    long = {**good_pack(), "narration_hook": "one two three four five six seven eight nine ten eleven"}
+    assert any("narration_hook" in e for e in writer.check(long, None, None))

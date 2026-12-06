@@ -1,0 +1,13 @@
+# torch: install the CPU build first (see the workflow) to avoid the multi-GB CUDA wheels
+numpy
+pillow
+opencv-python-headless
+scipy
+pyyaml
+requests
+playwright==1.62.0
+imageio-ffmpeg
+faster-whisper
+soundfile
+pyloudnorm
+kokoro==0.9.4

@@ -1,0 +1,85 @@
+# Exercise library. Facts here are the ONLY facts a script may state about an exercise.
+# Every `fact` needs a source that resolves on Crossref/PubMed (checked by scripts/verify_sources.py).
+# layout: grid of the sprite sheet (cols x rows) and the sheet aspect. view: camera view for the poses.
+# poses: one line per keyframe, in order; the engine plays them as a loop (ping-pong if pingpong: true).
+# anchor: the point that must stay still between frames (feet_right = rightmost foot at the bottom).
+
+pushup:
+  name: Push-Up
+  stat: STR
+  equipment: none
+  view: side view, head on the left and feet on the right, camera at floor level
+  key_aspect: "16:9"
+  fixed: "both hands and both feet"
+  anchor: contacts
+  pingpong: true
+  # explicit keyframes, each drawn on its own from the character reference (2026-12-06: models cannot
+  # space frames evenly in one sheet, and copy the given frame when asked for a midpoint)
+  poses:
+    - "the TOP of a push-up: arms fully straight and vertical, hands flat under the shoulders, body one straight rigid line from head to heels, toes on the floor"
+    - "a push-up a quarter of the way down: elbows slightly bent (about 150 degrees), pointing back about 45 degrees from the torso, body one straight rigid line, slightly lower than the top"
+    - "a push-up halfway down: elbows bent to about 125 degrees, pointing back about 45 degrees from the torso, chest halfway between the top position and the floor, body one straight rigid line"
+    - "a push-up three quarters of the way down: elbows bent to about 105 degrees, pointing back about 45 degrees from the torso, chest well below the shoulders' top position and close to the floor, body one straight rigid line"
+    - "the very BOTTOM of a deep push-up: chest almost touching the floor (a fist-width gap), shoulders lower than the elbows, elbows bent past 90 degrees and pointing back about 45 degrees from the torso, the whole straight body low and close to the floor, hips not sagging"
+  primary: [pectoralis major, triceps brachii]
+  secondary: [anterior deltoid, serratus anterior, rectus abdominis]
+  scan_glow: "pectoralis major (chest), triceps (back of the upper arms) and front of the shoulders (anterior deltoids)"
+  cues:
+    - Hands just wider than your shoulders
+    - Body in one straight line
+    - Elbows about 45 degrees, not flared
+    - Chest to a fist from the floor
+  sets: "3 x 10"
+  levels: ["Knee push-up", "Push-up", "Decline push-up"]
+
+squat:
+  name: Squat
+  stat: STR
+  equipment: none
+  view: three-quarter front view, his body turned slightly to his left, camera at hip height
+  key_aspect: "16:9"
+  fixed: "both feet, flat on the floor"
+  anchor: feet_center
+  pingpong: true
+  rep_seconds: 1.6
+  poses:
+    - "STANDING tall at the top of a bodyweight squat: feet shoulder-width apart, toes turned out slightly, arms straight forward at shoulder height, chest up"
+    - "a bodyweight squat a quarter of the way down: hips pushing back, knees slightly bent and tracking over the toes, chest up, arms straight forward, heels flat"
+    - "a bodyweight squat halfway down: knees bent about 90 degrees short of parallel, hips back, knees over the toes, chest up, arms straight forward, heels flat"
+    - "a bodyweight squat three quarters of the way down: thighs at about 30 degrees above parallel, hips back and low, knees over the toes, back neutral, arms straight forward, heels flat"
+    - "the BOTTOM of a deep bodyweight squat: thighs parallel to the floor, hips back, knees over the toes, chest up, back neutral, arms straight forward for balance, heels flat on the floor"
+  primary: [quadriceps, gluteus maximus]
+  secondary: [adductor magnus, hamstrings, erector spinae]
+  scan_glow: "quadriceps (front of the thighs) and gluteus maximus (buttocks)"
+  cues:
+    - Feet shoulder-width, toes slightly out
+    - Sit back like there's a chair
+    - Knees follow your toes
+    - Heels stay down
+    - Chest up
+  sets: "3 x 15"
+  levels: ["Box squat", "Squat", "Jump squat"]
+
+wall_angel:
+  name: Wall Angel
+  stat: POSTURE
+  equipment: a wall
+  view: back view (we see his back and shoulder blades), standing tall, doing the wall-angel arm path in the air (no wall drawn)
+  layout: [4, 1]
+  aspect: "16:9"
+  anchor: feet_center
+  pingpong: true
+  poses:
+    - "back flat against the wall, arms in a goalpost position: upper arms level with the shoulders, elbows bent 90 degrees, forearms vertical, backs of the hands touching the wall"
+    - "arms sliding up the wall: elbows a little higher, still bent, wrists and elbows touching the wall"
+    - "arms higher up the wall in a wide V, elbows only slightly bent"
+    - "arms extended up overhead in a V, hands touching the wall, back still flat against the wall"
+  primary: [lower trapezius, rhomboids]
+  secondary: [serratus anterior, rotator cuff]
+  scan_glow: "middle and lower trapezius and rhomboids (between and below the shoulder blades) and the rear of the shoulders"
+  cues:
+    - Head, upper back and hips touch the wall
+    - Slide slowly, keep wrists on the wall
+    - Ribs down, don't arch your lower back
+  sets: "2 x 10 slow"
+  levels: ["Floor angel", "Wall angel", "Wall angel with 3 s hold"]

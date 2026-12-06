@@ -1,0 +1,20 @@
+.env
+.venv/
+__pycache__/
+models/
+out/
+secrets/
+*.tmp
+# heavy media: rendered in CI, kept as 7-day artifacts
+episodes/*/*.mp4
+episodes/*/*.wav
+episodes/*/stills/
+episodes/*/voice.json
+episodes/*/spec.json
+# sprite working files (big PNGs); the engine only needs strip/web/*.webp + strip.json
+assets/sprites/*/*/keys/
+assets/sprites/*/*/*.png
+assets/sprites/*/*/strip/*.png
+assets/sprites/_*/
+assets/sprites/*/_*/
+assets/character/master_*.png
