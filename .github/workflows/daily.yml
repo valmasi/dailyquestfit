@@ -8,6 +8,7 @@ on:
     inputs:
       dry_run: {description: "make + test only, no upload", type: boolean, default: false}
       library: {description: "build this exercise's sprite set instead (paid ~$1-1.5)", type: string, default: ""}
+      episode: {description: "re-render + test an existing episode only (free, no keys needed)", type: string, default: ""}
 concurrency: {group: daily, cancel-in-progress: false}
 permissions: {contents: write}
 jobs:
@@ -36,7 +37,9 @@ jobs:
           sudo apt-get install -y espeak-ng
       - name: Run
         run: |
-          if [ -n "${{ inputs.library }}" ]; then python -m dqf.main --library "${{ inputs.library }}";
+          if [ -n "${{ inputs.episode }}" ]; then python -m dqf.make "${{ inputs.episode }}" && python -m dqf.qa "${{ inputs.episode }}" --no-viewer;
+          elif [ -z "$GEMINI_API_KEY" ]; then echo "Not set up yet: add the GEMINI_API_KEY secret (SETUP.md step 2)"; exit 0;
+          elif [ -n "${{ inputs.library }}" ]; then python -m dqf.main --library "${{ inputs.library }}";
           elif [ "${{ inputs.dry_run }}" = "true" ]; then python -m dqf.main --dry-run;
           else python -m dqf.main; fi
       - name: Keep the state and any new library sprites
