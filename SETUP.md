@@ -10,8 +10,9 @@ cd C:\Users\siral\dailyquestfit
 Google opens. Pick **Daily Quest Fit (@DailyQuestFit)** in the channel chooser and approve. It reuses your existing
 "Plainly AI Daily Publisher" Google app and saves the YouTube keys to `.env` (never printed).
 Custom thumbnails need the channel to be phone-verified (YouTube Studio > Settings > Channel > Feature eligibility).
+Until then YouTube answers 403; each daily run retries missed thumbnails for 14 days (thumb.jpg is kept in git).
 
-## 2. Copy the keys to GitHub (once, after step 1)
+## 2. Copy the keys to GitHub: DONE 2026-12-06 (first real run scheduled Short #1 for 2026-12-07 16:00 UTC)
 The public repo **github.com/valmasi/dailyquestfit** exists (created 2026-12-06). Its Actions minutes are free, and secrets stay encrypted.
 Copying keys into it must be done by you. Run this in a **Start-menu PowerShell** (the app's Terminal panel can't see your `gh` sign-in):
 ```powershell
