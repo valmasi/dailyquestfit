@@ -27,15 +27,21 @@ def _schema():
     S, STR, A = core.S, core.STR, core.A
     return S({"title": STR, "hook_small": STR, "hook_big": STR, "quest_detail": STR, "quest_penalty": STR,
               "narration_hook": STR, "narration_quest": STR, "narration_form": STR, "narration_scan": STR, "narration_outro": STR,
-              "cta": STR, "highlight": A(STR), "description": STR, "tags": A(STR), "first_comment": STR})
+              "cta": STR, "highlight": A(STR), "description": STR, "tags": A(STR), "first_comment": STR, "search_phrase": STR})
 
 
 def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s))
 
 
-def check(o, ex, fact):
+def check(o, ex, fact, keywords=None):
     errs = []
-    lim = {"narration_hook": 9, "narration_quest": 7, "narration_form": 16, "narration_scan": 9, "narration_outro": 8}
+    if ex and not any(w in o["title"].lower().replace("-", " ") for w in ex["name"].lower().replace("-", " ").split()[:1]):
+        errs.append(f"title must name the exercise ({ex['name']}) so people searching for it find the Short")
+    if keywords:
+        sp = (o.get("search_phrase") or "").lower().strip()
+        if sp not in keywords: errs.append(f"search_phrase must be one of the given search phrases exactly (got {sp!r})")
+        elif sp not in o["description"].split("\n")[0].lower(): errs.append(f"the first line of the description must contain the search phrase {sp!r} word for word")
+    lim = {"narration_hook": 9, "narration_quest": 7, "narration_form": 16, "narration_scan": 9, "narration_outro": 12}
     for k, n in lim.items():
         if _words(o[k]) > n: errs.append(f"{k} has {_words(o[k])} words (max {n})")
     if not (20 <= len(o["title"]) <= 60): errs.append(f"title must be 20-60 characters (is {len(o['title'])})")
@@ -44,6 +50,8 @@ def check(o, ex, fact):
     if len(o["quest_detail"]) > 40: errs.append("quest_detail max 40 characters")
     if len(o["quest_penalty"]) > 42: errs.append("quest_penalty max 42 characters")
     if len(o["cta"]) > 34: errs.append("cta max 34 characters")
+    if "subscrib" not in o["narration_outro"].lower(): errs.append("narration_outro must ask them to subscribe")
+    if "subscrib" in o["cta"].lower(): errs.append("cta is the COMMENT prompt (the subscribe button is drawn separately)")
     allt = " ".join(str(v) for v in o.values()).lower()
     hits = [b for b in BANNED if re.search(b, allt)]
     if hits: errs.append(f"banned claims: {hits}")
@@ -51,7 +59,7 @@ def check(o, ex, fact):
     return errs
 
 
-def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, look=None):
+def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, look=None, keywords=None):
     ex = exercises()[ex_id]
     import yaml
     facts = yaml.safe_load((core.ROOT / "data/facts.yml").read_text(encoding="utf8")) or {}
@@ -77,16 +85,21 @@ Write:
 - narration_hook (<=9 words, spoken over the thumbnail in the first 1.5 s: must make them stay),
   narration_quest (<=7 words, starts with "Daily quest"), narration_form (<=16 words: the cues, short sentences),
   narration_scan (<=9 words, starts with "Scan:" and names the primary muscles in plain words),
-  narration_outro (<=8 words, starts with "Quest complete" and asks them to comment DONE).
+  narration_outro (<=12 words, starts with "Quest complete", asks them to comment DONE AND to subscribe so they
+  don't miss tomorrow's quest, e.g. "Quest complete. Comment done, and subscribe for tomorrow's quest.").
   Write numbers as words (ten, forty-five). Short sentences, easy for text-to-speech.
-- cta (<=34 chars, on screen at the end), highlight (3-6 words from the narration to colour gold),
+- cta (<=34 chars, on screen at the end: the COMMENT prompt, e.g. "Comment DONE to claim your XP"; never "subscribe", a subscribe button is drawn under it), highlight (3-6 words from the narration to colour gold),
 - description (2-3 short lines + a one-line safety note "Stop if anything hurts; ask a pro if you have an injury." + 3-5 hashtags incl. #shorts),
+- search_phrase: {('ONE phrase copied exactly from this list of what people type into YouTube search today: ' + str(keywords[:20])) if keywords else 'the main search phrase this Short should rank for'}.
+  SEO rules: the title names the exercise in its first 40 characters (e.g. "10 Push-Ups a Day: LV.1 → LV.99 Chest");
+  the FIRST line of the description contains the search_phrase word for word in a natural sentence;
+  tags start with the search_phrase, then 4 more phrases from the list, then broad ones (home workout, no equipment, gamer workout).
 - tags (8-12 search tags), first_comment (a question that invites replies, gamer flavour, <=120 chars)."""
     errs = []
     for attempt in range(2):
         p = prompt + (f"\n\nYour last answer broke these rules, fix them: {errs}" if errs else "")
         o, _ = core.ask(core.CFG["models"]["text"], p, schema=_schema(), system=SYSTEM, temperature=.9)
-        errs = check(o, ex, fact)
+        errs = check(o, ex, fact, keywords)
         if not errs: break
     if errs: raise core.Hold(f"writer broke rules twice: {errs}")
     short_names = {"pectoralis major": "CHEST", "triceps brachii": "TRICEPS", "quadriceps": "QUADS", "gluteus maximus": "GLUTES",
@@ -105,6 +118,7 @@ Write:
         "narration": {"hook": o["narration_hook"], "quest": o["narration_quest"], "form": o["narration_form"],
                       "scan": o["narration_scan"], "outro": o["narration_outro"]},
         "highlight": o["highlight"], "description": o["description"], "tags": o["tags"], "first_comment": o["first_comment"],
+        "search_phrase": o.get("search_phrase"),
     }
     if fact:
         ep["fact"] = {"id": next(k for k, v in facts.items() if v is fact), "lines": fact["card"], "source_short": fact["sources"][0]["short"]}

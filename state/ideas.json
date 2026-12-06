@@ -1,0 +1,49 @@
+{
+ "ideas": [
+  {
+   "idea": "Turn the final XP tally into a seamless 'New Game+' loop where the end screen sound effect and visual transition seamlessly reset into frame 0's Level 1 hook.",
+   "where": "canvas engine / sound",
+   "why": "Gamers understand New Game+ loops intuitively, and a seamless loop trick keeps watch time above 100 percent by catching viewers before they realise the Short restarted.",
+   "effort": "M",
+   "test": "Compare Average Percentage Viewed (APV) on 10 looped Shorts against 10 baseline Shorts to see if APV increases by at least 8 percentage points.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Frame every exercise as cleansing a specific gamer debuff (such as 'Desk Hunch', 'WASD Wrist Lock', or 'Loading Screen Stiffness') rather than a standard exercise name.",
+   "where": "writer / thumbnail / seo",
+   "why": "Nerd and gamer audiences immediately relate to in-game status ailments affecting their real posture, making the hook personally relevant without making medical or fat-loss claims.",
+   "effort": "S",
+   "test": "Measure swipe-away rate (Viewed vs Swiped Away percentage) on debuff-hook Shorts versus standard exercise title Shorts across 5000 impressions.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Implement a randomised end-screen RPG loot box that reveals a common, rare, or legendary equipment drop tied to the exercise, prompting viewers to comment their loot.",
+   "where": "canvas engine / writer",
+   "why": "Gacha and RPG reward mechanics trigger anticipation that delays drop-off right before the end and gives viewers a fun, game-native reason to leave a specific comment.",
+   "effort": "M",
+   "test": "Track comments per 1k views on loot-drop Shorts to detect if comment rate doubles relative to the rival benchmark of 0.2 comments per 1k views.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Add RPG class-specific quest paths (Warrior Strength, Rogue Agility, Mage Mobility) displayed as a badge on the HUD, prompting viewers to subscribe to finish their class skill tree.",
+   "where": "series / writer / upload",
+   "why": "RPG progression triggers the collector mentality, transforming one-off Short viewers into series subscribers looking to complete their specific character archetype.",
+   "effort": "S",
+   "test": "Track subscriber conversion rate per 1k views on class-tagged Shorts versus untagged stand-alone uploads over a 14-day window.",
+   "day": "2026-12-06",
+   "status": "new"
+  },
+  {
+   "idea": "Embed a rhythmic Quick-Time Event (QTE) input icon flashing on the critical form cue during reps 7 to 9 timed precisely to the phonk beat drop.",
+   "where": "canvas engine / sound",
+   "why": "Gamer reflexes trigger heightened visual focus when a controller prompt appears on beat, preventing late-video drop-off during the repetitive middle reps.",
+   "effort": "M",
+   "test": "Analyze YouTube Studio relative retention curves specifically between second 15 and 22 to confirm a flatter retention slope with reduced drop-off.",
+   "day": "2026-12-06",
+   "status": "new"
+  }
+ ]
+}

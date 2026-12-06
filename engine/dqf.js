@@ -350,6 +350,36 @@ function outro(t) {
   }
 }
 
+// subscribe reminder: a red button slides in when the narrator says "subscribe", a finger taps it, it turns
+// SUBSCRIBED and the bell rings (owner request 2026-12-06: "so they won't miss a reminder")
+function bell(x, y, rot, col) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(-22, 14); ctx.quadraticCurveTo(-24, -26, 0, -28); ctx.quadraticCurveTo(24, -26, 22, 14); ctx.lineTo(30, 22); ctx.lineTo(-30, 22);
+  ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(0, 29, 7, 0, 7); ctx.fill(); ctx.fillRect(-3, -37, 6, 10); ctx.restore();
+}
+function subscribe(t) {
+  const o = S.outro; if (o.sub == null || t < o.sub) return;
+  const d = t - o.sub, tap = .8, pressed = d > tap, dt = d - tap;
+  const c = easeOut(clamp(d / .3));
+  const k = (pressed ? 1 : 1 + .035 * Math.sin(d * 11)) * (dt > 0 && dt < .14 ? .93 : 1);
+  ctx.save(); ctx.globalAlpha = c; ctx.translate(490, 1205 + (1 - c) * 40); ctx.scale(k, k);
+  const w = 580, h = 108;
+  ctx.save(); rr(-w / 2, -h / 2, w, h, h / 2);
+  ctx.fillStyle = pressed ? '#2c313c' : '#ff2b2b'; ctx.shadowColor = pressed ? 'rgba(62,242,255,.5)' : 'rgba(255,43,43,.85)'; ctx.shadowBlur = 44; ctx.fill(); ctx.restore();
+  if (pressed) { ctx.save(); rr(-w / 2, -h / 2, w, h, h / 2); ctx.strokeStyle = C.cyan; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+  bell(-w / 2 + 78, -4, dt > 0 && dt < 1 ? Math.sin(dt * 38) * .45 * (1 - dt) : 0, pressed ? C.gold : '#fff');
+  text(pressed ? 'SUBSCRIBED' : 'SUBSCRIBE', 34, 24, { size: 66, fill: '#fff', name: 'sub_btn' });
+  ctx.restore();
+  // the tap: a fingertip dot slides in, presses, and leaves a ripple
+  if (d > tap - .45 && d < tap + .6) {
+    const a = clamp((d - (tap - .45)) / .3), fx = lerp(720, 640, a), fy = lerp(1330, 1222, a);
+    ctx.save(); ctx.globalAlpha = .9 * (d < tap + .3 ? 1 : 1 - (d - tap - .3) / .3);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(fx, fy, 22, 0, 7); ctx.fill();
+    if (pressed) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(640, 1222, 22 + dt * 160, 0, 7); ctx.stroke(); }
+    ctx.restore();
+  }
+}
+
 function flash(t) {
   for (const f of (S.flashes || [])) { const d = t - f; if (d >= 0 && d < .18) { ctx.fillStyle = `rgba(255,255,255,${.5 * (1 - d / .18)})`; ctx.fillRect(0, 0, W, H); } }
 }
@@ -378,6 +408,7 @@ function draw(t) {
   scanCallout(t, st);
   factCard(t);
   outro(t);
+  subscribe(t);
   captions(t);
   flash(t);
   if (t > loopIn) {     // dissolve back to the opening frame so the Short loops cleanly

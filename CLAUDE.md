@@ -21,3 +21,8 @@ Read docs/ARCHITECTURE.md first. Run everything with `.venv\Scripts\python` (Win
 - Insights (dqf/insights.py, daily): our retention per scene, engaged views, traffic sources vs @Workout4D's Shorts;
   Gemini turns it into writer_notes (read by the writer) and scene_fixes (for a person/Claude). Report: docs/INSIGHTS.md.
   @Workout4D's titles use fat-loss claims: never copy those.
+- Engagement + SEO (2026-12-06, owner request): the outro says AND shows SUBSCRIBE (animated button, tap, bell) on the
+  spoken word; the on-screen CTA stays the comment prompt. SEO: dqf/seo.py pulls YouTube search suggestions daily;
+  the title must name the exercise, the description's first line carries one exact search phrase, tags lead with
+  phrases; every upload gets an English caption track from the narration (search-indexed). dqf.insights.brainstorm
+  adds 5 engagement ideas a day to state/ideas.json / docs/IDEAS.md for the daily improvement task to build.

@@ -78,6 +78,10 @@ def build(ep, voice=None):
         "flashes": [T["hook_end"] + .05],
         "captions": captions(voice["words"], ep.get("highlight", [])) if voice else [],
     }
+    # the subscribe button appears on the spoken word "subscribe" (and always leaves time for the tap before the loop)
+    o = spec["outro"]; words = (voice or {}).get("words", [])
+    at = next((w["t0"] for w in words if w["t0"] >= o["t0"] - .2 and w["w"].lower().startswith("subscrib")), o["t0"] + 1.6)
+    o["sub"] = round(min(max(at - .1, o["t0"] + 1.0), spec["duration"] - 1.7), 2)
     return spec
 
 

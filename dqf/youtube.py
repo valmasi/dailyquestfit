@@ -85,6 +85,19 @@ def thumbnail(vid, jpg):
     return True
 
 
+def captions(vid, srt_text, lang="en", name="English"):
+    """Upload a caption track (SRT). YouTube indexes caption text for search; ~400 quota units."""
+    import json as _j
+    meta = _j.dumps({"snippet": {"videoId": vid, "language": lang, "name": name, "isDraft": False}})
+    b = "dqfcaptionboundary"
+    body = (f"--{b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n"
+            f"--{b}\r\nContent-Type: application/octet-stream\r\n\r\n{srt_text}\r\n--{b}--").encode("utf8")
+    r = requests.post(UP + "/captions", params={"part": "snippet", "uploadType": "multipart"}, data=body, timeout=120,
+                      headers={**token(), "Content-Type": f"multipart/related; boundary={b}"})
+    if r.status_code >= 300: log(f"  captions not set ({r.status_code}): {r.text[:200]}"); return None
+    return r.json().get("id")
+
+
 def stats(ids):
     """Public counters (views, likes, comments) for up to 50 videos."""
     out = {}

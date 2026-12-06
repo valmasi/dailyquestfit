@@ -8,7 +8,7 @@ Stops at the first failed gate (core.Hold) and leaves the reason in state/histor
 A file called PAUSE in the repo root stops everything.
 """
 import argparse, datetime as dt, json, random
-from . import core, writer, make, qa, learn, looks
+from . import core, writer, make, qa, learn, looks, seo
 from . import youtube as YT
 
 H = core.HISTORY
@@ -112,7 +112,9 @@ def run(dry=False):
         ep_id = f"{day:%Y%m%d}-{slot:%H}-{ex}"
         recent = [e.get("title", "") for e in hist if e.get("title")]
         try:
-            ep = writer.write(ep_id, ex, angle, n, recent, look=look)
+            try: kw = seo.keywords(ex)
+            except Exception as err: kw = []; core.log(f"  keywords skipped: {str(err)[:120]}")
+            ep = writer.write(ep_id, ex, angle, n, recent, look=look, keywords=kw)
             make.build(ep_id)
             rep = qa.run(ep_id)
             if not rep["passed"]:
@@ -128,7 +130,9 @@ def run(dry=False):
             desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(tags))
             vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
             thumb = YT.thumbnail(vid, d / "thumb.jpg")
-            entry.update(status="scheduled", video=vid, thumb=thumb, first_comment=ep.get("first_comment"))
+            voice = core.load(d / "voice.json", {}) or {}
+            cap = YT.captions(vid, seo.srt(voice["words"])) if voice.get("words") else None
+            entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=ep.get("first_comment"))
             core.log(f"scheduled https://youtube.com/shorts/{vid} for {at}")
         record(entry); n += 1; hist.append(entry)
 

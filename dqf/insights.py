@@ -149,6 +149,48 @@ Return:
     return r
 
 
+IDEAS = core.STATE / "ideas.json"
+FORMAT = """Current format (~25 s, 1080x1920): frame 0 = thumbnail (BEFORE LV.1 funny vs AFTER LV.99 attractive, a new
+accessory each Short) with a spoken hook; quest card (objective, reward, gamer penalty); 10 animated reps of the
+owner's cartoon character with a rep counter and karaoke captions; form cues; a muscle-scan x-ray with a callout;
+a verified 'lore' fact card; QUEST COMPLETE + XP bar; 'Comment DONE' CTA; spoken + animated SUBSCRIBE button with a bell;
+synth phonk music on the rep tempo; first comment asks a question; titles carry the exercise name + a search phrase."""
+
+
+def brainstorm(our, riv, n=5):
+    """Every day: new ways to make viewers stay, comment, share and subscribe. Ideas are kept in a backlog that the
+    daily Claude improvement task works through (docs/IDEAS.md); already-listed ideas are not repeated."""
+    S, STR, A = core.S, core.STR, core.A
+    book = core.load(IDEAS, {"ideas": []}) or {"ideas": []}
+    seen = [i["idea"] for i in book["ideas"]][-60:]
+    prompt = f"""Brainstorm {n} NEW, concrete ideas to make our Shorts more engaging (stay to the end, rewatch, comment,
+share, subscribe, follow a series). Think like a top Shorts creator for gamers and nerds under 30.
+{FORMAT}
+Our numbers (may be empty early on): {json.dumps(our[-10:], ensure_ascii=False)[:6000]}
+Rival @Workout4D Shorts benchmark: {json.dumps({k: riv.get(k) for k in ('median_views', 'median_likes_per_1k', 'median_seconds', 'top')}, ensure_ascii=False)[:3000]}
+Already in our backlog (do not repeat or rephrase): {seen}
+Each idea must be doable by code in our pipeline (script writer, canvas engine, sound, thumbnail, upload/SEO, comments),
+honest (no fake numbers, no fat-loss claims, no engagement bait that YouTube penalises like 'like if...' spam).
+For each: idea (one sentence), where (writer/engine/sound/thumbnail/seo/upload/comments/series), why (the viewer
+psychology), effort (S/M/L), test (how we would know it worked, with which metric)."""
+    r, _ = core.ask(core.CFG["models"]["text"], prompt, system=SYS, temperature=.9, schema=S({"ideas": A(S({
+        "idea": STR, "where": STR, "why": STR, "effort": STR, "test": STR}))}))
+    day = str(core.today())
+    for i in r.get("ideas", [])[:n]: book["ideas"].append({**i, "day": day, "status": "new"})
+    core.save(IDEAS, book)
+    L = ["# Engagement ideas backlog", "", "Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task",
+         "picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.", ""]
+    for st in ("new", "doing", "done", "rejected"):
+        rows = [i for i in book["ideas"] if i.get("status") == st]
+        if not rows: continue
+        L += [f"## {st.title()} ({len(rows)})", "", "| Day | Idea | Where | Effort | Test |", "|---|---|---|---|---|"]
+        L += [f"| {i['day']} | {i['idea'].replace('|', '/')} | {i['where']} | {i['effort']} | {i['test'].replace('|', '/')} |" for i in rows[-40:]]
+        L.append("")
+    (core.ROOT / "docs/IDEAS.md").write_text("\n".join(L), encoding="utf8")
+    core.log(f"brainstorm: {len(r.get('ideas', []))} new engagement ideas")
+    return r
+
+
 def run(hist=None):
     if not YT.connected(): core.log("insights: YouTube not connected"); return None
     hist = hist if hist is not None else core.history()
@@ -159,6 +201,8 @@ def run(hist=None):
     r = analyse(our, riv, hist) if our else {"summary": "No published Shorts yet: benchmark only.", "writer_notes": [], "confidence": "low"}
     out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "ours": our, "rival": riv, **r}
     core.save(OUT, out)
+    try: brainstorm(our, riv)
+    except Exception as e: core.log(f"  brainstorm skipped: {str(e)[:160]}")
     _write_docs(out)
     core.log(f"insights: {len(our)} of ours vs {RIVAL} ({r.get('confidence')} confidence)")
     return out

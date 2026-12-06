@@ -45,7 +45,7 @@ def good_pack():
             "quest_detail": "Any floor. Right now.", "quest_penalty": "Minus ten charisma next raid.",
             "narration_hook": "Ten push-ups a day. Watch this.", "narration_quest": "Daily quest: ten push-ups.",
             "narration_form": "Hands under shoulders. Body straight. Elbows at forty-five.",
-            "narration_scan": "Scan: chest and triceps do the work.", "narration_outro": "Quest complete. Comment done.",
+            "narration_scan": "Scan: chest and triceps do the work.", "narration_outro": "Quest complete. Comment done and subscribe for tomorrow.",
             "cta": "Comment DONE when you finish", "highlight": ["chest"], "description": "x", "tags": ["a"], "first_comment": "?"}
 
 
@@ -73,3 +73,22 @@ def test_writer_mentions_the_look_and_keeps_rules():
     from dqf import looks
     L = {"id": "headband", **looks.catalog()["headband"]}
     assert "headband" in L["wear"] and writer.check(good_pack(), None, None) == []
+
+
+def test_captions_srt_never_overlaps():
+    from dqf import seo
+    words = [{"w": "Keep", "t0": 6.0, "t1": 6.4}, {"w": "straight.", "t0": 6.5, "t1": 7.2}, {"w": "Tuck", "t0": 7.18, "t1": 7.5}]
+    s = seo.srt(words)
+    assert "00:00:07,170" in s and s.count("-->") == 2                 # first cue ends before the next starts
+
+
+def test_writer_seo_rules():
+    from dqf.sprites import exercises
+    ex = exercises()["pushup"]
+    kw = ["push-up form", "push-ups"]
+    ok = {**good_pack(), "title": "Push-Up Form: LV.1 → LV.99 Chest", "search_phrase": "push-up form",
+          "description": "Fix your push-up form in ten reps.\nmore"}
+    assert writer.check(ok, ex, None, kw) == []
+    assert any("search phrase" in e for e in writer.check({**ok, "description": "Ten reps.\npush-up form"}, ex, None, kw))
+    assert any("name the exercise" in e for e in writer.check({**ok, "title": "LV.1 Chest → LV.99 Chest"}, ex, None, kw))
+    assert any("cta" in e for e in writer.check({**ok, "cta": "Subscribe for more"}, ex, None, kw))

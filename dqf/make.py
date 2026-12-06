@@ -31,7 +31,7 @@ def layout(ep, durs, max_rep=1.65):
         raise core.Hold(f"narration does not fit {n} reps even at {max_rep}s a rep (needs {need:.1f}s): shorten the lines")
     reps_end = reps_start + n * rep
     outro_at = reps_end + .45
-    duration = round(outro_at + durs["outro"] + 1.5, 2)
+    duration = round(outro_at + durs["outro"] + 1.8, 2)     # +0.3 s: the subscribe tap and bell finish before the loop
     timing = {"duration": duration, "hook_end": round(hook_end, 2), "reps_start": round(reps_start, 2), "rep": round(rep, 3),
               "scan": [round(scan_t0, 2), round(scan_t1, 2)], "fact": [round(fact_t0, 2), round(fact_t1, 2)]}
     at = {"hook": .12, "quest": quest_at, "form": form_at, "scan": scan_at, "fact": fact_at, "outro": outro_at}
@@ -44,6 +44,7 @@ def cues(sp):
     c += [{"name": "scan", "t": sp["scan"]["t0"]}]
     if sp.get("fact"): c += [{"name": "chime", "t": sp["fact"]["t0"]}]
     c += [{"name": "stamp", "t": sp["outro"]["t0"]}, {"name": "levelup", "t": sp["outro"]["t0"] + .4}]
+    if sp["outro"].get("sub") is not None: c += [{"name": "chime", "t": sp["outro"]["sub"] + .8}]     # the bell on the tap
     return c
 
 
