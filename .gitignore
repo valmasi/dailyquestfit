@@ -18,3 +18,4 @@ assets/sprites/*/*/strip/*.png
 assets/sprites/_*/
 assets/sprites/*/_*/
 assets/character/master_*.png
+episodes/*/*.jpg
