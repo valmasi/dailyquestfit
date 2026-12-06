@@ -2,7 +2,7 @@
 
 The pipeline is built and tested locally (two Shorts passed every QA check; nothing is uploaded yet).
 
-## 1. Connect the YouTube channel (2 minutes, your clicks)
+## 1. Connect the YouTube channel: DONE 2026-12-06 (channel UCiQfZlA9LnNyLyMCRVkFSMw, Daily Quest Fit)
 ```powershell
 cd C:\Users\siral\dailyquestfit
 .venv\Scripts\python scripts\youtube_auth.py
