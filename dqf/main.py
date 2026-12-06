@@ -52,12 +52,25 @@ def post_publish(hist):
         except RuntimeError as err: core.log(f"  comment on {e['video']} failed: {str(err)[:160]}")
 
 
+def retry_thumbnails(hist, days=14):
+    """YouTube refuses custom thumbnails (403) until the channel is phone-verified: keep trying the ones that missed."""
+    now = dt.datetime.now(dt.timezone.utc)
+    done = {e["video"] for e in hist if e.get("status") == "thumb"}
+    for e in hist:
+        if e.get("status") != "scheduled" or e.get("thumb") or e["video"] in done: continue
+        if (now - dt.datetime.fromisoformat(e["publish_at"].replace("Z", "+00:00"))).days > days: continue
+        jpg = core.ROOT / "episodes" / e["id"] / "thumb.jpg"
+        if jpg.exists() and YT.thumbnail(e["video"], jpg):
+            record({"status": "thumb", "video": e["video"], "at": now.isoformat()}); core.log(f"  thumbnail set on {e['video']}")
+
+
 def run(dry=False):
     if (core.ROOT / "PAUSE").exists(): core.log("PAUSE file present: nothing to do"); return
     hist = core.history()
     up = YT.connected() and not dry
     if up:
         post_publish(hist)
+        retry_thumbnails(hist)
         try: learn.update(hist)
         except Exception as e: core.log(f"  learning step skipped: {str(e)[:200]}")
     day = core.today() + dt.timedelta(days=core.CFG["publish"]["days_ahead"])
@@ -87,8 +100,8 @@ def run(dry=False):
             tags = core.CFG["publish"]["hashtags"]
             desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(tags))
             vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
-            YT.thumbnail(vid, d / "thumb.jpg")
-            entry.update(status="scheduled", video=vid, first_comment=ep.get("first_comment"))
+            thumb = YT.thumbnail(vid, d / "thumb.jpg")
+            entry.update(status="scheduled", video=vid, thumb=thumb, first_comment=ep.get("first_comment"))
             core.log(f"scheduled https://youtube.com/shorts/{vid} for {at}")
         record(entry); n += 1; hist.append(entry)
 
