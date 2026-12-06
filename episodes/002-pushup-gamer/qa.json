@@ -29,7 +29,7 @@
   {
    "name": "file under 60 MB",
    "ok": true,
-   "detail": "14.3 MB",
+   "detail": "13.9 MB",
    "block": true
   },
   {
@@ -41,7 +41,7 @@
   {
    "name": "peak under -0.5 dBFS",
    "ok": true,
-   "detail": "-1.10 dBFS",
+   "detail": "-1.06 dBFS",
    "block": true
   },
   {
@@ -53,7 +53,7 @@
   {
    "name": "no black frames",
    "ok": true,
-   "detail": "min mean luminance 18.3",
+   "detail": "min mean luminance 18.2",
    "block": true
   },
   {
@@ -71,7 +71,7 @@
   {
    "name": "thumbnail 1080x1920 under 2 MB",
    "ok": true,
-   "detail": "(1080, 1920), 306 kB",
+   "detail": "(1080, 1920), 307 kB",
    "block": true
   },
   {
@@ -113,7 +113,7 @@
   {
    "name": "AI viewer: overall >= 75, correct form, no bad glitches",
    "ok": true,
-   "detail": "{\"hook_score\": 85, \"muscle_info_clear\": 90, \"form_correct\": true, \"form_notes\": \"Clean push-up form throughout: rigid plank posture with neutral spine, elbows tucked at roughly 45 degrees, and full depth to lock-out range of motion.\", \"glitch_severity\": 2, \"glitches\": [\"0:04 - 0:06: Daily Quest card awkwardly covers detached character hands and feet visible behind the card\", \"0:21 - 0:25: Quest Complete overlay and XP bar awkwardly covers the character's head and neck during the final rep\"], \"readability\": 92, \"overall\": 88, \"fixes\": [\"Reposition or scale the Quest Complete pop-up slightly hig",
+   "detail": "{\"hook_score\": 88, \"muscle_info_clear\": 90, \"form_correct\": true, \"form_notes\": \"Character maintains a straight plank line from head to heels, neutral neck, full depth with chest near the floor, and clean 45-degree elbow tuck.\", \"glitch_severity\": 1, \"glitches\": [\"00:04 - Daily quest pop-up card abruptly overlays the character already set in the plank position.\", \"00:22 - Quest Complete overlay card directly covers character's face and upper torso.\"], \"readability\": 88, \"overall\": 88, \"fixes\": [\"Add a brief transition animation showing the avatar dropping to the floor instead of an instant cut",
    "block": true
   }
  ]

@@ -297,7 +297,7 @@ function hookScene(t, alpha = 1, inVideo = false) {
   // arrow chevrons
   for (let i = 0; i < 3; i++) {
     const ph = (t * 2.5 - i * .25) % 1; ctx.save(); ctx.globalAlpha = alpha * (.35 + .65 * (1 - Math.abs(ph - .5) * 2));
-    ctx.translate(500 + i * 46, 1010); ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 20;
+    ctx.translate(462 + i * 46, 800); ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 20;
     ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(36, 0); ctx.lineTo(0, 50); ctx.lineTo(-14, 50); ctx.lineTo(22, 0); ctx.lineTo(-14, -50); ctx.fill(); ctx.restore();
   }
   // tags

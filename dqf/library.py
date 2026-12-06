@@ -22,10 +22,39 @@ def build(ex_id, build_name="lv99"):
     # range of motion: the first and last keys must differ clearly (a "frozen" exercise is useless)
     K = tween._aligned_keys(ex_id, build_name)
     rom = tween.segment_error(K[0], K[-1])
-    ok = rom > .004 and sum(1 for c in g["glow"] if c) >= len(g["glow"]) * .8
+    vision = review(ex_id, build_name)
+    ok = rom > .004 and sum(1 for c in g["glow"] if c) >= len(g["glow"]) * .8 and vision["pass"]
     core.save(core.ROOT / "assets/sprites" / ex_id / build_name / "library_qa.json",
-              {"rom": round(rom, 4), "key_report": rep, "glow_frames": sum(1 for c in g["glow"] if c), "frames": g["count"], "ok": ok})
+              {"rom": round(rom, 4), "key_report": rep, "vision": vision, "glow_frames": sum(1 for c in g["glow"] if c), "frames": g["count"], "ok": ok})
     core.log(f"library {ex_id}: {'OK' if ok else 'NEEDS REVIEW'} (range of motion {rom:.4f}, ${core.spent['usd']:.2f})")
-    if not ok: raise core.Hold(f"{ex_id} sprite set failed library QA (range of motion {rom:.4f}); not used until reviewed")
+    if not ok: raise core.Hold(f"{ex_id} sprite set failed library QA (range of motion {rom:.4f}, vision {vision}); not used until reviewed")
     spec.web_copies(ex_id, build_name)          # only a passed set gets web copies, so only it can be scheduled
     return info
+
+
+def review(ex_id, build_name="lv99"):
+    """AI vision check of the keyframes actually used (2026-12-06: the squat set passed the numeric checks but its
+    'standing' key was already half-squatting and the camera turned between keys)."""
+    import base64, io
+    from PIL import Image
+    ex = sprites.exercises()[ex_id]
+    d = core.ROOT / "assets/sprites" / ex_id / build_name
+    info = json.loads((d / "strip" / "strip.json").read_text())
+    keys = [Image.open(d / "strip" / f"pose_{i:03d}.png") for i in info["keys"]]
+    w = 640; h = round(w * keys[0].height / keys[0].width)
+    sheet = Image.new("RGB", (w * len(keys), h), (30, 32, 40))
+    for i, k in enumerate(keys):
+        bg = Image.new("RGBA", k.size, (30, 32, 40, 255)); bg.alpha_composite(k); sheet.paste(bg.convert("RGB").resize((w, h)), (i * w, 0))
+    buf = io.BytesIO(); sheet.save(buf, "JPEG", quality=88); sheet.save(d / "library_review.jpg", quality=88)
+    S, STR, BOOL = core.S, core.STR, core.BOOL
+    prompt = f"""These are the keyframes, left to right, of one rep of a {ex['name']} animation for a fitness channel.
+Expected first frame: {ex['poses'][0]}
+Expected last frame: {ex['poses'][-1]}
+Answer strictly: start_ok (first frame matches the expected start), end_ok (last frame matches the expected end, full range),
+same_view (every frame uses the same camera angle and facing direction), form_ok (safe, correct form in every frame),
+order_ok (frames progress smoothly from start to end), notes. {core.UNTRUSTED}"""
+    r, _ = core.ask(core.CFG["models"]["viewer"], [{"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
+                    {"text": prompt}], schema=S({"start_ok": BOOL, "end_ok": BOOL, "same_view": BOOL, "form_ok": BOOL, "order_ok": BOOL, "notes": STR}))
+    r["pass"] = all(r[k] for k in ("start_ok", "end_ok", "same_view", "form_ok", "order_ok"))
+    core.log(f"library vision review {ex_id}: {'PASS' if r['pass'] else 'FAIL'} - {r['notes'][:200]}")
+    return r
