@@ -8,20 +8,22 @@ The timeline is laid out from the real narration lengths, so narration and visua
 import argparse, json, subprocess
 from . import core, spec as SP, stage, voice as V, sound
 
-HOOK_MIN, QUEST_PAD, GAP = 1.5, .45, .35
+# Tight pacing (2026-12-07): @Workout4D's best Shorts are all ~19 s, ours were ~27 s. Dead air between lines was cut
+# (hook tail, quest pad, scan tail, outro gap/tail); shorter form lines let the rep tempo fall back toward 1.4 s.
+HOOK_MIN, HOOK_TAIL, QUEST_PAD, SCAN_TAIL, OUTRO_GAP, OUTRO_TAIL, GAP = 1.5, .15, .2, .7, .3, 1.5, .35
 
 
 def layout(ep, durs, max_rep=1.65):
     """durs: spoken length of each narration line. Returns ep['timing'] plus where each line starts.
     The rep tempo flexes (1.4 -> max_rep s) so the narration always fits inside the reps."""
     n = ep["quest"]["reps"]
-    hook_end = max(HOOK_MIN, durs["hook"] + .25)
+    hook_end = max(HOOK_MIN, durs["hook"] + HOOK_TAIL)
     quest_at = hook_end + .15
     reps_start = quest_at + durs["quest"] + QUEST_PAD
     form_at = reps_start + .25
     scan_t0 = form_at + durs["form"] + .2
     scan_at = scan_t0 + .55
-    scan_t1 = scan_at + durs["scan"] + 1.0
+    scan_t1 = scan_at + durs["scan"] + SCAN_TAIL
     fact_t0 = scan_t1 + .15
     fact_at = fact_t0 + .2
     fact_t1 = fact_at + durs.get("fact", 0) + .5
@@ -30,8 +32,8 @@ def layout(ep, durs, max_rep=1.65):
     if rep > max_rep:
         raise core.Hold(f"narration does not fit {n} reps even at {max_rep}s a rep (needs {need:.1f}s): shorten the lines")
     reps_end = reps_start + n * rep
-    outro_at = reps_end + .45
-    duration = round(outro_at + durs["outro"] + 1.8, 2)     # +0.3 s: the subscribe tap and bell finish before the loop
+    outro_at = reps_end + OUTRO_GAP
+    duration = round(outro_at + durs["outro"] + OUTRO_TAIL, 2)     # the subscribe tap and bell still finish before the loop (spec caps sub at duration - 1.7)
     timing = {"duration": duration, "hook_end": round(hook_end, 2), "reps_start": round(reps_start, 2), "rep": round(rep, 3),
               "scan": [round(scan_t0, 2), round(scan_t1, 2)], "fact": [round(fact_t0, 2), round(fact_t1, 2)]}
     at = {"hook": .12, "quest": quest_at, "form": form_at, "scan": scan_at, "fact": fact_at, "outro": outro_at}

@@ -140,3 +140,20 @@ def test_poll_votes_parse_tally_and_pick():
     assert main.pick(hist, ["pushup", "squat"], "squat")[0] == "squat"
     hist.append({"status": "made", "exercise": "squat", "voted_by": "v1"})
     assert poll.forced(hist, ["pushup", "squat"]) == (None, None)      # a vote is used once
+
+
+def test_tight_pacing_keeps_short_short_and_subscribe_tap_before_loop():
+    # real Kokoro lengths of the 2026-12-07 push-up lines (hook 7 words, form trimmed to ~13 words)
+    d = {"hook": 1.9, "quest": 2.36, "form": 4.3, "scan": 2.61, "fact": 4.13, "outro": 4.21}
+    t, at = make.layout(ep(), d)
+    assert t["hook_end"] <= 2.1                       # the hook line lands inside ~2 s
+    assert t["duration"] <= 25.0                      # was 27.1 s with the same lines before tight pacing
+    assert t["rep"] == 1.4                            # the trimmed lines fit at the natural tempo
+    words = [{"w": "subscribe", "t0": at["outro"] + 2.3, "t1": at["outro"] + 2.9}]
+    sp = {"duration": t["duration"]}
+    o = {"t0": at["outro"] - .1}
+    sub = min(max(words[0]["t0"] - .1, o["t0"] + 1.0), sp["duration"] - 1.7)
+    assert sub + .8 + .4 <= t["duration"] - .45       # tap + bell finish before the loop dissolve
+    assert writer.HOOK_WORDS == 7 and writer.FORM_WORDS == 13
+    long_form = {**good_pack(), "narration_form": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen"}
+    assert any("narration_form" in e for e in writer.check(long_form, None, None))

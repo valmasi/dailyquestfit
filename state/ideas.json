@@ -93,6 +93,16 @@
    "test": "Inspect second-by-second retention curves during the active exercise segment (seconds 8 to 20) to detect flatter retention lines compared to baseline.",
    "day": "2026-12-06",
    "status": "new"
+  },
+  {
+   "idea": "Tight pacing: cut dead air between narration lines and trim the hook (max 7 words) and form cues (max 13 words), so the hook lands inside ~2 s and a Short runs ~24.5 s instead of ~27 s.",
+   "where": "writer / layout (dqf/make.py)",
+   "why": "Shorts distribution rewards % viewed and loops; the rival's best Shorts are all ~19 s and our hook line ran to 2.75 s, past the swipe window.",
+   "effort": "S",
+   "test": "Average % viewed and the share of viewers still watching at 3 s on Shorts from 2026-12-08 on vs the 2026-12-07 Short (27 s format).",
+   "day": "2026-12-07",
+   "status": "done",
+   "note": "Claude improvement task (own idea, chosen over the backlog: no published data yet, length gap vs rival is the clearest lever). Test Short 24.5 s, QA PASSED, AI viewer 88."
   }
  ]
 }

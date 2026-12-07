@@ -30,6 +30,11 @@ def _schema():
               "cta": STR, "highlight": A(STR), "description": STR, "tags": A(STR), "first_comment": STR, "search_phrase": STR})
 
 
+# Tight pacing (2026-12-07): the hook line must land inside the first ~2 s (it was 2.75 s), and fewer form words
+# shorten the reps, so a Short runs ~25 s instead of ~27 s (the rival's best are ~19 s).
+HOOK_WORDS, FORM_WORDS = 7, 13
+
+
 def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s))
 
 
@@ -41,7 +46,7 @@ def check(o, ex, fact, keywords=None):
         sp = (o.get("search_phrase") or "").lower().strip()
         if sp not in keywords: errs.append(f"search_phrase must be one of the given search phrases exactly (got {sp!r})")
         elif sp not in o["description"].split("\n")[0].lower(): errs.append(f"the first line of the description must contain the search phrase {sp!r} word for word")
-    lim = {"narration_hook": 9, "narration_quest": 7, "narration_form": 16, "narration_scan": 9, "narration_outro": 12}
+    lim = {"narration_hook": HOOK_WORDS, "narration_quest": 7, "narration_form": FORM_WORDS, "narration_scan": 9, "narration_outro": 12}
     for k, n in lim.items():
         if _words(o[k]) > n: errs.append(f"{k} has {_words(o[k])} words (max {n})")
     if not (20 <= len(o["title"]) <= 60): errs.append(f"title must be 20-60 characters (is {len(o['title'])})")
@@ -82,8 +87,8 @@ Write:
   may use the arrow "->" written as "→". No clickbait lies. Do not add hashtags.
 - hook_small (<=22 chars, white line) and hook_big (<=18 chars, big gold line): the thumbnail headline, all caps.
 - quest_detail (<=40 chars) under the quest objective; quest_penalty (<=42 chars): a funny gamer-style "penalty for skipping".
-- narration_hook (<=9 words, spoken over the thumbnail in the first 1.5 s: must make them stay),
-  narration_quest (<=7 words, starts with "Daily quest"), narration_form (<=16 words: the cues, short sentences),
+- narration_hook (<=7 words, spoken over the thumbnail, finished within 2 s: one punchy line that makes them stay),
+  narration_quest (<=7 words, starts with "Daily quest"), narration_form (<=13 words: the 2-3 cues, very short sentences),
   narration_scan (<=9 words, starts with "Scan:" and names the primary muscles in plain words),
   narration_outro (<=12 words, starts with "Quest complete", asks them to comment DONE AND to subscribe so they
   don't miss tomorrow's quest, e.g. "Quest complete. Comment done, and subscribe for tomorrow's quest.").

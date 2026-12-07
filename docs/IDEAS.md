@@ -16,9 +16,10 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-06 | Structure uploads into numbered weekly campaigns (e.g., 'Dungeon Floor 4 of 7') with pinned comment links routing directly to the next and previous floor quests. | series / upload / comments | M | Monitor channel-level returning viewer percentage and click-through rates on pinned comment links across a complete 7-day campaign. |
 | 2026-12-06 | Implement an escalating rhythm combo meter (Good, Great, Perfect, S-Rank) that pitches up phonk-aligned arcade audio chimes with each rep completed on tempo. | sound / canvas engine | M | Inspect second-by-second retention curves during the active exercise segment (seconds 8 to 20) to detect flatter retention lines compared to baseline. |
 
-## Done (2)
+## Done (3)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
 | 2026-12-06 | Add an animated Boss HP Bar at the screen header that visibly chunks down on each completed rep and shatters with a victory sound effect on rep 10. | canvas engine | S | A/B test across 10 consecutive uploads to measure whether Average Percentage Viewed (APV) increases, specifically analyzing retention drop-off between reps 7 and 10. |
 | 2026-12-06 | Replace generic 'Comment DONE' prompts with a single-letter branch poll: 'Vote our next dungeon buff: [A] Grip Strength or [B] Core Stability — comment A or B.' | script writer / comments | S | Track comments per 1,000 views on 10 polling Shorts versus our trailing baseline median comments per 1,000 views. |
+| 2026-12-07 | Tight pacing: cut dead air between narration lines and trim the hook (max 7 words) and form cues (max 13 words), so the hook lands inside ~2 s and a Short runs ~24.5 s instead of ~27 s. | writer / layout (dqf/make.py) | S | Average % viewed and the share of viewers still watching at 3 s on Shorts from 2026-12-08 on vs the 2026-12-07 Short (27 s format). |
