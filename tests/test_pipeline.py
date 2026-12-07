@@ -111,3 +111,32 @@ def test_boss_bar_shatters_on_the_last_rep():
     assert [x["t"] for x in c if x["name"] == "shatter"] == [7.8]
     sp["quest"].pop("boss")
     assert not any(x["name"] == "shatter" for x in make.cues(sp))
+
+
+def test_poll_votes_parse_tally_and_pick():
+    import datetime as dt
+    from dqf import poll, main
+    opts = ["pushup", "squat"]
+    assert poll.parse("A", opts) == "A" and poll.parse("b!!", opts) == "B" and poll.parse("Option A", opts) == "A"
+    assert poll.parse("SQUATS all day", opts) == "B" and poll.parse("push-ups", opts) == "A"
+    assert poll.parse("a great workout", opts) is None and poll.parse("push-ups and squats", opts) is None
+    c = [("u1", "A"), ("u2", "b"), ("u1", "B"), ("u3", "squat"), ("me", "A"), ("u4", "nice")]
+    counts = poll.tally(c, opts, own_channel="me")
+    assert counts == {"A": 0, "B": 3}                                  # one vote per viewer, newest wins; own comments ignored
+    assert poll.winner(counts, opts) == "squat" and poll.winner({"A": 1, "B": 1}, opts) is None
+    text = poll.comment("Which boss do you fight next?", opts)
+    assert "A) Push-Ups" in text and "B) Squats" in text and len(text) <= 500
+    hist = [{"status": "scheduled", "exercise": "pushup", "video": "v1", "poll": opts},
+            {"status": "scheduled", "exercise": "squat", "video": "v2", "poll": opts}]
+    assert poll.options(hist, ["pushup", "squat"], "squat") == ["pushup", "squat"]
+    now = dt.datetime(2026, 12, 9, 9, tzinfo=dt.timezone.utc)
+    hist.append({"status": "commented", "video": "v1", "at": "2026-12-08T14:00:00+00:00"})
+    assert poll.pending(hist, now) is None                             # the comment has not been up 20 h yet
+    hist[-1]["at"] = "2026-12-08T09:00:00+00:00"
+    assert poll.pending(hist, now)["video"] == "v1"                    # v2 is newer but not public/commented yet
+    hist.append({"status": "poll", "video": "v1", "winner": "squat"})
+    assert poll.pending(hist, now) is None
+    assert poll.forced(hist, ["pushup", "squat"]) == ("squat", "v1")
+    assert main.pick(hist, ["pushup", "squat"], "squat")[0] == "squat"
+    hist.append({"status": "made", "exercise": "squat", "voted_by": "v1"})
+    assert poll.forced(hist, ["pushup", "squat"]) == (None, None)      # a vote is used once

@@ -39,6 +39,21 @@ def comment(vid, text):
     return call("POST", API + "/commentThreads", params={"part": "snippet"}, json=body).json().get("id")
 
 
+def comments(vid, pages=5):
+    """Top-level comments on a video as [(author_channel_id, text)], oldest first (for the viewer vote)."""
+    out, tok = [], None
+    for _ in range(pages):
+        params = dict(part="snippet", videoId=vid, maxResults=100, textFormat="plainText", order="time")
+        if tok: params["pageToken"] = tok
+        d = call("GET", API + "/commentThreads", params=params).json()
+        for t in d.get("items", []):
+            s = t["snippet"]["topLevelComment"]["snippet"]
+            out.append(((s.get("authorChannelId") or {}).get("value", s.get("authorDisplayName", "")), s.get("textOriginal", s.get("textDisplay", ""))))
+        tok = d.get("nextPageToken")
+        if not tok: break
+    return out[::-1]
+
+
 def upload(mp4, meta, public=False, publish_at=None):
     """Upload private. With publish_at (RFC 3339 UTC) YouTube makes it public at that time by itself;
     with public=True it is switched to public once processed. Otherwise it stays private."""

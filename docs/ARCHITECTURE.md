@@ -35,7 +35,8 @@ sound  (dqf/sound.py, synthesised, free)  ->  phonk beat locked to the rep tempo
 ffmpeg ->  final.mp4 (1080x1920, 30 fps, h264 yuv420p, AAC 48 kHz) + thumb.jpg (= frame 0)
 QA gate (dqf/qa.py)  ->  19 checks, upload only if all blocking checks pass
 youtube (dqf/youtube.py)  ->  upload private with publishAt (scheduled a day ahead) + custom thumbnail;
-          first comment once public; analytics -> learn.py (angle bandit)
+          first comment once public (with an A/B vote on the next exercise, dqf/poll.py: the winner is made next);
+          analytics -> learn.py (angle bandit)
 ```
 
 ## 3. Character and sprite library (the one-time paid part)

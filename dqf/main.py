@@ -8,7 +8,7 @@ Stops at the first failed gate (core.Hold) and leaves the reason in state/histor
 A file called PAUSE in the repo root stops everything.
 """
 import argparse, datetime as dt, json, random
-from . import core, writer, make, qa, learn, looks, seo
+from . import core, writer, make, qa, learn, looks, seo, poll
 from . import youtube as YT
 
 H = core.HISTORY
@@ -31,8 +31,9 @@ def slots_for(day):
     return [dt.datetime.combine(day, dt.time(h), dt.timezone.utc) for h in P["slots_utc"][: P["per_day"]]]
 
 
-def pick(hist, ready):
-    """Least recently used exercise; angle from the learner (explore/exploit over angles)."""
+def pick(hist, ready, vote=None):
+    """The viewers' vote winner if there is one, else the least recently used exercise; angle from the learner."""
+    if vote in ready: return vote, learn.choose_angle(hist)
     last = {e["exercise"]: i for i, e in enumerate(hist) if e.get("status") in ("scheduled", "published", "made")}
     ex = min(ready, key=lambda x: (last.get(x, -1), random.random()))
     angle = learn.choose_angle(hist)
@@ -75,6 +76,20 @@ def post_publish(hist):
         except RuntimeError as err: core.log(f"  comment on {e['video']} failed: {str(err)[:160]}")
 
 
+def read_vote(hist):
+    """Count the A/B replies on the newest public Short's first-comment vote; record the result once."""
+    e = poll.pending(hist, dt.datetime.now(dt.timezone.utc))
+    if not e: return
+    try:
+        own, _ = YT.my_channel()
+        counts = poll.tally(YT.comments(e["video"]), e["poll"], own)
+    except RuntimeError as err: core.log(f"  vote not read on {e['video']}: {str(err)[:160]}"); return
+    win = poll.winner(counts, e["poll"])
+    r = {"status": "poll", "video": e["video"], "options": e["poll"], "votes": counts, "winner": win, "at": dt.datetime.now(dt.timezone.utc).isoformat()}
+    record(r); hist.append(r)
+    core.log(f"  vote on {e['video']}: {counts} -> {win or 'tie, least recently used'}")
+
+
 def retry_thumbnails(hist, days=14):
     """YouTube refuses custom thumbnails (403) until the channel is phone-verified: keep trying the ones that missed."""
     now = dt.datetime.now(dt.timezone.utc)
@@ -94,6 +109,7 @@ def run(dry=False):
     if up:
         post_publish(hist)
         retry_thumbnails(hist)
+        read_vote(hist)
         try: learn.update(hist)
         except Exception as e: core.log(f"  learning step skipped: {str(e)[:200]}")
         try:
@@ -107,7 +123,8 @@ def run(dry=False):
     for slot in slots_for(day):
         at = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
         if at in taken: core.log(f"slot {at} already filled"); continue
-        ex, angle = pick(hist, ready)
+        vote, vote_video = poll.forced(hist, ready)
+        ex, angle = pick(hist, ready, vote)
         look = pick_look(hist, ex)
         ep_id = f"{day:%Y%m%d}-{slot:%H}-{ex}"
         recent = [e.get("title", "") for e in hist if e.get("title")]
@@ -124,15 +141,18 @@ def run(dry=False):
             core.log(f"HELD {ep_id}: {h}"); continue
         entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "look": look and look["id"], "title": ep["title"], "publish_at": at, "number": n,
                  "usd": round(core.spent["usd"], 3), "viewer": next((c["detail"][:300] for c in rep["checks"] if "AI viewer" in c["name"]), "")}
+        if vote: entry["voted_by"] = vote_video          # this Short is the vote's result: the vote is used up
         if up:
             d = core.ROOT / "episodes" / ep_id
             tags = core.CFG["publish"]["hashtags"]
+            opts = poll.options(hist, ready, ex)
             desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(tags))
+            if opts: desc += "\n\n" + poll.description_line(opts)
             vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
             thumb = YT.thumbnail(vid, d / "thumb.jpg")
             voice = core.load(d / "voice.json", {}) or {}
             cap = YT.captions(vid, seo.srt(voice["words"])) if voice.get("words") else None
-            entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=ep.get("first_comment"))
+            entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=poll.comment(ep.get("first_comment"), opts), poll=opts)
             core.log(f"scheduled https://youtube.com/shorts/{vid} for {at}")
         record(entry); n += 1; hist.append(entry)
 

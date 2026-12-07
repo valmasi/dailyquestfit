@@ -63,7 +63,9 @@
    "effort": "S",
    "test": "Track comments per 1,000 views on 10 polling Shorts versus our trailing baseline median comments per 1,000 views.",
    "day": "2026-12-06",
-   "status": "new"
+   "status": "done",
+   "done": "2026-12-07",
+   "note": "Built as a real vote (dqf/poll.py): first comment + description ask 'A) <exercise> or B) <exercise>, reply A or B'; replies are counted ~41 h later and the winner is the next Short's exercise. On-screen CTA unchanged (no render in the cloud task)."
   },
   {
    "idea": "Embed a 2-frame secret rune symbol during rep 5 with a brief visual banner: 'Secret rune spotted — pause to decode for bonus XP.'",
