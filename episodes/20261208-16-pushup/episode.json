@@ -1,0 +1,78 @@
+{
+ "id": "20261208-16-pushup",
+ "exercise": "pushup",
+ "number": 2,
+ "angle": "challenge",
+ "look": "headband",
+ "build": "lv99-headband",
+ "title": "10 Push-Ups: LV.1 Rookie → LV.99 Boss",
+ "hook": {
+  "lines": [
+   {
+    "text": "LV.1 TO LV.99",
+    "size": 92,
+    "color": "white"
+   },
+   {
+    "text": "PUSH-UP CHALLENGE",
+    "size": 128,
+    "color": "gold"
+   }
+  ]
+ },
+ "quest": {
+  "objective": "PUSH-UPS x10",
+  "short": "PUSH-UPS",
+  "reps": 10,
+  "detail": "Complete ten clean push-ups.",
+  "reward": "+3 STR",
+  "penalty": "Penalty: Headband slips over your eye.",
+  "rep_seconds": 1.4
+ },
+ "scan": {
+  "primary": "CHEST + TRICEPS",
+  "secondary": "anterior deltoid, serratus anterior, rectus abdominis"
+ },
+ "outro": {
+  "xp": 50,
+  "stat": "STR +3",
+  "cta": "Comment DONE to claim your XP"
+ },
+ "narration": {
+  "hook": "Time to start your daily challenge.",
+  "quest": "Daily quest: ten clean push-ups.",
+  "form": "Body straight. Elbows forty-five degrees. Chest low.",
+  "scan": "Scan: targeting chest and triceps.",
+  "outro": "Quest complete. Comment done, and subscribe for tomorrow's quest.",
+  "fact": "At the top of a push-up you hold up about two-thirds of your body weight."
+ },
+ "highlight": [
+  "ten",
+  "clean",
+  "push-ups",
+  "chest",
+  "triceps"
+ ],
+ "description": "Take on this push-up challenge to log your Day One reps. Hit ten clean repetitions and build your warrior stats. Stop if anything hurts; ask a pro if you have an injury. #shorts #pushupchallenge #workout #fitness #dailyquest",
+ "tags": [
+  "push-up challenge",
+  "push-ups",
+  "push ups a day",
+  "push-up form",
+  "how to do push-ups",
+  "push-ups at home",
+  "home workout",
+  "no equipment",
+  "gamer workout"
+ ],
+ "first_comment": "Did you equip the red headband for extra focus? Comment DONE to log today's reps!",
+ "search_phrase": "push-up challenge",
+ "fact": {
+  "id": "pushup_load",
+  "lines": [
+   "At the top of a push-up you",
+   "hold up about 2/3 of your weight."
+  ],
+  "source_short": "Suprak et al., J Strength Cond Res, 2011"
+ }
+}

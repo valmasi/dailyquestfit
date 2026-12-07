@@ -1,0 +1,18 @@
+{
+ "thumb_ok": true,
+ "thumb_review": {
+  "same_character": true,
+  "accessory_ok": true,
+  "before_funny": true,
+  "after_attractive": true,
+  "tasteful": true,
+  "whole_body": true,
+  "no_text": true,
+  "notes": "Both images accurately capture the character progression from slouching, funny gamer to confident, fit athlete with matching outfits and full-body composition.",
+  "pass": true
+ },
+ "exercises": [
+  "pushup"
+ ],
+ "built": "2026-12-07"
+}

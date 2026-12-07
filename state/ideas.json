@@ -103,6 +103,51 @@
    "day": "2026-12-07",
    "status": "done",
    "note": "Claude improvement task (own idea, chosen over the backlog: no published data yet, length gap vs rival is the clearest lever). Test Short 24.5 s, QA PASSED, AI viewer 88."
+  },
+  {
+   "idea": "Add a dual-avatar Player 2 Co-Op callout banner at rep 8 displaying Summon your AFK duo alongside a pulsing controller icon.",
+   "where": "canvas engine",
+   "why": "Leverages gamer social identity by framing video sharing as a tactical co-op invite to a sedentary friend rather than generic promotional begging.",
+   "effort": "S",
+   "test": "Measure shares per 1k views over a 10-Short batch against our baseline channel average.",
+   "day": "2026-12-07",
+   "status": "new"
+  },
+  {
+   "idea": "Render a semi-transparent Speedrun Ghost avatar alongside the main character to visually benchmark frame-perfect tempo and full range of motion.",
+   "where": "canvas engine",
+   "why": "Taps into gaming speedrun culture by establishing a visual race and comparison mechanic, sustaining visual interest across repetitive exercise motions.",
+   "effort": "M",
+   "test": "Track audience retention curve slope from second 4 to 20 to verify reduced mid-set drop-off.",
+   "day": "2026-12-07",
+   "status": "new"
+  },
+  {
+   "idea": "Display a dynamic Casual vs Hardcore difficulty toggle HUD badge during form cues that illustrates a second advanced mechanical variation.",
+   "where": "script writer",
+   "why": "Validates both beginners and advanced nerds by allowing them to self-identify their tier, prompting rewatches to inspect both mechanical forms.",
+   "effort": "S",
+   "test": "Evaluate rewatch rate and average percentage viewed across 10 Shorts containing the dual tier vs single tier.",
+   "day": "2026-12-07",
+   "status": "new"
+  },
+  {
+   "idea": "Overlay an authentic 8-bit chiptune level-clear jingle that layers over the phonk beat precisely when rep 10 locks in.",
+   "where": "sound",
+   "why": "Delivers an immediate nostalgic dopamine payoff at the physiological climax of the workout, rewarding viewers who persist to set completion.",
+   "effort": "S",
+   "test": "Measure the second-by-second retention drop between second 20 and second 24 to check if outro fall-off is minimised.",
+   "day": "2026-12-07",
+   "status": "new"
+  },
+  {
+   "idea": "Automate a Save Point Checkpoint graphic in the final 2 seconds directing viewers to bank their daily streak via an automated pinned-comment save ledger.",
+   "where": "comments",
+   "why": "Converts daily home workout tracking into an RPG bonfire or save terminal ritual, establishing high retention habit loops across consecutive days.",
+   "effort": "M",
+   "test": "Compare comments per 1k views and returning viewer percentage in YouTube Analytics across a 14-day testing window.",
+   "day": "2026-12-07",
+   "status": "new"
   }
  ]
 }
