@@ -21,10 +21,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-07 | Overlay an authentic 8-bit chiptune level-clear jingle that layers over the phonk beat precisely when rep 10 locks in. | sound | S | Measure the second-by-second retention drop between second 20 and second 24 to check if outro fall-off is minimised. |
 | 2026-12-07 | Automate a Save Point Checkpoint graphic in the final 2 seconds directing viewers to bank their daily streak via an automated pinned-comment save ledger. | comments | M | Compare comments per 1k views and returning viewer percentage in YouTube Analytics across a 14-day testing window. |
 
-## Done (3)
+## Done (4)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
 | 2026-12-06 | Add an animated Boss HP Bar at the screen header that visibly chunks down on each completed rep and shatters with a victory sound effect on rep 10. | canvas engine | S | A/B test across 10 consecutive uploads to measure whether Average Percentage Viewed (APV) increases, specifically analyzing retention drop-off between reps 7 and 10. |
 | 2026-12-06 | Replace generic 'Comment DONE' prompts with a single-letter branch poll: 'Vote our next dungeon buff: [A] Grip Strength or [B] Core Stability — comment A or B.' | script writer / comments | S | Track comments per 1,000 views on 10 polling Shorts versus our trailing baseline median comments per 1,000 views. |
 | 2026-12-07 | Tight pacing: cut dead air between narration lines and trim the hook (max 7 words) and form cues (max 13 words), so the hook lands inside ~2 s and a Short runs ~24.5 s instead of ~27 s. | writer / layout (dqf/make.py) | S | Average % viewed and the share of viewers still watching at 3 s on Shorts from 2026-12-08 on vs the 2026-12-07 Short (27 s format). |
+| 2026-12-08 | Honest series numbers: every description carries 'Daily Quest #N: a new quest every day. Subscribe so you don't miss #N+1.' right under the search-phrase line, and the writer rejects any wrong 'Day N' / 'Quest #N' (Short #2 said 'Day One'). | writer / upload (description) | S | Subscribers per 1k views and returning viewers on Shorts from 2026-12-08 on vs the first two Shorts. |

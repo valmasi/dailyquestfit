@@ -157,3 +157,24 @@ def test_tight_pacing_keeps_short_short_and_subscribe_tap_before_loop():
     assert writer.HOOK_WORDS == 7 and writer.FORM_WORDS == 13
     long_form = {**good_pack(), "narration_form": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen"}
     assert any("narration_form" in e for e in writer.check(long_form, None, None))
+
+
+def test_series_numbers_must_be_the_real_quest_number():
+    assert writer.series_numbers("Log your Day One reps. Daily Quest #12, day 3") == [1, 12, 3]
+    assert writer.series_numbers("Daily quest: ten push-ups. Daily quest ten push-ups. Quest complete.") == []
+    assert writer.series_numbers("Ten push-ups a day keeps the lag away") == []
+    p = {**good_pack(), "title": "LV.1 Chest → LV.99 Chest Push-Ups", "description": "Take on this push-up challenge to log your Day One reps."}
+    assert any("Daily Quest #2" in e for e in writer.check(p, None, None, number=2))
+    assert writer.check(p, None, None, number=1) == []
+    assert any("Daily Quest #2" in e for e in writer.check(good_pack(), None, None, number=2))   # title says #3
+    assert writer.check(good_pack(), None, None, number=3) == []
+
+
+def test_series_line_goes_after_the_search_phrase_line():
+    d = writer.with_series("Ten push-ups a day, gamer style.\nStop if anything hurts.\n#shorts", 2)
+    lines = d.split("\n")
+    assert lines[0] == "Ten push-ups a day, gamer style."                 # the search phrase stays on line 1
+    assert lines[1] == "Daily Quest #2: a new quest every day. Subscribe so you don't miss #3."
+    assert lines[2:] == ["Stop if anything hurts.", "#shorts"]
+    assert not any(__import__("re").search(b, d.lower()) for b in qa.BANNED)
+    assert writer.with_series("x", None) == "x"

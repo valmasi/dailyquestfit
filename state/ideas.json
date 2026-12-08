@@ -148,6 +148,16 @@
    "test": "Compare comments per 1k views and returning viewer percentage in YouTube Analytics across a 14-day testing window.",
    "day": "2026-12-07",
    "status": "new"
+  },
+  {
+   "idea": "Honest series numbers: every description carries 'Daily Quest #N: a new quest every day. Subscribe so you don't miss #N+1.' right under the search-phrase line, and the writer rejects any wrong 'Day N' / 'Quest #N' (Short #2 said 'Day One').",
+   "where": "writer / upload (description)",
+   "why": "A visible, growing series number is the follow-the-series hook (the rival's 'Day N of 6' drives binges) and a concrete reason to subscribe; a wrong 'Day One' on Short #2 reads as a reupload and wastes it.",
+   "effort": "S",
+   "test": "Subscribers per 1k views and returning viewers on Shorts from 2026-12-08 on vs the first two Shorts.",
+   "day": "2026-12-08",
+   "status": "done",
+   "note": "Claude improvement task (cloud, own idea). Rendering could not be set up in the cloud (Kokoro needs Python <3.13, pytorch host blocked), so a pytest-verified writer change was chosen. Related backlog idea: numbered weekly campaigns (M)."
   }
  ]
 }

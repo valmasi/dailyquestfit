@@ -14,7 +14,7 @@ ANGLES = {
     "gamer": "speak to gamers and desk sitters: posture, long sessions, 'touch grass', boss fights, grinding XP in real life",
     "mistake": "the #1 form mistake people make on this move and the fix",
     "science": "the verified fact as the hook (nerd energy, 'lore')",
-    "challenge": "a simple daily challenge (Day 1 of a series), comment DONE to log it",
+    "challenge": "a simple daily challenge, one day of the Daily Quest series (use the real quest number given above), comment DONE to log it",
 }
 
 SYSTEM = """You write YouTube Shorts packaging for "Daily Quest Fit": short home workouts presented like a video-game
@@ -38,8 +38,35 @@ HOOK_WORDS, FORM_WORDS = 7, 13
 def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s))
 
 
-def check(o, ex, fact, keywords=None):
+# Honest series numbers (2026-12-08): the challenge angle used to say "Day 1 of a series", so Short #2's description
+# said "log your Day One reps". A real, growing quest number is the series hook (the rival's "Day N of 6" drives binges)
+# and gives a reason to subscribe; a wrong one reads as a reupload. Any "Day N" / "Quest #N" must be the real number.
+NUMS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+                                   "fifteen sixteen seventeen eighteen nineteen twenty".split())}
+
+
+def series_numbers(text):
+    """Every number the text attaches to 'day' or 'quest' ("Day One", "day 3", "Daily Quest #12", "quest no. 4")."""
+    out = []
+    for m in re.finditer(r"\b(?:day\s*#?\s*|quest\s*(?:#|no\.|number)\s*)(\d+|[a-z]+)\b", text.lower()):
+        v = m.group(1)
+        if v.isdigit(): out.append(int(v))
+        elif v in NUMS: out.append(NUMS[v])
+    return out
+
+
+def series_line(number):
+    """A fixed description line: the real series number and why to subscribe (no fake numbers, no bait)."""
+    return f"Daily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}."
+
+
+def check(o, ex, fact, keywords=None, number=None):
     errs = []
+    if number:
+        wrong = sorted({n for k in ("title", "description", "first_comment", "quest_detail", "hook_small", "hook_big",
+                                    "narration_hook", "narration_quest", "narration_outro")
+                        for n in series_numbers(str(o.get(k, ""))) if n != number})
+        if wrong: errs.append(f"this is Daily Quest #{number}: never call it day/quest {wrong} (use {number} or no number)")
     if ex and not any(w in o["title"].lower().replace("-", " ") for w in ex["name"].lower().replace("-", " ").split()[:1]):
         errs.append(f"title must name the exercise ({ex['name']}) so people searching for it find the Short")
     if keywords:
@@ -64,6 +91,13 @@ def check(o, ex, fact, keywords=None):
     return errs
 
 
+def with_series(desc, number):
+    """Put the series line right after the description's first line (which keeps the search phrase)."""
+    if not number: return desc
+    lines = desc.strip().split("\n")
+    return "\n".join(lines[:1] + [series_line(number)] + lines[1:])
+
+
 def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, look=None, keywords=None):
     ex = exercises()[ex_id]
     import yaml
@@ -73,7 +107,7 @@ def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, 
                  f"confident, attractive glow-up. You may play on the {look['name']} in the title or hook (optional).") if look else ""
     ins = core.load(core.STATE / "insights.json", {}) or {}
     notes = ("What our channel's numbers say so far (follow it unless it breaks a rule): " + " ".join(ins.get("writer_notes", [])[:6])) if ins.get("writer_notes") else ""
-    prompt = f"""Write the packaging for Daily Quest #{number}.
+    prompt = f"""Write the packaging for Daily Quest #{number} (a daily series: if you name a day or quest number anywhere, it is {number}, never Day 1 unless {number} is 1).
 Exercise: {ex['name']} ({reps} reps). Equipment: {ex.get('equipment', 'none')}.
 Working muscles (fixed, do not change): primary {', '.join(ex['primary'])}; secondary {', '.join(ex['secondary'])}.
 Form cues you may use (pick the 2-3 most useful, shorten them): {'; '.join(ex['cues'])}.
@@ -104,7 +138,7 @@ Write:
     for attempt in range(2):
         p = prompt + (f"\n\nYour last answer broke these rules, fix them: {errs}" if errs else "")
         o, _ = core.ask(core.CFG["models"]["text"], p, schema=_schema(), system=SYSTEM, temperature=.9)
-        errs = check(o, ex, fact, keywords)
+        errs = check(o, ex, fact, keywords, number)
         if not errs: break
     if errs: raise core.Hold(f"writer broke rules twice: {errs}")
     short_names = {"pectoralis major": "CHEST", "triceps brachii": "TRICEPS", "quadriceps": "QUADS", "gluteus maximus": "GLUTES",
@@ -122,7 +156,7 @@ Write:
         "outro": {"xp": 50, "stat": f"{ex.get('stat', 'STR')} +3", "cta": o["cta"]},
         "narration": {"hook": o["narration_hook"], "quest": o["narration_quest"], "form": o["narration_form"],
                       "scan": o["narration_scan"], "outro": o["narration_outro"]},
-        "highlight": o["highlight"], "description": o["description"], "tags": o["tags"], "first_comment": o["first_comment"],
+        "highlight": o["highlight"], "description": with_series(o["description"], number), "tags": o["tags"], "first_comment": o["first_comment"],
         "search_phrase": o.get("search_phrase"),
     }
     if fact:
