@@ -203,6 +203,16 @@
    "test": "Compare median retention percentage at the 50% timestamp on videos with mid-set gear upgrades against static model uploads.",
    "day": "2026-12-08",
    "status": "new"
+  },
+  {
+   "idea": "Hook gate: the spoken hook (first 2 s) must speak to the viewer ('you'/'your' or a question), may not open with filler ('Time to', 'Let's', 'Welcome', 'Today'...), and may not use invented stats ('90% of people', 'most people can't'); the writer prompt offers four hook patterns (challenge question, mistake callout, open loop, gamer stake).",
+   "where": "writer",
+   "why": "Short #2 opened with 'Time to start your daily challenge.': filler that gives a gamer no reason to stay. The first 1.5 s decides the swipe; a direct question or stake about the viewer is the cheapest retention lever.",
+   "effort": "S",
+   "test": "'Stayed to watch' (viewed vs swiped away) and retention at 3 s on Shorts written from 2026-12-09's run on vs Shorts #1-#3.",
+   "day": "2026-12-08",
+   "status": "done",
+   "note": "Claude improvement task (PC, own idea from today's data). Test Short hook: 'Your chest is stuck at level one.'; QA PASSED, AI viewer 85 (hook 88)."
   }
  ]
 }

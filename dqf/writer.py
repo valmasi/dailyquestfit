@@ -38,6 +38,29 @@ HOOK_WORDS, FORM_WORDS = 7, 13
 def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s))
 
 
+# Hook gate (2026-12-08): Short #2 opened with "Time to start your daily challenge." - filler that gives a gamer no
+# reason to stay in the first 1.5 s. The spoken hook must speak TO the viewer (you/your or a question) and must not
+# open with a warm-up phrase. Fake stats ("90% of people", "most people can't") are invented numbers: never allowed.
+FILLER_OPENERS = re.compile(r"^\s*(time to|it'?s time|let'?s|welcome|hey\b|hi\b|hello|today\b|in this video|here'?s|this is\b|"
+                            r"ready to|get ready|are you ready|okay\b|ok\b|so\b|alright|start your|join me)", re.I)
+FAKE_STATS = re.compile(r"\d+\s*(%|percent)|\b(most|nobody|no one|everyone|almost everyone|few) (people |gamers |of you )?"
+                        r"(can|can't|cannot|gets?|does|do|fails?|knows?)\b", re.I)
+HOOK_PATTERNS = ('a challenge question ("Can you hit ten without dropping your hips?")',
+                 'a callout of a common mistake ("Your elbows are flaring. Fix it.")',
+                 'an open loop the Short pays off ("Your push-up is missing one thing.")',
+                 'a gamer stake ("Your chest is stuck at LV.1. Grind it.")')
+
+
+def hook_errors(text):
+    """Why a spoken hook would lose viewers in the first 1.5 s ([] = good)."""
+    errs = []
+    if FILLER_OPENERS.search(text): errs.append("narration_hook opens with filler (time to/let's/welcome/today...): open on the stake or the question")
+    if not (re.search(r"\byou(r|'re|'ll)?\b", text, re.I) or "?" in text):
+        errs.append("narration_hook must speak to the viewer: use 'you'/'your' or ask a question")
+    if FAKE_STATS.search(text): errs.append("narration_hook: no invented stats or 'most people can't' claims")
+    return errs
+
+
 # Honest series numbers (2026-12-08): the challenge angle used to say "Day 1 of a series", so Short #2's description
 # said "log your Day One reps". A real, growing quest number is the series hook (the rival's "Day N of 6" drives binges)
 # and gives a reason to subscribe; a wrong one reads as a reupload. Any "Day N" / "Quest #N" must be the real number.
@@ -76,6 +99,7 @@ def check(o, ex, fact, keywords=None, number=None):
     lim = {"narration_hook": HOOK_WORDS, "narration_quest": 7, "narration_form": FORM_WORDS, "narration_scan": 9, "narration_outro": 12}
     for k, n in lim.items():
         if _words(o[k]) > n: errs.append(f"{k} has {_words(o[k])} words (max {n})")
+    errs += hook_errors(o["narration_hook"])
     if not (20 <= len(o["title"]) <= 60): errs.append(f"title must be 20-60 characters (is {len(o['title'])})")
     if len(o["hook_small"]) > 22: errs.append("hook_small max 22 characters")
     if len(o["hook_big"]) > 18: errs.append("hook_big max 18 characters")
@@ -126,7 +150,9 @@ Write:
   may use the arrow "->" written as "→". No clickbait lies. Do not add hashtags.
 - hook_small (<=22 chars, white line) and hook_big (<=18 chars, big gold line): the thumbnail headline, all caps.
 - quest_detail (<=40 chars) under the quest objective; quest_penalty (<=42 chars): a funny gamer-style "penalty for skipping".
-- narration_hook (<=7 words, spoken over the thumbnail, finished within 2 s: one punchy line that makes them stay),
+- narration_hook (<=7 words, spoken over the thumbnail, finished within 2 s: one punchy line that makes them stay).
+  Speak TO the viewer ("you"/"your" or a question) and open on the stake, never with filler like "Time to", "Let's",
+  "Welcome", "Today". Pick one pattern: {'; '.join(HOOK_PATTERNS)}. No invented stats ("90% of people", "most people can't").
   narration_quest (<=7 words, starts with "Daily quest"), narration_form (<=13 words: the 2-3 cues, very short sentences),
   narration_scan (<=9 words, starts with "Scan:" and names the primary muscles in plain words),
   narration_outro (<=12 words, starts with "Quest complete", asks them to comment DONE AND to subscribe so they

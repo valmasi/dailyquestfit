@@ -26,7 +26,7 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-08 | Trigger a platform-authentic 'Achievement Unlocked' toast notification with a unique descriptive title during the QUEST COMPLETE screen. | engine | S | Measure end-card retention across the final 4 seconds alongside shares_per_1k on Shorts featuring achievement toasts versus standard complete screens. |
 | 2026-12-08 | Implement a mid-set visual armor evolution at rep 5 that upgrades the cartoon character's gear from basic cloth to reinforced iron. | engine | M | Compare median retention percentage at the 50% timestamp on videos with mid-set gear upgrades against static model uploads. |
 
-## Done (4)
+## Done (5)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -34,3 +34,4 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-06 | Replace generic 'Comment DONE' prompts with a single-letter branch poll: 'Vote our next dungeon buff: [A] Grip Strength or [B] Core Stability — comment A or B.' | script writer / comments | S | Track comments per 1,000 views on 10 polling Shorts versus our trailing baseline median comments per 1,000 views. |
 | 2026-12-07 | Tight pacing: cut dead air between narration lines and trim the hook (max 7 words) and form cues (max 13 words), so the hook lands inside ~2 s and a Short runs ~24.5 s instead of ~27 s. | writer / layout (dqf/make.py) | S | Average % viewed and the share of viewers still watching at 3 s on Shorts from 2026-12-08 on vs the 2026-12-07 Short (27 s format). |
 | 2026-12-08 | Honest series numbers: every description carries 'Daily Quest #N: a new quest every day. Subscribe so you don't miss #N+1.' right under the search-phrase line, and the writer rejects any wrong 'Day N' / 'Quest #N' (Short #2 said 'Day One'). | writer / upload (description) | S | Subscribers per 1k views and returning viewers on Shorts from 2026-12-08 on vs the first two Shorts. |
+| 2026-12-08 | Hook gate: the spoken hook (first 2 s) must speak to the viewer ('you'/'your' or a question), may not open with filler ('Time to', 'Let's', 'Welcome', 'Today'...), and may not use invented stats ('90% of people', 'most people can't'); the writer prompt offers four hook patterns (challenge question, mistake callout, open loop, gamer stake). | writer | S | 'Stayed to watch' (viewed vs swiped away) and retention at 3 s on Shorts written from 2026-12-09's run on vs Shorts #1-#3. |

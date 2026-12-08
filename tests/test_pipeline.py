@@ -43,7 +43,7 @@ def test_wer_spells_numbers():
 def good_pack():
     return {"title": "LV.1 Chest → LV.99 Chest | Daily Quest #3", "hook_small": "NO GYM NEEDED", "hook_big": "10 PUSH-UPS",
             "quest_detail": "Any floor. Right now.", "quest_penalty": "Minus ten charisma next raid.",
-            "narration_hook": "Ten push-ups a day. Watch this.", "narration_quest": "Daily quest: ten push-ups.",
+            "narration_hook": "Can you hit ten clean push-ups?", "narration_quest": "Daily quest: ten push-ups.",
             "narration_form": "Hands under shoulders. Body straight. Elbows at forty-five.",
             "narration_scan": "Scan: chest and triceps do the work.", "narration_outro": "Quest complete. Comment done and subscribe for tomorrow.",
             "cta": "Comment DONE when you finish", "highlight": ["chest"], "description": "x", "tags": ["a"], "first_comment": "?"}
@@ -193,3 +193,14 @@ def test_thumbnail_progress_is_a_rep_goal_and_body_promises_are_banned():
 
 def test_final_rep_pop_is_not_cut_by_the_outro():
     assert spec.FINAL_POP >= .45                    # repPop shows a number for 0.7 s; the outro hides it at outro.t0
+
+
+def test_hook_gate_rejects_filler_and_fake_stats():
+    bad = ["Time to start your daily challenge.", "Let's do ten push-ups.", "Welcome back, are you ready?",
+           "Today you grind ten push-ups.", "Ten push-ups a day. Watch this.", "Most people can't do ten.",
+           "90% of gamers fail this. Can you?"]
+    good = ["Can you hit ten without dropping your hips?", "Your elbows are flaring. Fix it.",
+            "Your chest is stuck at LV.1. Grind it.", "Ten push-ups. Can you finish?"]
+    for h in bad: assert writer.hook_errors(h), h
+    for h in good: assert writer.hook_errors(h) == [], h
+    assert any("filler" in e for e in writer.check({**good_pack(), "narration_hook": bad[0]}, None, None))
