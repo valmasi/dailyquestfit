@@ -79,7 +79,8 @@ def build(ep, voice=None):
                "glow": [[c[0] * WEB, c[1] * WEB] if c else None for c in g["glow"]]},
         "images": ({b: f"/assets/looks/{ep['look']}/{b}.png" for b in ("stand_lv1", "stand_lv99")} if ep.get("look")
                    else {"stand_lv1": "/assets/character/stand_lv1.png", "stand_lv99": "/assets/character/stand_lv99.png"}),
-        "hook": {"t1": T["hook_end"], "lines": ep["hook"]["lines"], "lv_before": "LV. 1", "lv_after": "LV. 99"},
+        "hook": {"t1": T["hook_end"], "lines": ep["hook"]["lines"], "lv_before": "LV. 1", "lv_after": "LV. 99",
+                 "progress": ex.get("progress")},
         "quest": {"t0": T["hook_end"] + .05, "t1": T["reps_start"] - .1, "objective": ep["quest"]["objective"],
                   "detail": ep["quest"]["detail"], "reward": ep["quest"]["reward"], "penalty": ep["quest"].get("penalty", ""),
                   "short": ep["quest"]["short"], "boss": boss_name(ep)},

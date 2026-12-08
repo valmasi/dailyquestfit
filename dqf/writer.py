@@ -105,6 +105,11 @@ def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, 
     fact = facts.get(fact_id) if fact_id else next((f for f in facts.values() if f.get("exercise") == ex_id and f.get("verified")), None)
     look_line = (f"\nThis episode's look: both wear a {look['name']}. BEFORE is a funny mess ({look['lv1_gag'][:120]}...); AFTER is the "
                  f"confident, attractive glow-up. You may play on the {look['name']} in the title or hook (optional).") if look else ""
+    P = ex.get("progress")
+    progress_line = (f"\nUnder BEFORE it says 'DAY 1: {P['start']} {P['unit']}', under AFTER 'DAY {P['days']} GOAL: {P['goal']} {P['unit']}', and a badge "
+                     f"'{P['minutes']} MIN A DAY'. That is a REP goal for a beginner, not a body promise: you may mention the {P['days']}-day rep goal "
+                     f"({P['start']} to {P['goal']} {P['unit'].lower()}) in the description, but never say the body or muscles change by a date, "
+                     f"and keep day numbers out of the title (the series number rule above).") if P else ""
     ins = core.load(core.STATE / "insights.json", {}) or {}
     notes = ("What our channel's numbers say so far (follow it unless it breaks a rule): " + " ".join(ins.get("writer_notes", [])[:6])) if ins.get("writer_notes") else ""
     prompt = f"""Write the packaging for Daily Quest #{number} (a daily series: if you name a day or quest number anywhere, it is {number}, never Day 1 unless {number} is 1).
@@ -112,7 +117,7 @@ Exercise: {ex['name']} ({reps} reps). Equipment: {ex.get('equipment', 'none')}.
 Working muscles (fixed, do not change): primary {', '.join(ex['primary'])}; secondary {', '.join(ex['secondary'])}.
 Form cues you may use (pick the 2-3 most useful, shorten them): {'; '.join(ex['cues'])}.
 Angle for this episode: {angle} = {ANGLES[angle]}.
-The thumbnail shows the character at LV.1 (thin) next to LV.99 (strong), labelled BEFORE and AFTER.{look_line}
+The thumbnail shows the character at LV.1 (thin) next to LV.99 (strong), labelled BEFORE and AFTER.{look_line}{progress_line}
 {notes}
 Recent titles to avoid repeating: {list(recent_titles)[-8:]}
 

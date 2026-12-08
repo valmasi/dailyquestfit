@@ -13,7 +13,9 @@ import numpy as np
 from . import core, stage
 
 BANNED = [r"spot[- ]?reduc", r"melt (your )?(belly|fat)", r"burn (belly|stomach) fat", r"guarantee", r"in \d+ days?\b.*(abs|shred)",
-          r"lose \d+ ?(kg|lbs|pounds)", r"cure", r"doctors? hate", r"100% ", r"overnight"]
+          r"lose \d+ ?(kg|lbs|pounds)", r"cure", r"doctors? hate", r"100% ", r"overnight",
+          # body change by a date (2026-12-08): the thumbnail's "Day 30 goal" is about REPS, never the body
+          r"\b(in|after|within|by) (\d+|one|two|three|four|five|six|seven|ten|thirty) (days?|weeks?)\b[^.]*\b(muscle|muscles|ripped|jacked|abs|shredded|buff|bigger|body|transform)"]
 
 
 def probe(p):

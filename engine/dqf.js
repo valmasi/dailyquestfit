@@ -346,8 +346,17 @@ function hookScene(t, alpha = 1, inVideo = false) {
   };
   tag('BEFORE', 270, 1640, C.red, '#fff', -.04);
   tag('AFTER', 815, 1640, C.gold, '#1a1000', .04);
-  text(hk.lv_before || 'LV. 1', 270, 1745, { size: 50, fam: 'Orbitron', wt: 900, fill: 'rgba(255,255,255,.75)', inVideo: false });
-  text(hk.lv_after || 'LV. 99', 815, 1745, { size: 50, fam: 'Orbitron', wt: 900, fill: C.gold, glow: C.gold, inVideo: false });
+  const P = hk.progress;
+  if (P) {   // the difference AND the time: Day 1 reps vs the Day-N rep goal, plus minutes a day (an honest goal, not a body promise)
+    // the REPS are the big number (2026-12-08: "DAY 30" under the muscular figure read as a 30-day body change)
+    text(`${P.start} ${P.unit}`, 270, 1752, { size: 74, fill: C.white, stroke: '#05070d', sw: 8, inVideo: false });
+    text('DAY 1', 270, 1806, { size: 40, fam: 'Orbitron', wt: 900, fill: 'rgba(255,255,255,.75)', inVideo: false });
+    text(`${P.goal} ${P.unit}`, 815, 1752, { size: 74, fill: C.gold, stroke: '#1a0d00', sw: 8, glow: 'rgba(255,201,74,.6)', inVideo: false });
+    text(`DAY ${P.days} GOAL`, 815, 1806, { size: 40, fam: 'Orbitron', wt: 900, fill: C.gold, glow: C.gold, inVideo: false });
+  } else {
+    text(hk.lv_before || 'LV. 1', 270, 1745, { size: 50, fam: 'Orbitron', wt: 900, fill: 'rgba(255,255,255,.75)', inVideo: false });
+    text(hk.lv_after || 'LV. 99', 815, 1745, { size: 50, fam: 'Orbitron', wt: 900, fill: C.gold, glow: C.gold, inVideo: false });
+  }
   // headline
   const L = hk.lines; let y = 205;
   L.forEach((l, i) => {
@@ -356,8 +365,17 @@ function hookScene(t, alpha = 1, inVideo = false) {
       glow: l.color === 'gold' ? 'rgba(255,201,74,.55)' : null, name: 'hook_line', inVideo });
     y += size * .14;
   });
-  // channel bug
-  text('DAILY QUEST FIT', W / 2, 1850, { size: 40, fam: 'Orbitron', wt: 900, fill: C.cyan, glow: C.cyan, inVideo: false });
+  if (P && P.minutes) {   // time badge: a stopwatch + "2 MIN A DAY"
+    const s = `${P.minutes} MIN A DAY`; font(54, 'Anton'); const tw = ctx.measureText(s).width, bw = tw + 130, bx = W / 2 - bw / 2, by = 1846;
+    ctx.save(); rr(bx, by, bw, 66, 33); ctx.fillStyle = 'rgba(6,16,34,.9)'; ctx.shadowColor = C.cyan; ctx.shadowBlur = 24; ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = C.cyan; ctx.lineWidth = 4; ctx.stroke();
+    const cx = bx + 46, cy = by + 35; ctx.strokeStyle = C.cyan; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, 19, 0, 7); ctx.stroke();
+    ctx.fillStyle = C.cyan; ctx.fillRect(cx - 5, cy - 29, 10, 6); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 12); ctx.moveTo(cx, cy); ctx.lineTo(cx + 9, cy + 4); ctx.stroke();
+    ctx.restore();
+    text(s, bx + 84 + tw / 2, by + 54, { size: 54, fill: C.white, inVideo: false });
+  } else {
+    text('DAILY QUEST FIT', W / 2, 1850, { size: 40, fam: 'Orbitron', wt: 900, fill: C.cyan, glow: C.cyan, inVideo: false });
+  }
   ctx.restore();
 }
 

@@ -178,3 +178,14 @@ def test_series_line_goes_after_the_search_phrase_line():
     assert lines[2:] == ["Stop if anything hurts.", "#shorts"]
     assert not any(__import__("re").search(b, d.lower()) for b in qa.BANNED)
     assert writer.with_series("x", None) == "x"
+
+
+def test_thumbnail_progress_is_a_rep_goal_and_body_promises_are_banned():
+    import re
+    from dqf.sprites import exercises
+    from dqf.qa import BANNED
+    P = exercises()["pushup"]["progress"]
+    assert P["goal"] > P["start"] > 0 and P["days"] >= 21 and P["minutes"] <= 5
+    hit = lambda s: any(re.search(b, s.lower()) for b in BANNED)
+    assert hit("After 5 days your chest gets bigger") and hit("in 2 weeks you'll be ripped")
+    assert not hit(f"Day {P['days']} goal: {P['goal']} reps") and not hit("Daily Quest #4: ten push-ups")

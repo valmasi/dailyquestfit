@@ -6,6 +6,9 @@
 
 pushup:
   name: Push-Up
+  # thumbnail progress (owner 2026-12-08: show the difference AND how long it takes). Honest on purpose: a beginner's
+  # rep GOAL and the daily time, never a body-change-by-day promise (misleading health claim; YouTube limits those).
+  progress: {start: 5, goal: 25, days: 30, unit: REPS, minutes: 2}
   stat: STR
   equipment: none
   view: side view, head on the left and feet on the right, camera at floor level
