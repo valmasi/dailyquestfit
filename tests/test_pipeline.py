@@ -189,3 +189,7 @@ def test_thumbnail_progress_is_a_rep_goal_and_body_promises_are_banned():
     hit = lambda s: any(re.search(b, s.lower()) for b in BANNED)
     assert hit("After 5 days your chest gets bigger") and hit("in 2 weeks you'll be ripped")
     assert not hit(f"Day {P['days']} goal: {P['goal']} reps") and not hit("Daily Quest #4: ten push-ups")
+
+
+def test_final_rep_pop_is_not_cut_by_the_outro():
+    assert spec.FINAL_POP >= .45                    # repPop shows a number for 0.7 s; the outro hides it at outro.t0

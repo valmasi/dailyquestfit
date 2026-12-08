@@ -32,6 +32,7 @@ def geometry(ex_id, build="lv99"):
     return info
 
 
+FINAL_POP = .5   # seconds the last rep number shows before the outro
 WEB = 0.5   # the engine loads half-size WebP copies: frames are shown at ~0.4x, and full-size PNGs cost ~0.7 GB RAM per worker
 
 
@@ -88,7 +89,9 @@ def build(ep, voice=None):
         "scan": {"t0": T["scan"][0], "t1": T["scan"][1], "primary": ep["scan"]["primary"], "secondary": ep["scan"].get("secondary", "")},
         "fact": ({"t0": T["fact"][0], "t1": T["fact"][1], "lines": ep["fact"]["lines"], "source": ep["fact"].get("source_short", "")}
                  if ep.get("fact") else None),
-        "outro": {"t0": reps[-1][1] + .05, "xp": ep["outro"]["xp"], "stat": ep["outro"]["stat"], "cta": ep["outro"]["cta"]},
+        # +0.5 s: the final rep's "10" pop plays before QUEST COMPLETE (at +0.05 the outro cut it off, 2026-12-08);
+        # the spoken "Quest complete" still starts at reps_end + OUTRO_GAP (0.3 s), so it lands with the stamp
+        "outro": {"t0": reps[-1][1] + FINAL_POP, "xp": ep["outro"]["xp"], "stat": ep["outro"]["stat"], "cta": ep["outro"]["cta"]},
         "flashes": [T["hook_end"] + .05],
         "captions": captions(voice["words"], ep.get("highlight", [])) if voice else [],
     }
