@@ -3,7 +3,7 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (13)
+## New (18)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -20,6 +20,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-07 | Display a dynamic Casual vs Hardcore difficulty toggle HUD badge during form cues that illustrates a second advanced mechanical variation. | script writer | S | Evaluate rewatch rate and average percentage viewed across 10 Shorts containing the dual tier vs single tier. |
 | 2026-12-07 | Overlay an authentic 8-bit chiptune level-clear jingle that layers over the phonk beat precisely when rep 10 locks in. | sound | S | Measure the second-by-second retention drop between second 20 and second 24 to check if outro fall-off is minimised. |
 | 2026-12-07 | Automate a Save Point Checkpoint graphic in the final 2 seconds directing viewers to bank their daily streak via an automated pinned-comment save ledger. | comments | M | Compare comments per 1k views and returning viewer percentage in YouTube Analytics across a 14-day testing window. |
+| 2026-12-08 | Render floating RPG combat numbers and 'CRIT!' banners popping off the targeted muscle group on each completed rep contraction. | engine | M | Track avg_pct retention and likes_per_1k across 6 combat-text Shorts versus 6 control Shorts once impression volume scales. |
+| 2026-12-08 | Apply a muffled low-pass audio filter and low-health heartbeat effect during the form mistake callout, snapping instantly back to full phonk bass on the correct cue. | sound | S | Analyze scene-level retention drop-off during the form cue segment (seconds 7 to 12) in YouTube Studio analytics. |
+| 2026-12-08 | Frame title and hook copy around balance patch notes (e.g. 'Patch 1.04: Hitbox Fix for Heavy Push-Ups') instead of generic workout titles. | writer | S | Compare viewed versus swiped away percentages in Shorts feed across an 8-video rotation comparing patch-note titles against baseline LV.1 to LV.99 titles. |
+| 2026-12-08 | Trigger a platform-authentic 'Achievement Unlocked' toast notification with a unique descriptive title during the QUEST COMPLETE screen. | engine | S | Measure end-card retention across the final 4 seconds alongside shares_per_1k on Shorts featuring achievement toasts versus standard complete screens. |
+| 2026-12-08 | Implement a mid-set visual armor evolution at rep 5 that upgrades the cartoon character's gear from basic cloth to reinforced iron. | engine | M | Compare median retention percentage at the 50% timestamp on videos with mid-set gear upgrades against static model uploads. |
 
 ## Done (4)
 

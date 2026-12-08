@@ -1,0 +1,120 @@
+{
+ "episode": "20261209-16-pushup",
+ "passed": true,
+ "checks": [
+  {
+   "name": "format 1080x1920 h264 yuv420p",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 24.77}",
+   "block": true
+  },
+  {
+   "name": "30 fps",
+   "ok": true,
+   "detail": "30.0",
+   "block": true
+  },
+  {
+   "name": "duration 12-60 s and matches spec",
+   "ok": true,
+   "detail": "24.77s vs 24.77",
+   "block": true
+  },
+  {
+   "name": "audio aac 48 kHz stereo",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 24.77}",
+   "block": true
+  },
+  {
+   "name": "file under 60 MB",
+   "ok": true,
+   "detail": "13.2 MB",
+   "block": true
+  },
+  {
+   "name": "loudness -14 LUFS +/-1.5",
+   "ok": true,
+   "detail": "-14.1 LUFS",
+   "block": true
+  },
+  {
+   "name": "peak under -0.5 dBFS",
+   "ok": true,
+   "detail": "-1.15 dBFS",
+   "block": true
+  },
+  {
+   "name": "no silence over 1 s",
+   "ok": true,
+   "detail": "longest 0.0s",
+   "block": true
+  },
+  {
+   "name": "no black frames",
+   "ok": true,
+   "detail": "min mean luminance 15.0",
+   "block": true
+  },
+  {
+   "name": "no frozen stretch over 2 s",
+   "ok": true,
+   "detail": "longest still 0.75s",
+   "block": true
+  },
+  {
+   "name": "frame 0 is the thumbnail (busy, bright)",
+   "ok": true,
+   "detail": "std 46, mean 70",
+   "block": true
+  },
+  {
+   "name": "thumbnail 1080x1920 under 2 MB",
+   "ok": true,
+   "detail": "(1080, 1920), 325 kB",
+   "block": true
+  },
+  {
+   "name": "text inside Shorts safe area",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "speech matches script (WER <= 12%)",
+   "ok": true,
+   "detail": "WER 10%: heard 'Level up your game or chest daily quest complete 10 push-ups  Keep elbows at 45 degrees body straight  Scan chest and triceps activated  At the top of the push-up you hold up about two-thirds of your '",
+   "block": true
+  },
+  {
+   "name": "captions in sync with speech (median <= 0.25 s)",
+   "ok": true,
+   "detail": "median 0.07s over 37/46 words",
+   "block": true
+  },
+  {
+   "name": "title 20-70 chars",
+   "ok": true,
+   "detail": "42: Push-Ups: LV.1 Desk Slouch → LV.99 Posture",
+   "block": true
+  },
+  {
+   "name": "no banned or misleading claims",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "fact comes from the verified fact bank",
+   "ok": true,
+   "detail": "fact id pushup_load",
+   "block": true
+  },
+  {
+   "name": "AI viewer: overall >= 75, correct form, no bad glitches",
+   "ok": true,
+   "detail": "{\"hook_score\": 85, \"muscle_info_clear\": 90, \"form_correct\": true, \"form_notes\": \"Clean push-up mechanics with a rigid neutral spine, proper hand placement, and elbows tucked at roughly 45 degrees without flaring.\", \"glitch_severity\": 1, \"glitches\": [\"00:10 - Stray digit '4' artifact floats behind the character's arm during the scan\", \"00:22 - Subtitle spacing issue in final CTA: 'TOMORROW'SQUEST.'\"], \"readability\": 92, \"overall\": 88, \"fixes\": [\"Add a space in subtitle at 00:22 ('TOMORROW'S QUEST')\", \"Clean up stray number artifact visible in the background at 00:10\", \"Color-code secondary stab",
+   "block": true
+  }
+ ]
+}

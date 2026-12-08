@@ -1,0 +1,18 @@
+{
+ "thumb_ok": true,
+ "thumb_review": {
+  "same_character": true,
+  "accessory_ok": true,
+  "before_funny": true,
+  "after_attractive": true,
+  "tasteful": true,
+  "whole_body": true,
+  "no_text": true,
+  "notes": "Both images accurately reflect the prompt requirements with consistent character design, proper accessory placement, and clear full-body framing.",
+  "pass": true
+ },
+ "exercises": [
+  "pushup"
+ ],
+ "built": "2026-12-08"
+}

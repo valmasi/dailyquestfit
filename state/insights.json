@@ -1,20 +1,41 @@
 {
- "at": "2026-12-07T23:03+00:00",
- "ours": [],
+ "at": "2026-12-08T21:29+00:00",
+ "ours": [
+  {
+   "video": "FAYU07ddjh8",
+   "id": "20261207-16-pushup",
+   "title": "LV.1 Push-Up → LV.99 Armor Chest",
+   "angle": "mistake",
+   "look": null,
+   "exercise": "pushup",
+   "published": "2026-12-07T16:00:00Z",
+   "views": 58,
+   "engaged_ratio": null,
+   "avg_pct": null,
+   "avg_seconds": null,
+   "likes_per_1k": 0.0,
+   "comments_per_1k": 17.2,
+   "shares_per_1k": 0.0,
+   "subs": 0,
+   "hook": "FIX YOUR FORM / LV.99 PUSH-UP",
+   "sources": {},
+   "retention": null
+  }
+ ],
  "rival": {
   "handle": "@Workout4D",
   "subscribers": 4880000,
-  "videos_total": 3899,
-  "median_views": 5312,
-  "median_likes_per_1k": 24.4,
-  "median_comments_per_1k": 0.23,
-  "median_seconds": 19,
-  "shorts_in_last": "35 of 50",
+  "videos_total": 3854,
+  "median_views": 5662.0,
+  "median_likes_per_1k": 23.0,
+  "median_comments_per_1k": 0.21500000000000002,
+  "median_seconds": 19.0,
+  "shorts_in_last": "34 of 50",
   "top": [
    {
     "title": "Can You Actually Flatten Your Belly in Bed? Let's Try This 🤫💕 #fitness #lazyworkout #shorts",
-    "views": 16795,
-    "likes_per_1k": 15.2,
+    "views": 16835,
+    "likes_per_1k": 15.3,
     "comments_per_1k": 0.18,
     "seconds": 19,
     "hour_utc": 21,
@@ -22,8 +43,8 @@
    },
    {
     "title": "Armpit Fat Shrinks While You Lie Down",
-    "views": 14298,
-    "likes_per_1k": 21.8,
+    "views": 14319,
+    "likes_per_1k": 21.9,
     "comments_per_1k": 0.14,
     "seconds": 19,
     "hour_utc": 21,
@@ -31,8 +52,8 @@
    },
    {
     "title": "Flatter Belly Under Your Sweater",
-    "views": 12304,
-    "likes_per_1k": 22.4,
+    "views": 12464,
+    "likes_per_1k": 22.6,
     "comments_per_1k": 0.16,
     "seconds": 19,
     "hour_utc": 21,
@@ -40,8 +61,8 @@
    },
    {
     "title": "Your Waist Changes In 18 Minutes - Standing Chair Sculpt For Belly & Love Handles",
-    "views": 11296,
-    "likes_per_1k": 17.5,
+    "views": 11312,
+    "likes_per_1k": 17.6,
     "comments_per_1k": 0.44,
     "seconds": 13,
     "hour_utc": 17,
@@ -49,8 +70,8 @@
    },
    {
     "title": "Saggy Upper Arms Tighten With Bottles",
-    "views": 9974,
-    "likes_per_1k": 20.1,
+    "views": 10040,
+    "likes_per_1k": 20.0,
     "comments_per_1k": 0.5,
     "seconds": 19,
     "hour_utc": 21,
@@ -58,25 +79,34 @@
    },
    {
     "title": "Back Rolls Smooth Out Before You Get Up",
-    "views": 9435,
-    "likes_per_1k": 21.1,
-    "comments_per_1k": 0.11,
+    "views": 9780,
+    "likes_per_1k": 21.3,
+    "comments_per_1k": 0.2,
     "seconds": 19,
     "hour_utc": 21,
     "published": "2026-12-04"
    },
    {
     "title": "Too Cold To Leave Bed Full Body",
-    "views": 8658,
-    "likes_per_1k": 19.4,
+    "views": 8676,
+    "likes_per_1k": 19.5,
     "comments_per_1k": 0.23,
     "seconds": 19,
     "hour_utc": 21,
     "published": "2026-11-26"
    },
    {
+    "title": "The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck",
+    "views": 8657,
+    "likes_per_1k": 14.7,
+    "comments_per_1k": 0.12,
+    "seconds": 13,
+    "hour_utc": 17,
+    "published": "2026-12-05"
+   },
+   {
     "title": "Heavy Thighs Slim Down Lying Flat",
-    "views": 8324,
+    "views": 8417,
     "likes_per_1k": 20.4,
     "comments_per_1k": 0.24,
     "seconds": 19,
@@ -85,21 +115,12 @@
    },
    {
     "title": "Day 3 Of 6 One Pillow, Smoother Thighs",
-    "views": 7898,
-    "likes_per_1k": 41.3,
+    "views": 7909,
+    "likes_per_1k": 41.2,
     "comments_per_1k": 0.25,
     "seconds": 62,
     "hour_utc": 17,
     "published": "2026-11-25"
-   },
-   {
-    "title": "The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck",
-    "views": 7850,
-    "likes_per_1k": 14.4,
-    "comments_per_1k": 0.13,
-    "seconds": 13,
-    "hour_utc": 17,
-    "published": "2026-12-05"
    }
   ],
   "upload_hours": [
@@ -107,7 +128,37 @@
    21
   ]
  },
- "summary": "No published Shorts yet: benchmark only.",
- "writer_notes": [],
+ "summary": "Our channel is at the initial launch stage with only 1 published Short tracked (58 views) and no retention telemetry yet available, meaning our baseline is not yet established. Rival @Workout4D captures consistent 5k-16k view volumes by keeping durations tight at roughly 19 seconds and targeting evening hours. We cannot draw internal conclusions until we gather data across at least 10 published videos.",
+ "verdict_vs_rival": "@Workout4D vastly outperforms us in reach with a mature subscriber base and compact 19-second runtimes, but relies heavily on spot-reduction claims we cannot and should not emulate.",
+ "writer_notes": [
+  "Frame hooks around clear RPG stat progression or form fixes rather than vague gear labels.",
+  "Keep the spoken opening hook under 5 words so reps start before second 2.",
+  "Deliver a single mechanical form cue per Short to keep viewer cognitive load low.",
+  "Replace generic CTAs with a specific gamer prompt, such as 'Equip your form: drop your push-up PR below'.",
+  "Ensure every claim made in the hook is visibly addressed within the first 10 seconds."
+ ],
+ "scene_fixes": [
+  "hook: Ensure physical movement starts immediately on frame 1 alongside the spoken text.",
+  "quest: Shorten quest card duration to under 1 second so visual momentum is not stalled.",
+  "scan: Overlay the muscle scan directly on live reps instead of cutting to an idle pose.",
+  "outro: Cut outro duration to a maximum of 1.5 seconds to minimize swipe-away rate at completion."
+ ],
+ "title_patterns": [
+  "LV.1 [Exercise] → LV.99 [Form/Strength Goal]",
+  "Stop Doing [Exercise] Like an NPC: [Key Fix]",
+  "[Exercise] Quest: 1 Mistake Ruining Your [Muscle Group]",
+  "Equip Proper Form: How to Fix Your [Exercise]"
+ ],
+ "best_hour_utc": 21,
+ "lean_into": [
+  "Fast-paced 15-20 second total runtimes mirroring rival pacing",
+  "RPG leveling mechanics (LV.1 to LV.99 progression)",
+  "Single-flaw correction angles for fundamental bodyweight moves"
+ ],
+ "stop_doing": [
+  "Overly long title formats without clear exercise naming",
+  "Pausing rep action to display stationary quest or lore cards",
+  "Publishing before peak evening viewing hours without testing rival windows"
+ ],
  "confidence": "low"
 }

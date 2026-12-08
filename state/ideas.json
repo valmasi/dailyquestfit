@@ -158,6 +158,51 @@
    "day": "2026-12-08",
    "status": "done",
    "note": "Claude improvement task (cloud, own idea). Rendering could not be set up in the cloud (Kokoro needs Python <3.13, pytorch host blocked), so a pytest-verified writer change was chosen. Related backlog idea: numbered weekly campaigns (M)."
+  },
+  {
+   "idea": "Render floating RPG combat numbers and 'CRIT!' banners popping off the targeted muscle group on each completed rep contraction.",
+   "where": "engine",
+   "why": "Gamers are conditioned to dopamine feedback from floating damage and XP numbers, transforming repetitive exercise motions into gratifying hits that sustain moment-to-moment visual engagement.",
+   "effort": "M",
+   "test": "Track avg_pct retention and likes_per_1k across 6 combat-text Shorts versus 6 control Shorts once impression volume scales.",
+   "day": "2026-12-08",
+   "status": "new"
+  },
+  {
+   "idea": "Apply a muffled low-pass audio filter and low-health heartbeat effect during the form mistake callout, snapping instantly back to full phonk bass on the correct cue.",
+   "where": "sound",
+   "why": "Muffled audio creates an intuitive sensory signal of 'character in danger' common in action games, creating tension and an audio release that prevents swiping during instructional frames.",
+   "effort": "S",
+   "test": "Analyze scene-level retention drop-off during the form cue segment (seconds 7 to 12) in YouTube Studio analytics.",
+   "day": "2026-12-08",
+   "status": "new"
+  },
+  {
+   "idea": "Frame title and hook copy around balance patch notes (e.g. 'Patch 1.04: Hitbox Fix for Heavy Push-Ups') instead of generic workout titles.",
+   "where": "writer",
+   "why": "Appeals to nerd and competitive gaming culture centered on patch notes and frame data without making deceptive fat-loss or physiological timeline claims.",
+   "effort": "S",
+   "test": "Compare viewed versus swiped away percentages in Shorts feed across an 8-video rotation comparing patch-note titles against baseline LV.1 to LV.99 titles.",
+   "day": "2026-12-08",
+   "status": "new"
+  },
+  {
+   "idea": "Trigger a platform-authentic 'Achievement Unlocked' toast notification with a unique descriptive title during the QUEST COMPLETE screen.",
+   "where": "engine",
+   "why": "Taps into completionist gaming psychology and the satisfying validation of console/Steam achievement banners, driving viewers to stay through the outro and share their milestone.",
+   "effort": "S",
+   "test": "Measure end-card retention across the final 4 seconds alongside shares_per_1k on Shorts featuring achievement toasts versus standard complete screens.",
+   "day": "2026-12-08",
+   "status": "new"
+  },
+  {
+   "idea": "Implement a mid-set visual armor evolution at rep 5 that upgrades the cartoon character's gear from basic cloth to reinforced iron.",
+   "where": "engine",
+   "why": "Combats the predictable mid-video retention valley between seconds 10 and 15 by offering an explicit visual milestone that rewards viewers for holding attention past the halfway mark.",
+   "effort": "M",
+   "test": "Compare median retention percentage at the 50% timestamp on videos with mid-set gear upgrades against static model uploads.",
+   "day": "2026-12-08",
+   "status": "new"
   }
  ]
 }
