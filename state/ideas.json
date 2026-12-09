@@ -194,7 +194,8 @@
    "effort": "S",
    "test": "Measure end-card retention across the final 4 seconds alongside shares_per_1k on Shorts featuring achievement toasts versus standard complete screens.",
    "day": "2026-12-08",
-   "status": "new"
+   "status": "done",
+   "note": "Claude improvement task (PC) 2026-12-09: 'ACHIEVEMENT UNLOCKED' toast slides in at the top of QUEST COMPLETE (outro +1.05 s, where the boss bar was) with '<BOSS> SLAYER' and 'Daily Quest #N cleared' (real number), trophy + shine, two-note SFX. Deterministic, no model cost. Test Short: QA PASSED, AI viewer 87."
   },
   {
    "idea": "Implement a mid-set visual armor evolution at rep 5 that upgrades the cartoon character's gear from basic cloth to reinforced iron.",

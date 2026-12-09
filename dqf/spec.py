@@ -59,6 +59,21 @@ def boss_name(ep):
     return BOSSES[sum(key.encode()) % len(BOSSES)]
 
 
+# Achievement toast (2026-12-09, idea backlog): on the QUEST COMPLETE screen a platform-style "ACHIEVEMENT UNLOCKED"
+# toast slides in at the top (where the boss bar was) naming the boss just beaten and the real quest number. It rewards
+# finishing (end-screen retention), gives a share-worthy moment and repeats the series number (a reason to subscribe).
+# Deterministic, no model call; only honest words (the boss is a lazy-habit villain, the number is the real one).
+ACH_DELAY = 1.05   # after outro.t0: the boss bar has faded out by then (tracker off at outro.t0 + 1.0)
+
+
+def achievement(ep, boss=None):
+    boss = boss or boss_name(ep)
+    title = f"{boss} SLAYER"
+    n = ep.get("number"); q = ep.get("quest", {})
+    sub = f"Daily Quest #{n} cleared" if n else f"{q.get('reps', 10)}/{q.get('reps', 10)} {q.get('short', 'REPS').title()} cleared"
+    return {"title": title, "sub": sub}
+
+
 def build(ep, voice=None):
     """ep: episode dict. voice: {"words": [{"w","t0","t1"}], "duration": s} from dqf.voice (optional)."""
     ex = exercises()[ep["exercise"]]
@@ -95,6 +110,7 @@ def build(ep, voice=None):
         "flashes": [T["hook_end"] + .05],
         "captions": captions(voice["words"], ep.get("highlight", [])) if voice else [],
     }
+    spec["achievement"] = {"t0": round(spec["outro"]["t0"] + ACH_DELAY, 2), **achievement(ep, spec["quest"]["boss"])}
     # the subscribe button appears on the spoken word "subscribe" (and always leaves time for the tap before the loop)
     o = spec["outro"]; words = (voice or {}).get("words", [])
     at = next((w["t0"] for w in words if w["t0"] >= o["t0"] - .2 and w["w"].lower().startswith("subscrib")), o["t0"] + 1.6)

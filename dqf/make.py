@@ -47,6 +47,7 @@ def cues(sp):
     c += [{"name": "scan", "t": sp["scan"]["t0"]}]
     if sp.get("fact"): c += [{"name": "chime", "t": sp["fact"]["t0"]}]
     c += [{"name": "stamp", "t": sp["outro"]["t0"]}, {"name": "levelup", "t": sp["outro"]["t0"] + .4}]
+    if sp.get("achievement"): c += [{"name": "achieve", "t": sp["achievement"]["t0"], "g": .8}]     # the toast pops
     if sp["outro"].get("sub") is not None: c += [{"name": "chime", "t": sp["outro"]["sub"] + .8}]     # the bell on the tap
     return c
 
@@ -67,7 +68,7 @@ def build(ep_id, stills_only=False, workers=None):
     core.save(d / "spec.json", sp)
     bad = stage.audit(sp)
     if bad: raise core.Hold(f"layout audit failed: {bad[:5]}")
-    ts = [0, timing["hook_end"] + .6, timing["reps_start"] + 1, timing["scan"][0] + 1.2, timing["fact"][0] + 1, sp["outro"]["t0"] + 1.6]
+    ts = [0, timing["hook_end"] + .6, timing["reps_start"] + 1, timing["scan"][0] + 1.2, timing["fact"][0] + 1, sp["outro"]["t0"] + 2.2]
     stage.stills(sp, ts, d / "stills", scale=.4, sheet=d / "sheet.jpg", cols=6)
     if stills_only: return d / "sheet.jpg"
     # 2. picture

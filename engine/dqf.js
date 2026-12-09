@@ -406,6 +406,37 @@ function outro(t) {
   }
 }
 
+// achievement toast (2026-12-09): slides down from the top on the QUEST COMPLETE screen, where the boss bar was
+function trophy(x, y, col) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(-20, -22); ctx.lineTo(20, -22); ctx.quadraticCurveTo(20, 8, 0, 10); ctx.quadraticCurveTo(-20, 8, -20, -22); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = col;
+  ctx.beginPath(); ctx.arc(-20, -10, 9, Math.PI * .5, Math.PI * 1.5); ctx.stroke();
+  ctx.beginPath(); ctx.arc(20, -10, 9, -Math.PI * .5, Math.PI * .5); ctx.stroke();
+  ctx.fillRect(-4, 9, 8, 10); ctx.fillRect(-13, 18, 26, 6); ctx.restore();
+}
+function achievementToast(t) {
+  const A = S.achievement; if (!A || t < A.t0) return;
+  const d = t - A.t0, a = easeOut(clamp(d / .3));
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * -70);
+  const x = 70, y = 196, w = 760, h = 156;
+  panel(x, y, w, h, { fill: 'rgba(10,14,24,.90)', stroke: C.gold, glow: C.gold });
+  // trophy disc with a one-off shine sweep
+  ctx.save(); ctx.beginPath(); ctx.arc(x + 66, y + h / 2, 44, 0, 7);
+  const g = ctx.createRadialGradient(x + 56, y + h / 2 - 14, 6, x + 66, y + h / 2, 46); g.addColorStop(0, '#ffe7a0'); g.addColorStop(1, '#c98a10');
+  ctx.fillStyle = g; ctx.shadowColor = C.gold; ctx.shadowBlur = d < .6 ? 40 : 18; ctx.fill(); ctx.restore();
+  trophy(x + 66, y + h / 2 + 4, '#1a0d00');
+  if (d < .9) {
+    const sx = x + lerp(-40, w + 40, clamp(d / .9));
+    ctx.save(); rr(x, y, w, h, 18); ctx.clip(); ctx.globalAlpha = a * .35; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(sx + 40, y); ctx.lineTo(sx - 20, y + h); ctx.lineTo(sx - 60, y + h); ctx.fill(); ctx.restore();
+  }
+  text('ACHIEVEMENT UNLOCKED', x + 132, y + 46, { size: 28, fam: 'Orbitron', wt: 800, fill: C.gold, align: 'left', maxW: 600, name: 'ach_head' });
+  text(A.title, x + 132, y + 96, { size: 50, fam: 'Rajdhani', wt: 700, fill: C.white, align: 'left', maxW: 600, name: 'ach_title' });
+  if (A.sub) text(A.sub, x + 132, y + 136, { size: 34, fam: 'Rajdhani', wt: 700, fill: C.cyan, align: 'left', maxW: 600, name: 'ach_sub' });
+  ctx.restore();
+}
+
 // subscribe reminder: a red button slides in when the narrator says "subscribe", a finger taps it, it turns
 // SUBSCRIBED and the bell rings (owner request 2026-12-06: "so they won't miss a reminder")
 function bell(x, y, rot, col) {
@@ -464,6 +495,7 @@ function draw(t) {
   scanCallout(t, st);
   factCard(t);
   outro(t);
+  achievementToast(t);
   subscribe(t);
   captions(t);
   flash(t);

@@ -3,7 +3,7 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (18)
+## New (16)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -22,11 +22,9 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-07 | Automate a Save Point Checkpoint graphic in the final 2 seconds directing viewers to bank their daily streak via an automated pinned-comment save ledger. | comments | M | Compare comments per 1k views and returning viewer percentage in YouTube Analytics across a 14-day testing window. |
 | 2026-12-08 | Render floating RPG combat numbers and 'CRIT!' banners popping off the targeted muscle group on each completed rep contraction. | engine | M | Track avg_pct retention and likes_per_1k across 6 combat-text Shorts versus 6 control Shorts once impression volume scales. |
 | 2026-12-08 | Apply a muffled low-pass audio filter and low-health heartbeat effect during the form mistake callout, snapping instantly back to full phonk bass on the correct cue. | sound | S | Analyze scene-level retention drop-off during the form cue segment (seconds 7 to 12) in YouTube Studio analytics. |
-| 2026-12-08 | Frame title and hook copy around balance patch notes (e.g. 'Patch 1.04: Hitbox Fix for Heavy Push-Ups') instead of generic workout titles. | writer | S | Compare viewed versus swiped away percentages in Shorts feed across an 8-video rotation comparing patch-note titles against baseline LV.1 to LV.99 titles. |
-| 2026-12-08 | Trigger a platform-authentic 'Achievement Unlocked' toast notification with a unique descriptive title during the QUEST COMPLETE screen. | engine | S | Measure end-card retention across the final 4 seconds alongside shares_per_1k on Shorts featuring achievement toasts versus standard complete screens. |
 | 2026-12-08 | Implement a mid-set visual armor evolution at rep 5 that upgrades the cartoon character's gear from basic cloth to reinforced iron. | engine | M | Compare median retention percentage at the 50% timestamp on videos with mid-set gear upgrades against static model uploads. |
 
-## Done (5)
+## Done (7)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -34,4 +32,6 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-06 | Replace generic 'Comment DONE' prompts with a single-letter branch poll: 'Vote our next dungeon buff: [A] Grip Strength or [B] Core Stability — comment A or B.' | script writer / comments | S | Track comments per 1,000 views on 10 polling Shorts versus our trailing baseline median comments per 1,000 views. |
 | 2026-12-07 | Tight pacing: cut dead air between narration lines and trim the hook (max 7 words) and form cues (max 13 words), so the hook lands inside ~2 s and a Short runs ~24.5 s instead of ~27 s. | writer / layout (dqf/make.py) | S | Average % viewed and the share of viewers still watching at 3 s on Shorts from 2026-12-08 on vs the 2026-12-07 Short (27 s format). |
 | 2026-12-08 | Honest series numbers: every description carries 'Daily Quest #N: a new quest every day. Subscribe so you don't miss #N+1.' right under the search-phrase line, and the writer rejects any wrong 'Day N' / 'Quest #N' (Short #2 said 'Day One'). | writer / upload (description) | S | Subscribers per 1k views and returning viewers on Shorts from 2026-12-08 on vs the first two Shorts. |
+| 2026-12-08 | Frame title and hook copy around balance patch notes (e.g. 'Patch 1.04: Hitbox Fix for Heavy Push-Ups') instead of generic workout titles. | writer | S | Compare viewed versus swiped away percentages in Shorts feed across an 8-video rotation comparing patch-note titles against baseline LV.1 to LV.99 titles. |
+| 2026-12-08 | Trigger a platform-authentic 'Achievement Unlocked' toast notification with a unique descriptive title during the QUEST COMPLETE screen. | engine | S | Measure end-card retention across the final 4 seconds alongside shares_per_1k on Shorts featuring achievement toasts versus standard complete screens. |
 | 2026-12-08 | Hook gate: the spoken hook (first 2 s) must speak to the viewer ('you'/'your' or a question), may not open with filler ('Time to', 'Let's', 'Welcome', 'Today'...), and may not use invented stats ('90% of people', 'most people can't'); the writer prompt offers four hook patterns (challenge question, mistake callout, open loop, gamer stake). | writer | S | 'Stayed to watch' (viewed vs swiped away) and retention at 3 s on Shorts written from 2026-12-09's run on vs Shorts #1-#3. |

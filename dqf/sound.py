@@ -170,6 +170,15 @@ def shatter():
     return norm(out, .6)
 
 
+def achieve():
+    """Achievement toast: a soft two-note 'bloop' (sine + a little square sparkle), distinct from the coin and level-up."""
+    out = np.zeros(int(.9 * R))
+    for k, m in enumerate((79, 86)):
+        n = int(.6 * R); x = np.sin(2 * np.pi * midi(m) * _t(n)) * dec(n, .18) + sq(midi(m + 12), n, .25) * dec(n, .05) * .15
+        add(out, x, k * .11, .9)
+    return norm(lp(out, 7000), .4)
+
+
 # ---------- mix ----------
 def _env(x, win=.08):
     k = max(1, int(win * R)); e = np.sqrt(np.convolve(x ** 2, np.ones(k) / k, mode="same")); return e
@@ -189,7 +198,7 @@ def mix(duration, voice_wav, cues, rep, seed, intro, outro_at, out_wav, lufs=-14
     duck = signal.sosfilt(_sos("lowpass", 6), duck)
     m = m[:n] * duck[: len(m)]
     fx = np.zeros(n)
-    lib = {"whoosh": whoosh, "quest": quest_open, "scan": scan_sweep, "chime": chime, "levelup": level_up, "stamp": stamp, "shatter": shatter}
+    lib = {"whoosh": whoosh, "quest": quest_open, "scan": scan_sweep, "chime": chime, "levelup": level_up, "stamp": stamp, "shatter": shatter, "achieve": achieve}
     for c in cues:
         x = coin(c.get("k", 0)) if c["name"] == "coin" else lib[c["name"]]()
         add(fx, x, c["t"], c.get("g", 1.0))

@@ -220,3 +220,18 @@ def test_patch_angle_uses_the_real_version_and_names_the_exercise():
     assert any("patch notes" in e for e in writer.check(good_pack(), None, None, number=3, angle="patch"))
     assert writer.check(good_pack(), None, None, number=3, angle="gamer") == []
     assert "patch" in __import__("dqf.learn", fromlist=["x"]).ANGLES          # the learner samples it too
+
+
+def test_achievement_toast_is_honest_and_pops_after_the_boss_bar():
+    a = spec.achievement({"id": "x", "number": 4, "quest": {"reps": 10, "short": "PUSH-UPS", "boss": "Sofa Golem"}})
+    assert a == {"title": "SOFA GOLEM SLAYER", "sub": "Daily Quest #4 cleared"}       # the real quest number
+    assert all(len(spec.achievement({"id": "x", "number": 1, "quest": {"boss": b}})["title"]) <= 21 for b in spec.BOSSES)
+    assert "10/10 Push-Ups cleared" == spec.achievement({"id": "y", "quest": {"reps": 10, "short": "PUSH-UPS"}})["sub"]
+    allt = " ".join(" ".join(spec.achievement({"id": "z", "number": 2, "quest": {"boss": b}}).values()) for b in spec.BOSSES).lower()
+    assert not any(__import__("re").search(b, allt) for b in qa.BANNED)
+    assert spec.ACH_DELAY >= 1.0          # the tracker (boss bar) is gone by outro.t0 + 1.0, same spot on screen
+    sp = {"hook": {"t1": 2.0}, "quest": {"t0": 2.05, "boss": "SOFA GOLEM"}, "reps": [[5, 6.4]], "scan": {"t0": 5.5},
+          "fact": None, "outro": {"t0": 6.9, "sub": 8.5}, "achievement": {"t0": 7.95, "title": "SOFA GOLEM SLAYER", "sub": ""}}
+    assert [x["t"] for x in make.cues(sp) if x["name"] == "achieve"] == [7.95]
+    from dqf import sound
+    assert len(sound.achieve()) > 0
