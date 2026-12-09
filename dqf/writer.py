@@ -15,6 +15,8 @@ ANGLES = {
     "mistake": "the #1 form mistake people make on this move and the fix",
     "science": "the verified fact as the hook (nerd energy, 'lore')",
     "challenge": "a simple daily challenge, one day of the Daily Quest series (use the real quest number given above), comment DONE to log it",
+    "patch": "balance patch notes for this move: ONE common form bug (from the cues) and its fix, told like game patch notes "
+             "(bug fix, hitbox, nerf/buff, exploit). Title like 'Push-Up Patch {v}: Elbow Hitbox Fix'; the patch version is exactly {v}",
 }
 
 SYSTEM = """You write YouTube Shorts packaging for "Daily Quest Fit": short home workouts presented like a video-game
@@ -83,8 +85,27 @@ def series_line(number):
     return f"Daily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}."
 
 
-def check(o, ex, fact, keywords=None, number=None):
+# Patch-notes angle (2026-12-09, idea backlog): gamers read patch notes; "Push-Up Patch 1.04: Elbow Hitbox Fix" is a
+# one-flaw form fix (the insights' "lean into single-flaw corrections") in their language, and the title still names the
+# exercise for search. The version is tied to the real quest number so it grows honestly with the series.
+def patch_version(number):
+    return f"1.{int(number):02d}"
+
+
+def patch_versions(text):
+    """Every version number the text attaches to 'patch' ("Patch 1.04", "patch v2.1")."""
+    return re.findall(r"\bpatch\s*(?:notes\s*)?v?(\d+(?:\.\d+)+)", text.lower())
+
+
+def check(o, ex, fact, keywords=None, number=None, angle=None):
     errs = []
+    if number:
+        bad = sorted({v for k in ("title", "description", "first_comment", "hook_small", "hook_big", "quest_detail",
+                                  "narration_hook", "narration_quest", "narration_outro")
+                      for v in patch_versions(str(o.get(k, ""))) if v != patch_version(number)})
+        if bad: errs.append(f"the patch version is {patch_version(number)} (Daily Quest #{number}), never {bad}")
+    if angle == "patch" and "patch" not in o["title"].lower():
+        errs.append(f"patch angle: the title must read like patch notes, e.g. '<Exercise> Patch {patch_version(number or 1)}: <Form> Fix'")
     if number:
         wrong = sorted({n for k in ("title", "description", "first_comment", "quest_detail", "hook_small", "hook_big",
                                     "narration_hook", "narration_quest", "narration_outro")
@@ -140,7 +161,7 @@ def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, 
 Exercise: {ex['name']} ({reps} reps). Equipment: {ex.get('equipment', 'none')}.
 Working muscles (fixed, do not change): primary {', '.join(ex['primary'])}; secondary {', '.join(ex['secondary'])}.
 Form cues you may use (pick the 2-3 most useful, shorten them): {'; '.join(ex['cues'])}.
-Angle for this episode: {angle} = {ANGLES[angle]}.
+Angle for this episode: {angle} = {ANGLES[angle].format(v=patch_version(number))}.
 The thumbnail shows the character at LV.1 (thin) next to LV.99 (strong), labelled BEFORE and AFTER.{look_line}{progress_line}
 {notes}
 Recent titles to avoid repeating: {list(recent_titles)[-8:]}
@@ -169,7 +190,7 @@ Write:
     for attempt in range(2):
         p = prompt + (f"\n\nYour last answer broke these rules, fix them: {errs}" if errs else "")
         o, _ = core.ask(core.CFG["models"]["text"], p, schema=_schema(), system=SYSTEM, temperature=.9)
-        errs = check(o, ex, fact, keywords, number)
+        errs = check(o, ex, fact, keywords, number, angle)
         if not errs: break
     if errs: raise core.Hold(f"writer broke rules twice: {errs}")
     short_names = {"pectoralis major": "CHEST", "triceps brachii": "TRICEPS", "quadriceps": "QUADS", "gluteus maximus": "GLUTES",

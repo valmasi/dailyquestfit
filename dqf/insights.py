@@ -134,7 +134,7 @@ Rival {RIVAL} (public data, their Shorts among the last 50 uploads, top 10 shown
 
 Our Shorts so far: {len([e for e in hist if e.get('status') == 'scheduled'])} scheduled/published. Our scenes in order:
 hook (thumbnail frame + spoken hook, first ~1.5 s), quest (quest card), form (reps start, form cues), scan (muscle scan),
-fact (lore card), reps, outro (quest complete + CTA). Angles we rotate: transformation, gamer, mistake, science, challenge.
+fact (lore card), reps, outro (quest complete + CTA). Angles we rotate: transformation, gamer, mistake, science, challenge, patch (form fix as game patch notes).
 
 Return:
 - summary: 2-3 sentences on how we are doing and why.

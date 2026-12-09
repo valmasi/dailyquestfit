@@ -204,3 +204,19 @@ def test_hook_gate_rejects_filler_and_fake_stats():
     for h in bad: assert writer.hook_errors(h), h
     for h in good: assert writer.hook_errors(h) == [], h
     assert any("filler" in e for e in writer.check({**good_pack(), "narration_hook": bad[0]}, None, None))
+
+
+def test_patch_angle_uses_the_real_version_and_names_the_exercise():
+    assert writer.patch_version(4) == "1.04" and writer.patch_version(12) == "1.12"
+    assert writer.patch_versions("Push-Up Patch 1.04: Elbow Hitbox Fix. Patch notes v2.1") == ["1.04", "2.1"]
+    assert writer.patch_versions("Patch your form") == []
+    for a, text in writer.ANGLES.items():                      # every angle formats cleanly into the prompt
+        assert "{" not in text.format(v="1.04"), a
+    assert "1.04" in writer.ANGLES["patch"].format(v=writer.patch_version(4))
+    ok = {**good_pack(), "title": "Push-Up Patch 1.04: Elbow Hitbox Fix"}
+    assert writer.check(ok, None, None, number=4, angle="patch") == []
+    wrong = {**ok, "title": "Push-Up Patch 2.0: Elbow Hitbox Fix"}
+    assert any("patch version is 1.04" in e for e in writer.check(wrong, None, None, number=4, angle="patch"))
+    assert any("patch notes" in e for e in writer.check(good_pack(), None, None, number=3, angle="patch"))
+    assert writer.check(good_pack(), None, None, number=3, angle="gamer") == []
+    assert "patch" in __import__("dqf.learn", fromlist=["x"]).ANGLES          # the learner samples it too

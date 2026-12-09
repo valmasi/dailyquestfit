@@ -184,7 +184,8 @@
    "effort": "S",
    "test": "Compare viewed versus swiped away percentages in Shorts feed across an 8-video rotation comparing patch-note titles against baseline LV.1 to LV.99 titles.",
    "day": "2026-12-08",
-   "status": "new"
+   "status": "done",
+   "done": "2026-12-09 (cloud): new writer angle \"patch\" (version 1.NN = quest number, checked in code)"
   },
   {
    "idea": "Trigger a platform-authentic 'Achievement Unlocked' toast notification with a unique descriptive title during the QUEST COMPLETE screen.",
