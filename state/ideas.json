@@ -260,6 +260,16 @@
    "test": "Evaluate subscriber conversion per 1,000 views over a 7-day upload sequence against the current baseline of zero subscribers across initial uploads.",
    "day": "2026-12-10",
    "status": "new"
+  },
+  {
+   "idea": "Title search match: the title must contain one real long-tail YouTube search-suggest phrase (e.g. 'push-ups for beginners', 'push-up form', 'push ups a day'), not just the bare exercise name; soft rule (drives the writer's retry, never blocks a Short).",
+   "where": "seo",
+   "why": "YouTube search weighs the title most. Short #4's title '10 Push-Ups: Bronze Tier → Diamond Strength' only matches the generic 'push ups', where a 2-day-old channel can't rank; a long-tail phrase people actually type can. Discovery is our bottleneck (112 views in total, Short #1 swiped away 72.5% in the feed).",
+   "effort": "S",
+   "test": "Share of views from YouTube search (traffic source YT_SEARCH) and impressions from search on Shorts written from the 2026-12-10 run on vs #1-#4 (which had no phrase in the title).",
+   "day": "2026-12-10",
+   "status": "done",
+   "note": "Claude improvement task (cloud, own idea from today's data). pytest 22 passed; no render needed (writer only)."
   }
  ]
 }

@@ -94,6 +94,37 @@ def test_writer_seo_rules():
     assert any("cta" in e for e in writer.check({**ok, "cta": "Subscribe for more"}, ex, None, kw))
 
 
+def test_title_carries_a_search_phrase():
+    from dqf.sprites import exercises
+    ex = exercises()["pushup"]
+    kw = ["push-ups", "push-up challenge", "push ups a day transformation", "push-ups for beginners female",
+          "push-ups push-ups", "push up mistakes in hindi", "push-up form", "how to do push-ups"]
+    tp = writer.title_phrases(kw, ex)
+    assert tp == ["push-up challenge", "push-up form", "how to do push-ups"]   # no bare name, too-long, audience or doubled
+    assert writer.title_has_phrase("Pushups Challenge: LV.1 → LV.99", tp)
+    assert writer.title_has_phrase("Push-Up Form Patch 1.04: Elbow Fix", tp)
+    assert not writer.title_has_phrase("10 Push-Ups: Bronze Tier → Diamond Strength", tp)
+    assert not writer.title_has_phrase("Push-Up Formation Guide", tp)
+    ok = {**good_pack(), "title": "Push-Up Form: LV.1 → LV.99 Chest", "search_phrase": "push-up form",
+          "description": "Fix your push-up form in ten reps.\nmore"}
+    assert writer.check(ok, ex, None, kw) == []
+    errs = writer.check({**ok, "title": "10 Push-Ups: Bronze → Diamond"}, ex, None, kw)
+    assert len(errs) == 1 and errs[0].startswith(writer.TITLE_SOFT)            # soft: never blocks the day's Short
+    assert writer.check({**ok, "title": "10 Push-Ups: Bronze → Diamond", "search_phrase": "push-ups", "description": "push-ups\nx"}, ex, None, ["push-ups", "push-up form tutorial for seniors"]) == []   # no usable phrase
+
+
+def test_writer_ships_when_only_the_title_phrase_is_missing(monkeypatch, tmp_path):
+    from dqf import core
+    pack = {**good_pack(), "title": "10 Push-Ups: Bronze → Diamond", "search_phrase": "push-up form",
+            "description": "Fix your push-up form in ten reps.\nmore"}
+    calls = []
+    monkeypatch.setattr(core, "ask", lambda *a, **k: (calls.append(a[1]) or dict(pack), None))
+    monkeypatch.setattr(core, "ROOT", tmp_path); (tmp_path / "data").mkdir()
+    (tmp_path / "data/facts.yml").write_text("{}", encoding="utf8")
+    ep = writer.write("t", "pushup", "gamer", 3, keywords=["push-up form", "push-up challenge"])
+    assert ep["title"] == pack["title"] and len(calls) == 2 and "push-up challenge" in calls[0]
+
+
 def test_boss_name_is_stable_short_and_overridable():
     a = spec.boss_name({"id": "20261208-16-squat"})
     assert a == spec.boss_name({"id": "20261208-16-squat"}) and a in spec.BOSSES

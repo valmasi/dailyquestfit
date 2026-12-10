@@ -97,8 +97,43 @@ def patch_versions(text):
     return re.findall(r"\bpatch\s*(?:notes\s*)?v?(\d+(?:\.\d+)+)", text.lower())
 
 
+# Title search match (2026-12-10, cloud): YouTube search weighs the title most, and the titles only carried the bare
+# exercise name ("10 Push-Ups: Bronze Tier → Diamond Strength" competes for "push ups" against every fitness channel).
+# A real long-tail phrase people type ("push ups for beginners", "push up form") in the title can rank a new channel.
+# Soft rule: it drives the retry, but if it is the only thing left wrong the Short still ships (never a Hold).
+TITLE_SOFT = "title should contain one search phrase"
+NOT_FOR_TITLE = r"\b(female|male|women|men|seniors?|kids?|hindi|urdu|trend|switch|tutorial|shorts?)\b"
+
+
+def _norm(s):
+    """Lower case, hyphens as spaces, 'Pushups'/'Push-Ups' -> 'push up' (search treats them alike)."""
+    s = re.sub(r"[-_]+", " ", s.lower())
+    s = re.sub(r"\b(push|pull|sit|chin) ?ups?\b", r"\1 up", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def title_phrases(keywords, ex, n=10, max_len=26):
+    """Search phrases that fit in a title: about the exercise, longer than its bare name, no audience/region words."""
+    name = _norm(ex["name"]).split()[0] if ex else ""
+    out = []
+    for k in keywords or []:
+        w = _norm(k).split()
+        if (name and name not in w) or len(w) < 3 or len(k) > max_len or len(set(w)) < len(w): continue
+        if re.search(NOT_FOR_TITLE, k.lower()) or k in out: continue
+        out.append(k)
+    return out[:n]
+
+
+def title_has_phrase(title, phrases):
+    t = _norm(title)
+    return any(re.search(r"(?<!\w)" + re.escape(_norm(p)) + r"(?!\w)", t) for p in phrases)
+
+
 def check(o, ex, fact, keywords=None, number=None, angle=None):
     errs = []
+    tp = title_phrases(keywords, ex)
+    if tp and not title_has_phrase(o["title"], tp):
+        errs.append(f"{TITLE_SOFT} word for word (hyphens optional), from: {tp}")
     if number:
         bad = sorted({v for k in ("title", "description", "first_comment", "hook_small", "hook_big", "quest_detail",
                                   "narration_hook", "narration_quest", "narration_outro")
@@ -183,6 +218,7 @@ Write:
 - description (2-3 short lines + a one-line safety note "Stop if anything hurts; ask a pro if you have an injury." + 3-5 hashtags incl. #shorts),
 - search_phrase: {('ONE phrase copied exactly from this list of what people type into YouTube search today: ' + str(keywords[:20])) if keywords else 'the main search phrase this Short should rank for'}.
   SEO rules: the title names the exercise in its first 40 characters (e.g. "10 Push-Ups a Day: LV.1 → LV.99 Chest");
+  {('the title contains one of these search phrases word for word (hyphens optional, keep the gamer twist after it): ' + str(title_phrases(keywords, ex))) if title_phrases(keywords, ex) else ''}
   the FIRST line of the description contains the search_phrase word for word in a natural sentence;
   tags start with the search_phrase, then 4 more phrases from the list, then broad ones (home workout, no equipment, gamer workout).
 - tags (8-12 search tags), first_comment (a question that invites replies, gamer flavour, <=120 chars)."""
@@ -192,7 +228,9 @@ Write:
         o, _ = core.ask(core.CFG["models"]["text"], p, schema=_schema(), system=SYSTEM, temperature=.9)
         errs = check(o, ex, fact, keywords, number, angle)
         if not errs: break
-    if errs: raise core.Hold(f"writer broke rules twice: {errs}")
+    hard = [e for e in errs if not e.startswith(TITLE_SOFT)]
+    if hard: raise core.Hold(f"writer broke rules twice: {hard}")
+    if errs: core.log(f"  title has no search phrase (soft rule, shipping anyway): {o['title']}")
     short_names = {"pectoralis major": "CHEST", "triceps brachii": "TRICEPS", "quadriceps": "QUADS", "gluteus maximus": "GLUTES",
                    "lower trapezius": "LOWER TRAPS", "rhomboids": "RHOMBOIDS", "rectus abdominis": "ABS"}
     prim = " + ".join(short_names.get(m, m.upper()) for m in ex["primary"][:2])
