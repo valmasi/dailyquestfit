@@ -279,7 +279,7 @@
    "test": "Viewed vs swiped away (engaged views) and retention at 3 s on Shorts rendered from the 2026-12-11 run on vs #1-#4 (static hook).",
    "day": "2026-12-10",
    "status": "done",
-   "note": "Claude improvement task (desktop, own idea from the swipe-away data and the 'hook' scene fix). pytest 24 passed; test Short (copy of #4) QA PASSED, AI viewer 89, hook 88 (#4: 85)."
+   "note": "Claude improvement task (desktop, own idea from the swipe-away data and the 'hook' scene fix). pytest 23 passed; test Short (copy of #4) QA PASSED, AI viewer 89, hook 88 (#4: 85)."
   }
  ]
 }
