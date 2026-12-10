@@ -270,6 +270,16 @@
    "day": "2026-12-10",
    "status": "done",
    "note": "Claude improvement task (cloud, own idea from today's data). pytest 22 passed; no render needed (writer only)."
+  },
+  {
+   "idea": "Kinetic hook: frame 0 stays the still thumbnail, but from the first video frame the hook moves: impact punch-in + short shake with a deep boom at 0.06 s, a gold shockwave off LV.99, then a slow camera push while an XP bar charges LV.1 -> LV.99 under a riser into the quest whoosh.",
+   "where": "canvas engine / sound",
+   "effort": "S",
+   "why": "Short #1 lost 72.5% of feed viewers at the swipe. The first ~2.4 s were a near-static card (3% breathing, slow rays) over a dark pad with no beat: it reads as a still ad. Motion + a hit in the first 100 ms and an open loop (a bar that must fill) give the thumb a reason to stay.",
+   "test": "Viewed vs swiped away (engaged views) and retention at 3 s on Shorts rendered from the 2026-12-11 run on vs #1-#4 (static hook).",
+   "day": "2026-12-10",
+   "status": "done",
+   "note": "Claude improvement task (desktop, own idea from the swipe-away data and the 'hook' scene fix). pytest 24 passed; test Short (copy of #4) QA PASSED, AI viewer 89, hook 88 (#4: 85)."
   }
  ]
 }

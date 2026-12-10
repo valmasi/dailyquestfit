@@ -115,6 +115,26 @@ def whoosh(d=.45, seed=11):
     return norm(y * env, .5)
 
 
+def impact(d=.7, seed=13):
+    """Kinetic hook (2026-12-10): a deep boom + crack on the first video frame's punch-in."""
+    n = int(d * R); rng = np.random.default_rng(seed)
+    boom = kick808(d, 110, 34, 3.0)[:n]
+    crack = hp(rng.standard_normal(n), 1500) * dec(n, .025)
+    return norm(boom + .5 * crack, .9)
+
+
+def riser(d=1.2, seed=17):
+    """Kinetic hook: a rising noise + saw sweep under the charging XP bar, peaking as the quest opens."""
+    n = max(1, int(d * R)); rng = np.random.default_rng(seed); x = rng.standard_normal(n)
+    env = (_t(n) / d) ** 2
+    f = np.linspace(400, 5000, n); y = np.zeros(n); blk = 1024
+    for i in range(0, n, blk):
+        c = float(f[i]); y[i:i + blk] = bp(x[i:i + blk], c * .6, min(R / 2 - 100, c * 1.4))
+    ph = np.cumsum(np.linspace(110, 440, n)) / R
+    tone = lp(2 * (ph % 1) - 1, 3000) * .35
+    return norm((y + tone) * env, .5)
+
+
 def blip(f=880, d=.12):
     n = int(d * R); x = sq(f, n, .25) * dec(n, .04) + sq(f * 1.5, n, .25) * dec(n, .03) * .5
     return norm(lp(x, 6000), .35)
@@ -198,9 +218,9 @@ def mix(duration, voice_wav, cues, rep, seed, intro, outro_at, out_wav, lufs=-14
     duck = signal.sosfilt(_sos("lowpass", 6), duck)
     m = m[:n] * duck[: len(m)]
     fx = np.zeros(n)
-    lib = {"whoosh": whoosh, "quest": quest_open, "scan": scan_sweep, "chime": chime, "levelup": level_up, "stamp": stamp, "shatter": shatter, "achieve": achieve}
+    lib = {"whoosh": whoosh, "quest": quest_open, "scan": scan_sweep, "chime": chime, "levelup": level_up, "stamp": stamp, "shatter": shatter, "achieve": achieve, "impact": impact}
     for c in cues:
-        x = coin(c.get("k", 0)) if c["name"] == "coin" else lib[c["name"]]()
+        x = (coin(c.get("k", 0)) if c["name"] == "coin" else riser(c["d"]) if c["name"] == "riser" else lib[c["name"]]())
         add(fx, x, c["t"], c.get("g", 1.0))
     master = v * 1.0 + m * .42 + fx * .6
     # loudness to -14 LUFS measured on the STEREO file we write (dual mono reads ~3 dB louder than mono)

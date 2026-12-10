@@ -266,3 +266,20 @@ def test_achievement_toast_is_honest_and_pops_after_the_boss_bar():
     assert [x["t"] for x in make.cues(sp) if x["name"] == "achieve"] == [7.95]
     from dqf import sound
     assert len(sound.achieve()) > 0
+
+
+def test_kinetic_hook_punches_in_and_charges_into_the_quest():
+    assert 0 < spec.HOOK_IMPACT <= .15                      # motion + boom within the first frames, frame 0 stays the thumbnail
+    sp = {"hook": {"t1": 2.0, "impact": spec.HOOK_IMPACT}, "quest": {"t0": 2.05, "boss": None}, "reps": [[3, 4.4]],
+          "scan": {"t0": 5.5}, "fact": None, "outro": {"t0": 6.9}}
+    c = {x["name"]: x for x in make.cues(sp)}
+    assert c["impact"]["t"] == spec.HOOK_IMPACT
+    r = c["riser"]; assert r["t"] > c["impact"]["t"] and r["t"] + r["d"] <= sp["hook"]["t1"] - .1   # peaks into the whoosh
+    no = make.cues({**sp, "hook": {"t1": 2.0}})               # old specs (no impact) keep their old sound
+    assert not any(x["name"] in ("impact", "riser") for x in no)
+    from dqf import sound
+    import numpy as np
+    for x in (sound.impact(), sound.riser(r["d"])):
+        assert len(x) > 0 and np.isfinite(x).all() and np.abs(x).max() <= .95
+    q = sound.riser(1.0); n = len(q)
+    assert np.abs(q[: n // 4]).mean() < np.abs(q[-n // 4:]).mean()    # it rises

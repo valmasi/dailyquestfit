@@ -307,13 +307,43 @@ function captions(t) {
   ctx.restore();
 }
 
+// ---------- kinetic hook (2026-12-10) ----------
+// Frame 0 stays the still thumbnail, but from the first video frame the hook MOVES: an impact punch-in with a short
+// shake (+ boom SFX), a gold shockwave off LV.99, then a slow push-in while an XP bar charges LV.1 -> LV.99 until the
+// quest opens (+ riser SFX). Short #1 lost 72.5% of feed viewers at the swipe on a near-static opening.
+function hookKick(t) {
+  const im = S.hook.impact ?? .06, d = t - im, end = S.hook.t1;
+  if (t <= 0) return null;
+  const punch = d < 0 ? 0 : .07 * Math.exp(-d * 9);                     // snap in, settle
+  const push = .045 * ease(clamp(t / end));                             // then a slow camera push toward LV.99
+  const sh = d < 0 ? 0 : 13 * Math.exp(-d * 11);
+  return { z: 1 + punch + push, dx: sh * Math.sin(d * 71), dy: sh * Math.cos(d * 53), d, charge: clamp((t - im - .12) / Math.max(.4, end - im - .4)) };
+}
+function shockwave(d) {
+  if (d < 0 || d > .55) return;
+  const p = d / .55; ctx.save(); ctx.globalAlpha = (1 - p) * .9; ctx.strokeStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 40;
+  ctx.lineWidth = 26 * (1 - p) + 3; ctx.beginPath(); ctx.ellipse(800, 1000, 120 + 520 * easeOut(p), 160 + 700 * easeOut(p), 0, 0, 7); ctx.stroke(); ctx.restore();
+}
+function chargeBar(y, k) {
+  const x0 = 150, x1 = 930, h = 20, f = k.charge, xf = lerp(x0, x1, f);
+  ctx.save(); rr(x0, y, x1 - x0, h, h / 2); ctx.fillStyle = 'rgba(6,16,34,.85)'; ctx.fill(); ctx.strokeStyle = 'rgba(62,242,255,.6)'; ctx.lineWidth = 3; ctx.stroke();
+  if (f > 0) {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, C.cyan); g.addColorStop(1, C.gold);
+    ctx.save(); rr(x0, y, x1 - x0, h, h / 2); ctx.clip(); ctx.fillStyle = g; ctx.shadowColor = C.gold; ctx.shadowBlur = 24; ctx.fillRect(x0, y, xf - x0, h); ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(xf, y + h / 2, 15 + 4 * Math.sin(k.d * 30), 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
 // ---------- hook = thumbnail composition ----------
-function hookScene(t, alpha = 1, inVideo = false) {
+function hookScene(t, alpha = 1, inVideo = false, kick = null) {
   const hk = S.hook; ctx.save(); ctx.globalAlpha = alpha;
   // split background: cold grey left, gold aura right
   const lg = ctx.createLinearGradient(0, 0, W, 0);
   lg.addColorStop(0, 'rgba(70,80,100,.55)'); lg.addColorStop(.48, 'rgba(20,28,44,.2)'); lg.addColorStop(.52, 'rgba(255,170,50,.12)'); lg.addColorStop(1, 'rgba(255,170,50,.45)');
   ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+  // the world (rays, figures, tags) punches and shakes; the headline stays put so it never leaves the safe area
+  if (kick) { ctx.save(); ctx.translate(W / 2 + kick.dx, 1000 + kick.dy); ctx.scale(kick.z, kick.z); ctx.translate(-W / 2 - 60 * (kick.z - 1) / .1, -1000); }
   // god rays behind AFTER
   ctx.save(); ctx.translate(810, 1000); ctx.rotate(t * .25); ctx.globalAlpha = alpha * .22; ctx.fillStyle = C.gold;
   for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-60, -900); ctx.lineTo(60, -900); ctx.fill(); }
@@ -357,6 +387,7 @@ function hookScene(t, alpha = 1, inVideo = false) {
     text(hk.lv_before || 'LV. 1', 270, 1745, { size: 50, fam: 'Orbitron', wt: 900, fill: 'rgba(255,255,255,.75)', inVideo: false });
     text(hk.lv_after || 'LV. 99', 815, 1745, { size: 50, fam: 'Orbitron', wt: 900, fill: C.gold, glow: C.gold, inVideo: false });
   }
+  if (kick) { shockwave(kick.d); ctx.restore(); }
   // headline
   const L = hk.lines; let y = 205;
   L.forEach((l, i) => {
@@ -365,6 +396,7 @@ function hookScene(t, alpha = 1, inVideo = false) {
       glow: l.color === 'gold' ? 'rgba(255,201,74,.55)' : null, name: 'hook_line', inVideo });
     y += size * .14;
   });
+  if (kick) chargeBar(y + 26, kick);
   if (P && P.minutes) {   // time badge: a stopwatch + "2 MIN A DAY"
     const s = `${P.minutes} MIN A DAY`; font(54, 'Anton'); const tw = ctx.measureText(s).width, bw = tw + 130, bx = W / 2 - bw / 2, by = 1846;
     ctx.save(); rr(bx, by, bw, 66, 33); ctx.fillStyle = 'rgba(6,16,34,.9)'; ctx.shadowColor = C.cyan; ctx.shadowBlur = 24; ctx.fill();
@@ -477,7 +509,7 @@ function draw(t) {
   const hookEnd = S.hook.t1, loopIn = S.duration - .45;
   if (t < hookEnd) {
     background(t, 1);
-    hookScene(t, 1, t > 0);
+    hookScene(t, 1, t > 0, hookKick(t));
     const fadeOut = clamp((t - (hookEnd - .25)) / .25);
     if (fadeOut > 0) { ctx.fillStyle = `rgba(6,10,19,${fadeOut})`; ctx.fillRect(0, 0, W, H); }
     flash(t); return;

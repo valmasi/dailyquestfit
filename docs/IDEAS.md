@@ -29,7 +29,7 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-10 | Trigger a punchy retro 8-bit game-over sound bite precisely when the LV.1 form flaw flashes, instantly cutting back to the full phonk bassline upon the LV.99 correction. | sound | S | Measure the engaged view ratio (viewed versus swiped away) targeting an increase above the 27.5 percent benchmark on Short #1. |
 | 2026-12-10 | Display a darkened silhouette card of tomorrow's quest boss in the final 1.5 seconds labeled 'Next Raid Boss Unlocks in 24h: Subscribe to Equip Your Party'. | writer | S | Evaluate subscriber conversion per 1,000 views over a 7-day upload sequence against the current baseline of zero subscribers across initial uploads. |
 
-## Done (8)
+## Done (9)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -41,3 +41,4 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-08 | Trigger a platform-authentic 'Achievement Unlocked' toast notification with a unique descriptive title during the QUEST COMPLETE screen. | engine | S | Measure end-card retention across the final 4 seconds alongside shares_per_1k on Shorts featuring achievement toasts versus standard complete screens. |
 | 2026-12-08 | Hook gate: the spoken hook (first 2 s) must speak to the viewer ('you'/'your' or a question), may not open with filler ('Time to', 'Let's', 'Welcome', 'Today'...), and may not use invented stats ('90% of people', 'most people can't'); the writer prompt offers four hook patterns (challenge question, mistake callout, open loop, gamer stake). | writer | S | 'Stayed to watch' (viewed vs swiped away) and retention at 3 s on Shorts written from 2026-12-09's run on vs Shorts #1-#3. |
 | 2026-12-10 | Title search match: the title must contain one real long-tail YouTube search-suggest phrase (e.g. 'push-ups for beginners', 'push-up form', 'push ups a day'), not just the bare exercise name; soft rule (drives the writer's retry, never blocks a Short). | seo | S | Share of views from YouTube search (traffic source YT_SEARCH) and impressions from search on Shorts written from the 2026-12-10 run on vs #1-#4 (which had no phrase in the title). |
+| 2026-12-10 | Kinetic hook: frame 0 stays the still thumbnail, but from the first video frame the hook moves: impact punch-in + short shake with a deep boom at 0.06 s, a gold shockwave off LV.99, then a slow camera push while an XP bar charges LV.1 -> LV.99 under a riser into the quest whoosh. | canvas engine / sound | S | Viewed vs swiped away (engaged views) and retention at 3 s on Shorts rendered from the 2026-12-11 run on vs #1-#4 (static hook). |

@@ -33,6 +33,7 @@ def geometry(ex_id, build="lv99"):
 
 
 FINAL_POP = .5   # seconds the last rep number shows before the outro
+HOOK_IMPACT = .06   # kinetic hook (2026-12-10): the punch-in + boom on the first video frames (frame 0 = still thumbnail)
 WEB = 0.5   # the engine loads half-size WebP copies: frames are shown at ~0.4x, and full-size PNGs cost ~0.7 GB RAM per worker
 
 
@@ -95,7 +96,7 @@ def build(ep, voice=None):
                "glow": [[c[0] * WEB, c[1] * WEB] if c else None for c in g["glow"]]},
         "images": ({b: f"/assets/looks/{ep['look']}/{b}.png" for b in ("stand_lv1", "stand_lv99")} if ep.get("look")
                    else {"stand_lv1": "/assets/character/stand_lv1.png", "stand_lv99": "/assets/character/stand_lv99.png"}),
-        "hook": {"t1": T["hook_end"], "lines": ep["hook"]["lines"], "lv_before": "LV. 1", "lv_after": "LV. 99",
+        "hook": {"t1": T["hook_end"], "lines": ep["hook"]["lines"], "lv_before": "LV. 1", "lv_after": "LV. 99", "impact": HOOK_IMPACT,
                  "progress": ex.get("progress")},
         "quest": {"t0": T["hook_end"] + .05, "t1": T["reps_start"] - .1, "objective": ep["quest"]["objective"],
                   "detail": ep["quest"]["detail"], "reward": ep["quest"]["reward"], "penalty": ep["quest"].get("penalty", ""),

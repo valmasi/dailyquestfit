@@ -41,7 +41,13 @@ def layout(ep, durs, max_rep=1.65):
 
 
 def cues(sp):
-    c = [{"name": "whoosh", "t": sp["hook"]["t1"] - .2}, {"name": "quest", "t": sp["quest"]["t0"]}]
+    c = []
+    im = sp["hook"].get("impact")
+    if im is not None:      # kinetic hook: boom on the punch-in, riser under the charging XP bar into the whoosh
+        c += [{"name": "impact", "t": im, "g": .9}]
+        d = round(sp["hook"]["t1"] - .15 - (im + .12), 2)
+        if d > .3: c += [{"name": "riser", "t": round(im + .12, 2), "d": d, "g": .55}]
+    c += [{"name": "whoosh", "t": sp["hook"]["t1"] - .2}, {"name": "quest", "t": sp["quest"]["t0"]}]
     c += [{"name": "coin", "t": b, "k": i} for i, (a, b) in enumerate(sp["reps"])]
     if sp["quest"].get("boss"): c += [{"name": "shatter", "t": sp["reps"][-1][1], "g": .8}]     # the boss bar breaks
     c += [{"name": "scan", "t": sp["scan"]["t0"]}]
