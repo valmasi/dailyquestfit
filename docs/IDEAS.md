@@ -3,7 +3,7 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (16)
+## New (21)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -23,6 +23,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-08 | Render floating RPG combat numbers and 'CRIT!' banners popping off the targeted muscle group on each completed rep contraction. | engine | M | Track avg_pct retention and likes_per_1k across 6 combat-text Shorts versus 6 control Shorts once impression volume scales. |
 | 2026-12-08 | Apply a muffled low-pass audio filter and low-health heartbeat effect during the form mistake callout, snapping instantly back to full phonk bass on the correct cue. | sound | S | Analyze scene-level retention drop-off during the form cue segment (seconds 7 to 12) in YouTube Studio analytics. |
 | 2026-12-08 | Implement a mid-set visual armor evolution at rep 5 that upgrades the cartoon character's gear from basic cloth to reinforced iron. | engine | M | Compare median retention percentage at the 50% timestamp on videos with mid-set gear upgrades against static model uploads. |
+| 2026-12-10 | Render dynamic fighting-game hitbox wireframes over the avatar during form cues, using green collision capsules for correct joint alignment and red hurtboxes for mechanical flaws. | engine | M | Analyze scene retention during the form breakdown window (seconds 4 to 12) targeting an improvement over the 45.17 percent average percentage viewed baseline from Short #1. |
+| 2026-12-10 | Hide an intentional visual glitch easter egg in the background canvas, such as a magenta-black missing texture cube or a t-posing background NPC, with a pinned comment asking players to spot the bug. | engine | S | Track rewatch rate and comments per 1,000 views across 5 glitch-tagged uploads against the current 12.0 comments per 1k baseline. |
+| 2026-12-10 | Style the on-screen pacing tracker as an authentic LiveSplit speedrun timer HUD with real-time green delta splits and a gold split banner on rep 10. | engine | M | Compare the 100 percent completion rate and average watch seconds between LiveSplit HUD variants and traditional rep counter variants. |
+| 2026-12-10 | Trigger a punchy retro 8-bit game-over sound bite precisely when the LV.1 form flaw flashes, instantly cutting back to the full phonk bassline upon the LV.99 correction. | sound | S | Measure the engaged view ratio (viewed versus swiped away) targeting an increase above the 27.5 percent benchmark on Short #1. |
+| 2026-12-10 | Display a darkened silhouette card of tomorrow's quest boss in the final 1.5 seconds labeled 'Next Raid Boss Unlocks in 24h: Subscribe to Equip Your Party'. | writer | S | Evaluate subscriber conversion per 1,000 views over a 7-day upload sequence against the current baseline of zero subscribers across initial uploads. |
 
 ## Done (7)
 

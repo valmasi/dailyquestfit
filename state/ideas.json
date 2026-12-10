@@ -215,6 +215,51 @@
    "day": "2026-12-08",
    "status": "done",
    "note": "Claude improvement task (PC, own idea from today's data). Test Short hook: 'Your chest is stuck at level one.'; QA PASSED, AI viewer 85 (hook 88)."
+  },
+  {
+   "idea": "Render dynamic fighting-game hitbox wireframes over the avatar during form cues, using green collision capsules for correct joint alignment and red hurtboxes for mechanical flaws.",
+   "where": "engine",
+   "why": "Gamers intuitively decode mechanical feedback through fighting game frame data and hitbox visualisers, communicating biomechanics instantly without narration bloat and cutting mid-video drop-off.",
+   "effort": "M",
+   "test": "Analyze scene retention during the form breakdown window (seconds 4 to 12) targeting an improvement over the 45.17 percent average percentage viewed baseline from Short #1.",
+   "day": "2026-12-10",
+   "status": "new"
+  },
+  {
+   "idea": "Hide an intentional visual glitch easter egg in the background canvas, such as a magenta-black missing texture cube or a t-posing background NPC, with a pinned comment asking players to spot the bug.",
+   "where": "engine",
+   "why": "Gamers obsess over bug-hunting and game engine oddities, triggering organic video scrubbing, rewatches, and high-intent timestamp comments that signal deep engagement to the recommendation engine.",
+   "effort": "S",
+   "test": "Track rewatch rate and comments per 1,000 views across 5 glitch-tagged uploads against the current 12.0 comments per 1k baseline.",
+   "day": "2026-12-10",
+   "status": "new"
+  },
+  {
+   "idea": "Style the on-screen pacing tracker as an authentic LiveSplit speedrun timer HUD with real-time green delta splits and a gold split banner on rep 10.",
+   "where": "engine",
+   "why": "Speedrun culture is universally recognised by under-30 gamers; running delta splits create gamified urgency and curiosity to see if the set beats the pace, sustaining watch time to the end.",
+   "effort": "M",
+   "test": "Compare the 100 percent completion rate and average watch seconds between LiveSplit HUD variants and traditional rep counter variants.",
+   "day": "2026-12-10",
+   "status": "new"
+  },
+  {
+   "idea": "Trigger a punchy retro 8-bit game-over sound bite precisely when the LV.1 form flaw flashes, instantly cutting back to the full phonk bassline upon the LV.99 correction.",
+   "where": "sound",
+   "why": "Auditory nostalgia creates an instant comedic pattern interrupt in the first 4 seconds, arresting passive swiping without adding verbal bloat or violating the phonk tempo.",
+   "effort": "S",
+   "test": "Measure the engaged view ratio (viewed versus swiped away) targeting an increase above the 27.5 percent benchmark on Short #1.",
+   "day": "2026-12-10",
+   "status": "new"
+  },
+  {
+   "idea": "Display a darkened silhouette card of tomorrow's quest boss in the final 1.5 seconds labeled 'Next Raid Boss Unlocks in 24h: Subscribe to Equip Your Party'.",
+   "where": "writer",
+   "why": "Replaces passive subscribe requests with episodic appointment viewing and cliffhanger curiosity, motivating viewers who finish the quest to convert into subscribers.",
+   "effort": "S",
+   "test": "Evaluate subscriber conversion per 1,000 views over a 7-day upload sequence against the current baseline of zero subscribers across initial uploads.",
+   "day": "2026-12-10",
+   "status": "new"
   }
  ]
 }
