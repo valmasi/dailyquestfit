@@ -3,12 +3,11 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (26)
+## New (25)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
 | 2026-12-06 | Turn the final XP tally into a seamless 'New Game+' loop where the end screen sound effect and visual transition seamlessly reset into frame 0's Level 1 hook. | canvas engine / sound | M | Compare Average Percentage Viewed (APV) on 10 looped Shorts against 10 baseline Shorts to see if APV increases by at least 8 percentage points. |
-| 2026-12-06 | Frame every exercise as cleansing a specific gamer debuff (such as 'Desk Hunch', 'WASD Wrist Lock', or 'Loading Screen Stiffness') rather than a standard exercise name. | writer / thumbnail / seo | S | Measure swipe-away rate (Viewed vs Swiped Away percentage) on debuff-hook Shorts versus standard exercise title Shorts across 5000 impressions. |
 | 2026-12-06 | Implement a randomised end-screen RPG loot box that reveals a common, rare, or legendary equipment drop tied to the exercise, prompting viewers to comment their loot. | canvas engine / writer | M | Track comments per 1k views on loot-drop Shorts to detect if comment rate doubles relative to the rival benchmark of 0.2 comments per 1k views. |
 | 2026-12-06 | Add RPG class-specific quest paths (Warrior Strength, Rogue Agility, Mage Mobility) displayed as a badge on the HUD, prompting viewers to subscribe to finish their class skill tree. | series / writer / upload | S | Track subscriber conversion rate per 1k views on class-tagged Shorts versus untagged stand-alone uploads over a 14-day window. |
 | 2026-12-06 | Embed a rhythmic Quick-Time Event (QTE) input icon flashing on the critical form cue during reps 7 to 9 timed precisely to the phonk beat drop. | canvas engine / sound | M | Analyze YouTube Studio relative retention curves specifically between second 15 and 22 to confirm a flatter retention slope with reduced drop-off. |
@@ -34,10 +33,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-11 | Automate a pinned 'Hardcore Modifier' comment on publish that gives an optional physical challenge (e.g. 'Hardcore Mode: Add a 2-second pause at the bottom of rep 5 — comment if your run survived'). | comments | S | Track comments_per_1k and the ratio of user comments specifically answering the modifier over 5 consecutive uploads. |
 | 2026-12-11 | Embed an authentic arcade '3-2-1 GO' voice cue into the quest card transition and a crisp woodblock hit on the eccentric turnaround of each rep synced directly with the phonk beat. | sound | S | Track avg_seconds and overall avg_pct across 5 uploads with rhythmic audio cues versus past baseline uploads (12-13 s average). |
 
-## Done (9)
+## Done (10)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
+| 2026-12-06 | Frame every exercise as cleansing a specific gamer debuff (such as 'Desk Hunch', 'WASD Wrist Lock', or 'Loading Screen Stiffness') rather than a standard exercise name. | writer / thumbnail / seo | S | Measure swipe-away rate (Viewed vs Swiped Away percentage) on debuff-hook Shorts versus standard exercise title Shorts across 5000 impressions. |
 | 2026-12-06 | Add an animated Boss HP Bar at the screen header that visibly chunks down on each completed rep and shatters with a victory sound effect on rep 10. | canvas engine | S | A/B test across 10 consecutive uploads to measure whether Average Percentage Viewed (APV) increases, specifically analyzing retention drop-off between reps 7 and 10. |
 | 2026-12-06 | Replace generic 'Comment DONE' prompts with a single-letter branch poll: 'Vote our next dungeon buff: [A] Grip Strength or [B] Core Stability — comment A or B.' | script writer / comments | S | Track comments per 1,000 views on 10 polling Shorts versus our trailing baseline median comments per 1,000 views. |
 | 2026-12-07 | Tight pacing: cut dead air between narration lines and trim the hook (max 7 words) and form cues (max 13 words), so the hook lands inside ~2 s and a Short runs ~24.5 s instead of ~27 s. | writer / layout (dqf/make.py) | S | Average % viewed and the share of viewers still watching at 3 s on Shorts from 2026-12-08 on vs the 2026-12-07 Short (27 s format). |

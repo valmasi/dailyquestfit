@@ -283,3 +283,18 @@ def test_kinetic_hook_punches_in_and_charges_into_the_quest():
         assert len(x) > 0 and np.isfinite(x).all() and np.abs(x).max() <= .95
     q = sound.riser(1.0); n = len(q)
     assert np.abs(q[: n // 4]).mean() < np.abs(q[-n // 4:]).mean()    # it rises
+
+
+def test_debuff_angle_puts_a_habit_debuff_on_the_headline_and_never_shames_bodies():
+    assert "debuff" in writer.ANGLES and "debuff" in __import__("dqf.learn", fromlist=["x"]).ANGLES
+    assert "{" not in writer.ANGLES["debuff"].format(v="1.05")
+    ok = {**good_pack(), "title": "10 Push-Ups to Cleanse the Desk Hunch Debuff", "hook_small": "DEBUFF: DESK HUNCH",
+          "hook_big": "CLEANSE IT", "narration_hook": "Desk Hunch debuff active. Cleanse it?"}
+    assert writer.check(ok, None, None, number=5, angle="debuff") == []
+    errs = writer.check(good_pack(), None, None, number=3, angle="debuff")       # no debuff on headline or in the hook
+    assert any("headline" in e for e in errs) and any("narration_hook" in e for e in errs)
+    assert writer.check(good_pack(), None, None, number=3, angle="gamer") == []
+    for word in ("Belly Debuff", "Flabby Arms Debuff", "Skinny Arms"):            # body parts/types are never the problem
+        bad = {**ok, "hook_small": word.upper()[:22]}
+        assert any("body parts" in e for e in writer.check(bad, None, None, number=5, angle="gamer")), word
+    assert not writer.BODY_SHAME.search("Gutsy grind. Desk Hunch debuff cleansed. No chance you skip it?")

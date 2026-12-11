@@ -16,7 +16,9 @@
    "effort": "S",
    "test": "Measure swipe-away rate (Viewed vs Swiped Away percentage) on debuff-hook Shorts versus standard exercise title Shorts across 5000 impressions.",
    "day": "2026-12-06",
-   "status": "new"
+   "status": "done",
+   "done": "2026-12-11",
+   "note": "Claude improvement task (cloud, backlog idea; fits the 72.5% swipe-away / ~26% engaged data). New writer angle \"debuff\": a lazy-habit debuff on the frame-0 headline and in the spoken hook, exercise still named in the title; plus a body-shaming guard on every angle. pytest 24 passed; no render needed (writer only)."
   },
   {
    "idea": "Implement a randomised end-screen RPG loot box that reveals a common, rare, or legendary equipment drop tied to the exercise, prompting viewers to comment their loot.",

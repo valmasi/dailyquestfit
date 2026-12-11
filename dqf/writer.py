@@ -17,6 +17,11 @@ ANGLES = {
     "challenge": "a simple daily challenge, one day of the Daily Quest series (use the real quest number given above), comment DONE to log it",
     "patch": "balance patch notes for this move: ONE common form bug (from the cues) and its fix, told like game patch notes "
              "(bug fix, hitbox, nerf/buff, exploit). Title like 'Push-Up Patch {v}: Elbow Hitbox Fix'; the patch version is exactly {v}",
+    "debuff": "this move cleanses one gamer DEBUFF: a lazy-habit status effect from long sessions, never a body part or body type "
+              "(e.g. " + ", ".join(f"'{d}'" for d in ("Desk Hunch", "Couch Lock", "AFK Legs", "Loading Screen Slouch", "Low Stamina", "Chair Glue")) + "). "
+              "Name the debuff in hook_small or hook_big (the thumbnail headline, e.g. 'DEBUFF: DESK HUNCH' / 'CLEANSED'), say the "
+              "debuff in the spoken hook, and keep the exercise name in the title (e.g. '10 Push-Ups to Cleanse the Desk Hunch Debuff'). "
+              "Honest: the move builds strength or posture habits; never promise it cures pain or fixes the body",
 }
 
 SYSTEM = """You write YouTube Shorts packaging for "Daily Quest Fit": short home workouts presented like a video-game
@@ -129,8 +134,30 @@ def title_has_phrase(title, phrases):
     return any(re.search(r"(?<!\w)" + re.escape(_norm(p)) + r"(?!\w)", t) for p in phrases)
 
 
+# Debuff angle (2026-12-11, cloud, idea backlog): #1 was swiped away 72.5% and the engaged share is ~26%; the rival wins
+# the feed with a relatable situation ("too cold to leave bed"). The gamer version is a status effect they already
+# feel after a long session ("Desk Hunch", "Couch Lock") put on the frame-0 headline, so the stake reads in one glance.
+# Debuffs are lazy habits (like the bosses), never body parts or body types: BODY_SHAME is checked on every angle.
+BODY_SHAME = re.compile(r"\b(fat|fatty|flab|flabby|chubby|belly|gut|moobs|love handles|muffin top|skinny|scrawny|ugly|noodle arms?)\b", re.I)
+
+
+def debuff_errors(o):
+    """The debuff angle: the debuff must be on the thumbnail headline and in the spoken hook."""
+    errs = []
+    if "debuff" not in (o["hook_small"] + " " + o["hook_big"]).lower():
+        errs.append("debuff angle: name the debuff on the headline (hook_small or hook_big), e.g. 'DEBUFF: DESK HUNCH'")
+    if "debuff" not in o["narration_hook"].lower():
+        errs.append("debuff angle: say the debuff in narration_hook, e.g. 'Desk Hunch debuff active. Cleanse it?'")
+    return errs
+
+
 def check(o, ex, fact, keywords=None, number=None, angle=None):
     errs = []
+    if angle == "debuff": errs += debuff_errors(o)
+    shame = sorted({m.lower() for k in ("title", "hook_small", "hook_big", "quest_detail", "quest_penalty", "cta", "description",
+                                        "first_comment") + tuple(x for x in o if x.startswith("narration_"))
+                    for m in BODY_SHAME.findall(str(o.get(k, ""))) })
+    if shame: errs.append(f"never name body parts/body types as the problem (debuffs and bosses are lazy habits): {shame}")
     tp = title_phrases(keywords, ex)
     if tp and not title_has_phrase(o["title"], tp):
         errs.append(f"{TITLE_SOFT} word for word (hyphens optional), from: {tp}")
