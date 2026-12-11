@@ -7,12 +7,28 @@
   "views": 84,
   "likes": 0,
   "comments": 1,
-  "avg_pct": 45.17,
+  "avg_pct": 51.64,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.27450980392156865,
+  "engaged": 0.2602739726027397,
   "look": null,
-  "at": "2026-12-10",
-  "score": 0.286
+  "at": "2026-12-11",
+  "score": 0.349
+ },
+ "kc3vdJzCNdk": {
+  "id": "20261208-16-pushup",
+  "angle": "challenge",
+  "exercise": "pushup",
+  "title": "10 Push-Ups: LV.1 Rookie → LV.99 Boss",
+  "views": 35,
+  "likes": 0,
+  "comments": 1,
+  "avg_pct": 47.03,
+  "shares": 0,
+  "subs": 0,
+  "engaged": 0.2692307692307692,
+  "look": "headband",
+  "at": "2026-12-11",
+  "score": 0.264
  }
 }

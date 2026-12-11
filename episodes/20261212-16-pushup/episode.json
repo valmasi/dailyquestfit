@@ -1,0 +1,77 @@
+{
+ "id": "20261212-16-pushup",
+ "exercise": "pushup",
+ "number": 5,
+ "angle": "transformation",
+ "look": "backwards_cap",
+ "build": "lv99-backwards_cap",
+ "title": "10 Push Ups a Day: LV.1 Novice → LV.99 Elite",
+ "hook": {
+  "lines": [
+   {
+    "text": "YOUR CHEST IS LV.1",
+    "size": 92,
+    "color": "white"
+   },
+   {
+    "text": "UPGRADE IT NOW",
+    "size": 128,
+    "color": "gold"
+   }
+  ]
+ },
+ "quest": {
+  "objective": "PUSH-UPS x10",
+  "short": "PUSH-UPS",
+  "reps": 10,
+  "detail": "10 clean reps. Keep your core tight.",
+  "reward": "+3 STR",
+  "penalty": "Skip: your backwards cap drops to LV.0.",
+  "rep_seconds": 1.4
+ },
+ "scan": {
+  "primary": "CHEST + TRICEPS",
+  "secondary": "anterior deltoid, serratus anterior, rectus abdominis"
+ },
+ "outro": {
+  "xp": 50,
+  "stat": "STR +3",
+  "cta": "Comment DONE to claim your XP"
+ },
+ "narration": {
+  "hook": "Your chest is level one. Upgrade now.",
+  "quest": "Daily quest: lock in ten clean push-ups.",
+  "form": "Hands wider than shoulders. Body straight. Elbows forty-five degrees.",
+  "scan": "Scan: chest and triceps take the load.",
+  "outro": "Quest complete. Comment DONE and subscribe for tomorrow's daily quest.",
+  "fact": "At the top of a push-up you hold up about two-thirds of your body weight."
+ },
+ "highlight": [
+  "Upgrade",
+  "ten",
+  "chest",
+  "triceps"
+ ],
+ "description": "Building a daily habit with 10 push ups a day levels up your pressing strength, posture, and upper-body control.\nDaily Quest #5: a new quest every day. Subscribe so you don't miss #6.\nStart where you are and grind from 5 reps toward a 30-day milestone of 25 clean reps.\nStop if anything hurts; ask a pro if you have an injury.\n\n#shorts #pushups #homeworkout #gamingfitness",
+ "tags": [
+  "push ups a day",
+  "push-up form",
+  "how to do push-ups",
+  "push-ups for beginners",
+  "push-ups at home",
+  "home workout",
+  "no equipment",
+  "gamer workout",
+  "daily quest"
+ ],
+ "first_comment": "What level is your push-up right now: LV.1 or already pushing LV.99? Drop your current max reps below!",
+ "search_phrase": "push ups a day",
+ "fact": {
+  "id": "pushup_load",
+  "lines": [
+   "At the top of a push-up you",
+   "hold up about 2/3 of your weight."
+  ],
+  "source_short": "Suprak et al., J Strength Cond Res, 2011"
+ }
+}

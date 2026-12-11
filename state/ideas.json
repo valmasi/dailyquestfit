@@ -280,6 +280,51 @@
    "day": "2026-12-10",
    "status": "done",
    "note": "Claude improvement task (desktop, own idea from the swipe-away data and the 'hook' scene fix). pytest 23 passed; test Short (copy of #4) QA PASSED, AI viewer 89, hook 88 (#4: 85)."
+  },
+  {
+   "idea": "Render a dynamic Souls-like green Stamina Bar under the player avatar that depletes across reps 1 to 9, flashes warning red with a low-stamina audio chime on rep 9, and instantly replenishes on Quest Complete.",
+   "where": "canvas engine",
+   "why": "Visualizes physical effort through a familiar game mechanic, creating micro-suspense during reps 7 to 9 where viewer drop-off is highest to pull them across the finish line.",
+   "effort": "S",
+   "test": "Compare retention curve slope between seconds 15 and 22 against current baseline videos to see if late-video drop-off reduces.",
+   "day": "2026-12-11",
+   "status": "new"
+  },
+  {
+   "idea": "Re-engineer frame 0 thumbnail to split environments between a dim RGB gamer battlestation slouch on the left and an epic lit RPG training ground pose on the right, rather than just isolated character sprites.",
+   "where": "thumbnail",
+   "why": "Establishes immediate relatable self-recognition for viewers scrolling at their desks, shifting the hook from generic fitness to an authentic gamer identity upgrade.",
+   "effort": "S",
+   "test": "Measure engaged_ratio (viewed vs swiped away in Shorts Feed) over the next 5 uploads against our 26% baseline.",
+   "day": "2026-12-11",
+   "status": "new"
+  },
+  {
+   "idea": "Replace the static lore fact card with a retro RPG Character Sheet update screen displaying concrete biomechanical stat points (such as '+2 Scapular Control, +1 Core Rigidity, -1 Slouch Debuff') on Quest Complete.",
+   "where": "canvas engine",
+   "why": "Gamers are intrinsically motivated by min-maxing and stat progression; presenting real functional benefits as paused stat gains rewards completion and induces quick rewatches to read attributes.",
+   "effort": "M",
+   "test": "Monitor average percentage viewed (avg_pct) and look for retention bumps over 100% in YouTube Studio during the final 4 seconds.",
+   "day": "2026-12-11",
+   "status": "new"
+  },
+  {
+   "idea": "Automate a pinned 'Hardcore Modifier' comment on publish that gives an optional physical challenge (e.g. 'Hardcore Mode: Add a 2-second pause at the bottom of rep 5 — comment if your run survived').",
+   "where": "comments",
+   "why": "Nerd and gaming subcultures value voluntary difficulty skulls and challenge runs, turning passive comment sections into active gameplay discussion without relying on flagged engagement bait.",
+   "effort": "S",
+   "test": "Track comments_per_1k and the ratio of user comments specifically answering the modifier over 5 consecutive uploads.",
+   "day": "2026-12-11",
+   "status": "new"
+  },
+  {
+   "idea": "Embed an authentic arcade '3-2-1 GO' voice cue into the quest card transition and a crisp woodblock hit on the eccentric turnaround of each rep synced directly with the phonk beat.",
+   "where": "sound",
+   "why": "Shorts viewers retain substantially better when prompted to physically mirror cadence; clear auditory execution timing bridges visual animation to real-time physical participation.",
+   "effort": "S",
+   "test": "Track avg_seconds and overall avg_pct across 5 uploads with rhythmic audio cues versus past baseline uploads (12-13 s average).",
+   "day": "2026-12-11",
+   "status": "new"
   }
  ]
 }

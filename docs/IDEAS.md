@@ -3,7 +3,7 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (21)
+## New (26)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -28,6 +28,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-10 | Style the on-screen pacing tracker as an authentic LiveSplit speedrun timer HUD with real-time green delta splits and a gold split banner on rep 10. | engine | M | Compare the 100 percent completion rate and average watch seconds between LiveSplit HUD variants and traditional rep counter variants. |
 | 2026-12-10 | Trigger a punchy retro 8-bit game-over sound bite precisely when the LV.1 form flaw flashes, instantly cutting back to the full phonk bassline upon the LV.99 correction. | sound | S | Measure the engaged view ratio (viewed versus swiped away) targeting an increase above the 27.5 percent benchmark on Short #1. |
 | 2026-12-10 | Display a darkened silhouette card of tomorrow's quest boss in the final 1.5 seconds labeled 'Next Raid Boss Unlocks in 24h: Subscribe to Equip Your Party'. | writer | S | Evaluate subscriber conversion per 1,000 views over a 7-day upload sequence against the current baseline of zero subscribers across initial uploads. |
+| 2026-12-11 | Render a dynamic Souls-like green Stamina Bar under the player avatar that depletes across reps 1 to 9, flashes warning red with a low-stamina audio chime on rep 9, and instantly replenishes on Quest Complete. | canvas engine | S | Compare retention curve slope between seconds 15 and 22 against current baseline videos to see if late-video drop-off reduces. |
+| 2026-12-11 | Re-engineer frame 0 thumbnail to split environments between a dim RGB gamer battlestation slouch on the left and an epic lit RPG training ground pose on the right, rather than just isolated character sprites. | thumbnail | S | Measure engaged_ratio (viewed vs swiped away in Shorts Feed) over the next 5 uploads against our 26% baseline. |
+| 2026-12-11 | Replace the static lore fact card with a retro RPG Character Sheet update screen displaying concrete biomechanical stat points (such as '+2 Scapular Control, +1 Core Rigidity, -1 Slouch Debuff') on Quest Complete. | canvas engine | M | Monitor average percentage viewed (avg_pct) and look for retention bumps over 100% in YouTube Studio during the final 4 seconds. |
+| 2026-12-11 | Automate a pinned 'Hardcore Modifier' comment on publish that gives an optional physical challenge (e.g. 'Hardcore Mode: Add a 2-second pause at the bottom of rep 5 — comment if your run survived'). | comments | S | Track comments_per_1k and the ratio of user comments specifically answering the modifier over 5 consecutive uploads. |
+| 2026-12-11 | Embed an authentic arcade '3-2-1 GO' voice cue into the quest card transition and a crisp woodblock hit on the eccentric turnaround of each rep synced directly with the phonk beat. | sound | S | Track avg_seconds and overall avg_pct across 5 uploads with rhythmic audio cues versus past baseline uploads (12-13 s average). |
 
 ## Done (9)
 
