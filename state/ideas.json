@@ -327,6 +327,15 @@
    "test": "Track avg_seconds and overall avg_pct across 5 uploads with rhythmic audio cues versus past baseline uploads (12-13 s average).",
    "day": "2026-12-11",
    "status": "new"
+  },
+  {
+   "idea": "Quest on the move: flash the quest card for ~0.85 s, then start the reps while the quest line is still spoken (no static card on black at seconds ~2-5).",
+   "where": "timeline (dqf/make.py)",
+   "why": "Insights scene fix: 'shorten quest card reveal to under 0.8 s to stop the second-2 drop-off' and writer note 'front-load movement'; the character was hidden for ~2.5 s right after the hook.",
+   "effort": "S",
+   "test": "Retention at 3-6 s and engaged share on Shorts rendered from the 2026-12-12 run on vs #1-#5.",
+   "day": "2026-12-11",
+   "status": "done"
   }
  ]
 }

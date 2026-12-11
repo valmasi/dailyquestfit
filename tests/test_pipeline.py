@@ -10,7 +10,7 @@ def ep(reps=10, rep=1.4):
 
 def test_layout_fits_and_orders_events():
     d = {"hook": 2.5, "quest": 2.4, "form": 4.5, "scan": 2.2, "fact": 3.2, "outro": 2.6}
-    t, at = make.layout(ep(), d)
+    t, at = make.layout(ep(), d, on_move=False)
     assert t["hook_end"] >= 1.5
     assert at["quest"] > t["hook_end"] and t["reps_start"] > at["quest"] + d["quest"]
     assert t["scan"][0] > at["form"] + d["form"] and t["fact"][0] > t["scan"][1]
@@ -176,7 +176,7 @@ def test_poll_votes_parse_tally_and_pick():
 def test_tight_pacing_keeps_short_short_and_subscribe_tap_before_loop():
     # real Kokoro lengths of the 2026-12-07 push-up lines (hook 7 words, form trimmed to ~13 words)
     d = {"hook": 1.9, "quest": 2.36, "form": 4.3, "scan": 2.61, "fact": 4.13, "outro": 4.21}
-    t, at = make.layout(ep(), d)
+    t, at = make.layout(ep(), d, on_move=False)
     assert t["hook_end"] <= 2.1                       # the hook line lands inside ~2 s
     assert t["duration"] <= 25.0                      # was 27.1 s with the same lines before tight pacing
     assert t["rep"] == 1.4                            # the trimmed lines fit at the natural tempo
@@ -298,3 +298,22 @@ def test_debuff_angle_puts_a_habit_debuff_on_the_headline_and_never_shames_bodie
         bad = {**ok, "hook_small": word.upper()[:22]}
         assert any("body parts" in e for e in writer.check(bad, None, None, number=5, angle="gamer")), word
     assert not writer.BODY_SHAME.search("Gutsy grind. Desk Hunch debuff cleansed. No chance you skip it?")
+
+
+def test_quest_on_the_move_starts_reps_right_after_the_hook():
+    # real Kokoro lengths of the 2026-12-07 push-up lines
+    d = {"hook": 1.9, "quest": 2.36, "form": 4.3, "scan": 2.61, "fact": 4.13, "outro": 4.21}
+    old, _ = make.layout(ep(), d, on_move=False)
+    t, at = make.layout(ep(), d)
+    assert t["quest_on_move"] and not old["quest_on_move"]
+    assert t["reps_start"] - t["hook_end"] <= 1.05            # the static quest card is gone in ~1 s
+    assert t["reps_start"] < at["quest"] + d["quest"]          # the quest line is spoken over the first reps
+    assert at["form"] >= at["quest"] + d["quest"]              # ... and never under the form cue
+    assert t["scan"][0] > at["form"] + d["form"] and t["fact"][1] <= t["reps_start"] + 10 * t["rep"] + .06
+    assert t["duration"] < old["duration"] and 1.4 <= t["rep"] <= 1.65
+    # quest card on screen: reps_start - .1 - (hook_end + .05), as built in dqf.spec
+    assert t["reps_start"] - .1 - (t["hook_end"] + .05) <= .9
+    # lines too long to also carry the quest line inside the reps: falls back to the old layout instead of holding
+    long = {**d, "form": 6.0, "fact": 5.0}
+    t2, at2 = make.layout(ep(), long)
+    assert not t2["quest_on_move"] and t2["reps_start"] > at2["quest"] + long["quest"]

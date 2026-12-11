@@ -11,16 +11,32 @@ from . import core, spec as SP, stage, voice as V, sound
 # Tight pacing (2026-12-07): @Workout4D's best Shorts are all ~19 s, ours were ~27 s. Dead air between lines was cut
 # (hook tail, quest pad, scan tail, outro gap/tail); shorter form lines let the rep tempo fall back toward 1.4 s.
 HOOK_MIN, HOOK_TAIL, QUEST_PAD, SCAN_TAIL, OUTRO_GAP, OUTRO_TAIL, GAP = 1.5, .15, .2, .7, .3, 1.5, .35
+# Quest on the move (2026-12-11, insights scene fix "quest card under 0.8 s" + writer note "front-load movement"):
+# the big quest card shows for ~0.85 s, then collapses into the boss bar and the reps START while the quest line is
+# still being spoken. Before, the character was hidden behind a static card on black for ~2.5 s (seconds ~2-5).
+# If the lines don't fit the reps that way, the old layout (quest spoken before the reps) is used instead.
+QUEST_CARD, QUEST_TO_FORM = .85, .3
 
 
-def layout(ep, durs, max_rep=1.65):
+def layout(ep, durs, max_rep=1.65, on_move=True):
     """durs: spoken length of each narration line. Returns ep['timing'] plus where each line starts.
     The rep tempo flexes (1.4 -> max_rep s) so the narration always fits inside the reps."""
+    if on_move:
+        try: return _layout(ep, durs, max_rep, True)
+        except core.Hold: core.log("quest on the move: lines too long for the reps, quest spoken before the reps")
+    return _layout(ep, durs, max_rep, False)
+
+
+def _layout(ep, durs, max_rep, on_move):
     n = ep["quest"]["reps"]
     hook_end = max(HOOK_MIN, durs["hook"] + HOOK_TAIL)
     quest_at = hook_end + .15
-    reps_start = quest_at + durs["quest"] + QUEST_PAD
-    form_at = reps_start + .25
+    if on_move:     # the card flashes, the reps start, the quest line runs over the first reps, then the form cue
+        reps_start = quest_at + QUEST_CARD
+        form_at = max(reps_start + .25, quest_at + durs["quest"] + QUEST_TO_FORM)
+    else:
+        reps_start = quest_at + durs["quest"] + QUEST_PAD
+        form_at = reps_start + .25
     scan_t0 = form_at + durs["form"] + .2
     scan_at = scan_t0 + .55
     scan_t1 = scan_at + durs["scan"] + SCAN_TAIL
@@ -35,7 +51,7 @@ def layout(ep, durs, max_rep=1.65):
     outro_at = reps_end + OUTRO_GAP
     duration = round(outro_at + durs["outro"] + OUTRO_TAIL, 2)     # the subscribe tap and bell still finish before the loop (spec caps sub at duration - 1.7)
     timing = {"duration": duration, "hook_end": round(hook_end, 2), "reps_start": round(reps_start, 2), "rep": round(rep, 3),
-              "scan": [round(scan_t0, 2), round(scan_t1, 2)], "fact": [round(fact_t0, 2), round(fact_t1, 2)]}
+              "scan": [round(scan_t0, 2), round(scan_t1, 2)], "fact": [round(fact_t0, 2), round(fact_t1, 2)], "quest_on_move": on_move}
     at = {"hook": .12, "quest": quest_at, "form": form_at, "scan": scan_at, "fact": fact_at, "outro": outro_at}
     return timing, at
 
