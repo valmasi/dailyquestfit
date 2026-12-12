@@ -382,6 +382,16 @@
    "test": "Measure first-hour comment volume and the resulting 24-hour Shorts feed impressions compared to unassisted uploads.",
    "day": "2026-12-12",
    "status": "new"
+  },
+  {
+   "idea": "Second chance after an AI-viewer hold: when every QA check passes except the AI viewer, re-render once with the newest look the viewer already passed (or ask it again when the words name the look) instead of losing the day's quest.",
+   "where": "daily run (dqf/main.py)",
+   "why": "A held slot is never filled again, so one noisy model verdict breaks the 'a new quest every day' promise and the series streak viewers subscribe for; the 2026-12-13 patch Short was held for a 'frozen' push-up that re-renders with full range and passes (overall 86).",
+   "effort": "S",
+   "test": "Days with a Short scheduled (target: no gaps) and subscribers per 1k views over the next 2 weeks; count 'second_chance' entries in episodes/*/episode.json.",
+   "day": "2026-12-12",
+   "status": "done",
+   "done": "2026-12-12 (improvement task, PC): dqf.main.second_chance; held records now carry the look."
   }
  ]
 }

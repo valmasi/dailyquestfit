@@ -37,7 +37,7 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-12 | Render a minimalist 7-pip weekly quest streak tracker in the top-left HUD that illuminates the current day's node while displaying remaining days as locked quest markers. | canvas engine | M | Track subscriber conversion rate (subs per 1k views) over a full 7-day upload sequence against our current 0 subscriber baseline. |
 | 2026-12-12 | Deploy an automated webhook script that replies to the first 20 comments within 60 minutes with an authentic RPG guild rank and dynamic XP verification message. | comments | M | Measure first-hour comment volume and the resulting 24-hour Shorts feed impressions compared to unassisted uploads. |
 
-## Done (12)
+## Done (13)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -53,3 +53,4 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-10 | Kinetic hook: frame 0 stays the still thumbnail, but from the first video frame the hook moves: impact punch-in + short shake with a deep boom at 0.06 s, a gold shockwave off LV.99, then a slow camera push while an XP bar charges LV.1 -> LV.99 under a riser into the quest whoosh. | canvas engine / sound | S | Viewed vs swiped away (engaged views) and retention at 3 s on Shorts rendered from the 2026-12-11 run on vs #1-#4 (static hook). |
 | 2026-12-11 | Quest on the move: flash the quest card for ~0.85 s, then start the reps while the quest line is still spoken (no static card on black at seconds ~2-5). | timeline (dqf/make.py) | S | Retention at 3-6 s and engaged share on Shorts rendered from the 2026-12-12 run on vs #1-#5. |
 | 2026-12-12 | Replace generic completion callouts with a tribal gamer prompt: 'Comment your current gaming main (e.g. Valorant, Elden Ring, WoW) — top voted game dictates tomorrow's quest theme.' | writer | S | Evaluate comments_per_1k views against our current channel baseline (11.9 to 28.6 per 1k views), aiming for a 2x increase. |
+| 2026-12-12 | Second chance after an AI-viewer hold: when every QA check passes except the AI viewer, re-render once with the newest look the viewer already passed (or ask it again when the words name the look) instead of losing the day's quest. | daily run (dqf/main.py) | S | Days with a Short scheduled (target: no gaps) and subscribers per 1k views over the next 2 weeks; count 'second_chance' entries in episodes/*/episode.json. |

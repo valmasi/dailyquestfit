@@ -370,3 +370,36 @@ def test_youtube_comments_include_replies(monkeypatch):
         return R({"items": [snip("u3", "a", "2026-12-13T19:00:00Z"), snip("u4", "b", "2026-12-13T20:00:00Z")]})
     monkeypatch.setattr(YT, "call", call)
     assert YT.comments("v") == [("me", "What's your main?"), ("u2", "done"), ("u1", "Valorant"), ("u3", "a"), ("u4", "b")]
+
+
+def test_second_chance_after_an_ai_viewer_hold(monkeypatch, tmp_path):
+    from dqf import main, looks
+    chk = lambda name, ok: {"name": name, "ok": ok, "block": True, "detail": "x"}
+    viewer_only = {"checks": [chk("30 fps", True), chk("AI viewer: overall >= 75, correct form, no bad glitches", False)]}
+    tech_too = {"checks": [chk("30 fps", False), chk("AI viewer: overall >= 75, correct form, no bad glitches", False)]}
+    assert main.only_viewer_failed(viewer_only) and not main.only_viewer_failed(tech_too)
+    assert not main.only_viewer_failed({"checks": [chk("30 fps", True)]})
+    ready = ["shades", "backwards_cap", "towel"]
+    hist = [{"status": "scheduled", "look": "shades"}, {"status": "scheduled", "look": "backwards_cap"},
+            {"status": "held", "look": "chain"}]
+    ep = {"look": "towel", "title": "Push-Up Form Patch 1.06", "hook": {}, "narration": {"hook": "Fix your elbows."}}
+    assert main.second_chance_look(hist, ep, ready) == "backwards_cap"      # newest look the viewer already passed
+    assert main.second_chance_look([], ep, ready) is None                   # nothing shipped: the plain base set
+    named = {**ep, "title": "Gym Towel Push-Ups for Beginners"}
+    assert main.look_named(named) and main.second_chance_look(hist, named, ready) == "same"   # the words name it
+    assert not main.look_named({**ep, "narration": {"hook": "Push past the capacity."}})     # whole words only
+    assert main.second_chance_look([], {"title": "x"}, ready) == "same"     # base set held, nothing else shipped
+    # the retry only runs when the viewer alone failed, and swaps the look before re-rendering
+    d = tmp_path / "episodes" / "e1"; d.mkdir(parents=True)
+    core.save(d / "episode.json", {**ep, "exercise": "pushup", "build": "lv99-towel"})
+    cat = looks.catalog()
+    monkeypatch.setattr(core, "ROOT", tmp_path)
+    monkeypatch.setattr(looks, "catalog", lambda: cat)
+    monkeypatch.setattr(looks, "ready", lambda ex: ready)
+    built = []
+    monkeypatch.setattr(main.make, "build", lambda i: built.append(i))
+    monkeypatch.setattr(main.qa, "run", lambda i: {"passed": True, "checks": []})
+    assert main.second_chance("e1", tech_too, hist) is tech_too and built == []
+    assert main.second_chance("e1", viewer_only, hist)["passed"] and built == ["e1"]
+    e = core.load(d / "episode.json")
+    assert e["look"] == "backwards_cap" and e["build"] == "lv99-backwards_cap" and e["second_chance"]["from_look"] == "towel"

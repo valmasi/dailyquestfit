@@ -7,7 +7,7 @@
 Stops at the first failed gate (core.Hold) and leaves the reason in state/history.jsonl.
 A file called PAUSE in the repo root stops everything.
 """
-import argparse, datetime as dt, json, random
+import argparse, datetime as dt, json, random, re
 from . import core, writer, make, qa, learn, looks, seo, poll, mains
 from . import youtube as YT
 
@@ -61,6 +61,62 @@ def pick_look(hist, ex):
     cat = looks.catalog()
     k = min(ready, key=lambda x: (last.get(x, -1), random.random()))
     return {"id": k, **cat[k]}
+
+
+VIEWER_CHECK = "AI viewer"
+
+
+def only_viewer_failed(rep):
+    """True when every blocking check passed except the AI viewer (a model's opinion that varies run to run)."""
+    bad = [c["name"] for c in rep["checks"] if c["block"] and not c["ok"]]
+    return bool(bad) and all(VIEWER_CHECK in n for n in bad)
+
+
+def look_named(ep):
+    """True when the title, hook or narration names the episode's look (e.g. 'towel'), so it can't be swapped."""
+    cur = ep.get("look")
+    if not cur: return False
+    name = str(looks.catalog().get(cur, {}).get("name", ""))
+    terms = {cur.replace("_", " "), name.split()[-1] if name else ""} - {""}
+    text = json.dumps([ep.get("title"), ep.get("hook"), ep.get("narration")], ensure_ascii=False).lower()
+    return any(re.search(rf"\b{re.escape(t.lower())}\b", text) for t in terms)
+
+
+def second_chance_look(hist, ep, ready):
+    """The look for one re-render after an AI-viewer hold: the most recently SHIPPED look that is not the one just
+    held (a set the viewer has already passed), else the plain base set (None). "same" = keep the video and only ask
+    the viewer again (the words name the look, or there is nothing different to try)."""
+    cur = ep.get("look")
+    if look_named(ep): return "same"
+    shipped = [e.get("look") for e in hist if e.get("status") in ("scheduled", "made", "published") and e.get("look")]
+    for k in reversed(shipped):
+        if k != cur and k in ready: return k
+    return None if cur else "same"
+
+
+def second_chance(ep_id, rep, hist):
+    """One retry when only the AI viewer failed, so a noisy verdict does not cost the day's quest (a held slot is never
+    filled again and the 'new quest every day' streak breaks). Costs one viewer call (~$0.01-0.02) plus a re-render."""
+    if not only_viewer_failed(rep): return rep
+    room = min(core.CFG["max_usd_per_run"] - core.spent["usd"], core.day_cap() - core.day_spent())
+    if room < .15: core.log("  second chance skipped: budget"); return rep
+    d = core.ROOT / "episodes" / ep_id
+    ep = core.load(d / "episode.json", {})
+    k = second_chance_look(hist, ep, looks.ready(ep["exercise"]))
+    first = next((c["detail"][:300] for c in rep["checks"] if VIEWER_CHECK in c["name"]), "")
+    if k == "same":
+        core.log("  AI viewer failed: asking it once more on the same video")
+        ep["second_chance"] = {"from_look": ep.get("look"), "rerender": False, "viewer": first}
+        core.save(d / "episode.json", ep)
+    else:
+        old = ep.get("look")
+        ep.pop("look", None); ep.pop("build", None)
+        if k: ep.update(look=k, build=looks.variant(k))
+        ep["second_chance"] = {"from_look": old, "rerender": True, "viewer": first}
+        core.save(d / "episode.json", ep)
+        core.log(f"  AI viewer failed: re-rendering with look {k or 'base'} (was {old})")
+        make.build(ep_id)
+    return qa.run(ep_id)
 
 
 def post_publish(hist):
@@ -149,12 +205,14 @@ def run(dry=False):
             ep = writer.write(ep_id, ex, angle, n, recent, look=look, keywords=kw)
             make.build(ep_id)
             rep = qa.run(ep_id)
+            rep = second_chance(ep_id, rep, hist)
             if not rep["passed"]:
                 raise core.Hold("QA failed: " + "; ".join(c["name"] for c in rep["checks"] if c["block"] and not c["ok"]))
         except core.Hold as h:
-            record({"status": "held", "id": ep_id, "exercise": ex, "angle": angle, "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+            record({"status": "held", "id": ep_id, "exercise": ex, "angle": angle, "look": look and look["id"], "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
             core.log(f"HELD {ep_id}: {h}"); continue
-        entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "look": look and look["id"], "title": ep["title"], "publish_at": at, "number": n,
+        shipped_look = core.load(core.ROOT / "episodes" / ep_id / "episode.json", {}).get("look")   # may differ after a second chance
+        entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "look": shipped_look, "title": ep["title"], "publish_at": at, "number": n,
                  "usd": round(core.spent["usd"], 3), "viewer": next((c["detail"][:300] for c in rep["checks"] if "AI viewer" in c["name"]), "")}
         if vote: entry["voted_by"] = vote_video          # this Short is the vote's result: the vote is used up
         if up:
