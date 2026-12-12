@@ -3,7 +3,7 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (30)
+## New (29)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -34,11 +34,10 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-11 | Embed an authentic arcade '3-2-1 GO' voice cue into the quest card transition and a crisp woodblock hit on the eccentric turnaround of each rep synced directly with the phonk beat. | sound | S | Track avg_seconds and overall avg_pct across 5 uploads with rhythmic audio cues versus past baseline uploads (12-13 s average). |
 | 2026-12-12 | Render a continuous, scrolling retro RPG 'Loading Screen Tip' ticker across the lower canvas banner displaying humorous, biomechanically accurate gamer posture and mobility micro-tips during the reps. | canvas engine | S | Measure Average Percentage Viewed (avg_pct) across 5 test uploads against our baseline average of ~50% to detect rewatch lift. |
 | 2026-12-12 | Programmatically duck the synth phonk audio bed by -6dB at the lowest point of each rep and trigger a resonant 808 sub-bass boom on the turnaround to rhythmically anchor the movement. | sound | S | Track second-by-second audience retention from second 6 to 18 to confirm whether the mid-workout abandonment curve flattens out. |
-| 2026-12-12 | Replace generic completion callouts with a tribal gamer prompt: 'Comment your current gaming main (e.g. Valorant, Elden Ring, WoW) — top voted game dictates tomorrow's quest theme.' | writer | S | Evaluate comments_per_1k views against our current channel baseline (11.9 to 28.6 per 1k views), aiming for a 2x increase. |
 | 2026-12-12 | Render a minimalist 7-pip weekly quest streak tracker in the top-left HUD that illuminates the current day's node while displaying remaining days as locked quest markers. | canvas engine | M | Track subscriber conversion rate (subs per 1k views) over a full 7-day upload sequence against our current 0 subscriber baseline. |
 | 2026-12-12 | Deploy an automated webhook script that replies to the first 20 comments within 60 minutes with an authentic RPG guild rank and dynamic XP verification message. | comments | M | Measure first-hour comment volume and the resulting 24-hour Shorts feed impressions compared to unassisted uploads. |
 
-## Done (11)
+## Done (12)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -53,3 +52,4 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-10 | Title search match: the title must contain one real long-tail YouTube search-suggest phrase (e.g. 'push-ups for beginners', 'push-up form', 'push ups a day'), not just the bare exercise name; soft rule (drives the writer's retry, never blocks a Short). | seo | S | Share of views from YouTube search (traffic source YT_SEARCH) and impressions from search on Shorts written from the 2026-12-10 run on vs #1-#4 (which had no phrase in the title). |
 | 2026-12-10 | Kinetic hook: frame 0 stays the still thumbnail, but from the first video frame the hook moves: impact punch-in + short shake with a deep boom at 0.06 s, a gold shockwave off LV.99, then a slow camera push while an XP bar charges LV.1 -> LV.99 under a riser into the quest whoosh. | canvas engine / sound | S | Viewed vs swiped away (engaged views) and retention at 3 s on Shorts rendered from the 2026-12-11 run on vs #1-#4 (static hook). |
 | 2026-12-11 | Quest on the move: flash the quest card for ~0.85 s, then start the reps while the quest line is still spoken (no static card on black at seconds ~2-5). | timeline (dqf/make.py) | S | Retention at 3-6 s and engaged share on Shorts rendered from the 2026-12-12 run on vs #1-#5. |
+| 2026-12-12 | Replace generic completion callouts with a tribal gamer prompt: 'Comment your current gaming main (e.g. Valorant, Elden Ring, WoW) — top voted game dictates tomorrow's quest theme.' | writer | S | Evaluate comments_per_1k views against our current channel baseline (11.9 to 28.6 per 1k views), aiming for a 2x increase. |

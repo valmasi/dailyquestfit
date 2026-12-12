@@ -40,18 +40,25 @@ def comment(vid, text):
 
 
 def comments(vid, pages=5):
-    """Top-level comments on a video as [(author_channel_id, text)], oldest first (for the viewer vote)."""
+    """Top-level comments AND their replies on a video as [(author_channel_id, text)], oldest first (for the viewer vote
+    and the mains count: viewers mostly answer by replying to our first comment)."""
     out, tok = [], None
+    who = lambda s: (s.get("authorChannelId") or {}).get("value", s.get("authorDisplayName", ""))
+    txt = lambda s: s.get("textOriginal", s.get("textDisplay", ""))
     for _ in range(pages):
-        params = dict(part="snippet", videoId=vid, maxResults=100, textFormat="plainText", order="time")
+        params = dict(part="snippet,replies", videoId=vid, maxResults=100, textFormat="plainText", order="time")
         if tok: params["pageToken"] = tok
         d = call("GET", API + "/commentThreads", params=params).json()
         for t in d.get("items", []):
             s = t["snippet"]["topLevelComment"]["snippet"]
-            out.append(((s.get("authorChannelId") or {}).get("value", s.get("authorDisplayName", "")), s.get("textOriginal", s.get("textDisplay", ""))))
+            reps = [r["snippet"] for r in (t.get("replies") or {}).get("comments", [])]
+            if t["snippet"].get("totalReplyCount", 0) > len(reps):      # the thread only carries the first few replies
+                reps = [r["snippet"] for r in call("GET", API + "/comments", params=dict(part="snippet", parentId=t["id"],
+                        maxResults=100, textFormat="plainText")).json().get("items", [])]
+            out += [(c.get("publishedAt", ""), who(c), txt(c)) for c in [s] + reps]
         tok = d.get("nextPageToken")
         if not tok: break
-    return out[::-1]
+    return [(a, t) for _, a, t in sorted(out, key=lambda x: x[0])]
 
 
 def upload(mp4, meta, public=False, publish_at=None):

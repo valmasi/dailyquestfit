@@ -8,7 +8,7 @@ Stops at the first failed gate (core.Hold) and leaves the reason in state/histor
 A file called PAUSE in the repo root stops everything.
 """
 import argparse, datetime as dt, json, random
-from . import core, writer, make, qa, learn, looks, seo, poll
+from . import core, writer, make, qa, learn, looks, seo, poll, mains
 from . import youtube as YT
 
 H = core.HISTORY
@@ -90,6 +90,20 @@ def read_vote(hist):
     core.log(f"  vote on {e['video']}: {counts} -> {win or 'tie, least recently used'}")
 
 
+def read_mains(hist):
+    """Count the games named under the newest public Short's "what's your main?" comment; record the result once."""
+    e = mains.pending(hist, dt.datetime.now(dt.timezone.utc))
+    if not e: return
+    try:
+        own, _ = YT.my_channel()
+        counts = mains.tally(YT.comments(e["video"]), own)
+    except Exception as err: core.log(f"  mains not read on {e['video']}: {str(err)[:160]}"); return
+    r = {"status": "mains", "video": e["video"], "number": e.get("number"), "counts": dict(counts.most_common(5)),
+         "top": mains.top(counts), "at": dt.datetime.now(dt.timezone.utc).isoformat()}
+    record(r); hist.append(r)
+    core.log(f"  mains on {e['video']}: {r['counts']} -> {r['top'] or 'nobody named a game'}")
+
+
 def retry_thumbnails(hist, days=14):
     """YouTube refuses custom thumbnails (403) until the channel is phone-verified: keep trying the ones that missed."""
     now = dt.datetime.now(dt.timezone.utc)
@@ -110,6 +124,7 @@ def run(dry=False):
         post_publish(hist)
         retry_thumbnails(hist)
         read_vote(hist)
+        read_mains(hist)
         try: learn.update(hist)
         except Exception as e: core.log(f"  learning step skipped: {str(e)[:200]}")
         try:
@@ -148,11 +163,15 @@ def run(dry=False):
             opts = poll.options(hist, ready, ex)
             desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(tags))
             if opts: desc += "\n\n" + poll.description_line(opts)
+            shout = mains.unused(hist)
+            if shout:
+                desc = mains.with_shoutout(desc, mains.shoutout_line(shout["top"], shout.get("number")))
+                entry["shouted_for"] = shout["video"]
             vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
             thumb = YT.thumbnail(vid, d / "thumb.jpg")
             voice = core.load(d / "voice.json", {}) or {}
             cap = YT.captions(vid, seo.srt(voice["words"])) if voice.get("words") else None
-            entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=poll.comment(ep.get("first_comment"), opts), poll=opts)
+            entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=poll.comment(mains.QUESTION, opts), poll=opts, mains=True)
             core.log(f"scheduled https://youtube.com/shorts/{vid} for {at}")
         record(entry); n += 1; hist.append(entry)
 

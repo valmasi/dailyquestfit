@@ -35,7 +35,9 @@ sound  (dqf/sound.py, synthesised, free)  ->  phonk beat locked to the rep tempo
 ffmpeg ->  final.mp4 (1080x1920, 30 fps, h264 yuv420p, AAC 48 kHz) + thumb.jpg (= frame 0)
 QA gate (dqf/qa.py)  ->  19 checks, upload only if all blocking checks pass
 youtube (dqf/youtube.py)  ->  upload private with publishAt (scheduled a day ahead) + custom thumbnail;
-          first comment once public (with an A/B vote on the next exercise, dqf/poll.py: the winner is made next);
+          first comment once public: "What's your main right now?" (dqf/mains.py: the most-named listed game gets a
+          shout-out on line 3 of the next Short's description) + an A/B vote on the next exercise (dqf/poll.py: the
+          winner is made next); replies to our comment count for both;
           analytics -> learn.py (angle bandit)
 ```
 

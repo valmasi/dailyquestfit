@@ -362,7 +362,8 @@
    "effort": "S",
    "test": "Evaluate comments_per_1k views against our current channel baseline (11.9 to 28.6 per 1k views), aiming for a 2x increase.",
    "day": "2026-12-12",
-   "status": "new"
+   "status": "done",
+   "done": "2026-12-12 (cloud): first comment asks 'What's your main right now?'; the most-named listed game gets a real shout-out in the next Short's description (no game-themed quest: themes would need new sprites/looks)."
   },
   {
    "idea": "Render a minimalist 7-pip weekly quest streak tracker in the top-left HUD that illuminates the current day's node while displaying remaining days as locked quest markers.",

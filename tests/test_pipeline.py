@@ -317,3 +317,56 @@ def test_quest_on_the_move_starts_reps_right_after_the_hook():
     long = {**d, "form": 6.0, "fact": 5.0}
     t2, at2 = make.layout(ep(), long)
     assert not t2["quest_on_move"] and t2["reps_start"] > at2["quest"] + long["quest"]
+
+
+def test_mains_parse_tally_and_shoutout():
+    import datetime as dt
+    from dqf import mains
+    assert mains.parse("Valorant") == "Valorant" and mains.parse("elden ring for life") == "Elden Ring"
+    assert mains.parse("CS2 obviously") == "Counter-Strike" and mains.parse("bg3!!") == "Baldur's Gate 3"
+    assert mains.parse("valorant and fortnite") is None                     # two games = not counted
+    assert mains.parse("wow nice form lol") is None and mains.parse("I trust the process") is None
+    assert mains.parse("<script>alert(1)</script>") is None                 # only listed games ever count
+    c = [("u1", "Fortnite"), ("u2", "valorant"), ("u1", "actually Valorant"), ("me", "Minecraft"), ("u3", "done!")]
+    counts = mains.tally(c, own_channel="me")
+    assert counts == {"Valorant": 2}                                         # one per viewer, newest wins, own ignored
+    assert mains.top(counts) == ["Valorant"] and mains.top({}) == []
+    assert mains.top({"Minecraft": 1, "Roblox": 1}) == ["Minecraft", "Roblox"]
+    line = mains.shoutout_line(["Minecraft", "Roblox"], 6)
+    assert line == "Shout-out to the Minecraft and Roblox mains, the most-named main in Daily Quest #6's comments!"
+    assert mains.shoutout_line([], 6) == ""
+    desc = "Push-up form for beginners.\nDaily Quest #7: a new quest every day.\nStop if anything hurts.\n#shorts"
+    out = mains.with_shoutout(desc, line).split("\n")
+    assert out[0].startswith("Push-up form") and out[1].startswith("Daily Quest #7") and out[2] == line
+    assert mains.with_shoutout(desc, "") == desc
+    now = dt.datetime(2026, 12, 14, 12, tzinfo=dt.timezone.utc)
+    hist = [{"status": "scheduled", "video": "old", "number": 5},                       # asked no mains question
+            {"status": "scheduled", "video": "v6", "number": 6, "mains": True},
+            {"status": "commented", "video": "v6", "at": "2026-12-14T02:00:00+00:00"}]
+    assert mains.pending(hist, now) is None                                  # up only 10 h
+    hist[-1]["at"] = "2026-12-13T02:00:00+00:00"
+    assert mains.pending(hist, now)["video"] == "v6"
+    hist.append({"status": "mains", "video": "v6", "number": 6, "top": ["Valorant"]})
+    assert mains.pending(hist, now) is None and mains.unused(hist)["video"] == "v6"
+    hist.append({"status": "scheduled", "video": "v7", "shouted_for": "v6"})
+    assert mains.unused(hist) is None                                        # a shout-out is used once
+    assert mains.unused([{"status": "mains", "video": "v8", "top": []}]) is None
+
+
+def test_youtube_comments_include_replies(monkeypatch):
+    from dqf import youtube as YT
+
+    class R:
+        def __init__(self, j): self.j = j
+        def json(self): return self.j
+    snip = lambda a, t, at: {"snippet": {"authorChannelId": {"value": a}, "textOriginal": t, "publishedAt": at}}
+    def call(method, url, params=None, **kw):
+        if url.endswith("/commentThreads"):
+            return R({"items": [{"id": "t1", "snippet": {"totalReplyCount": 1, "topLevelComment": snip("me", "What's your main?", "2026-12-13T16:00:00Z")},
+                                 "replies": {"comments": [snip("u1", "Valorant", "2026-12-13T18:00:00Z")]}},
+                                {"id": "t2", "snippet": {"totalReplyCount": 2, "topLevelComment": snip("u2", "done", "2026-12-13T17:00:00Z")},
+                                 "replies": {"comments": [snip("u3", "a", "2026-12-13T19:00:00Z")]}}]})
+        assert params["parentId"] == "t2"
+        return R({"items": [snip("u3", "a", "2026-12-13T19:00:00Z"), snip("u4", "b", "2026-12-13T20:00:00Z")]})
+    monkeypatch.setattr(YT, "call", call)
+    assert YT.comments("v") == [("me", "What's your main?"), ("u2", "done"), ("u1", "Valorant"), ("u3", "a"), ("u4", "b")]
