@@ -31,6 +31,18 @@ def slots_for(day):
     return [dt.datetime.combine(day, dt.time(h), dt.timezone.utc) for h in P["slots_utc"][: P["per_day"]]]
 
 
+def open_slots(taken, now=None, lead_min=75):
+    """Every empty slot from today to today + days_ahead that is still far enough ahead to make and schedule.
+    GitHub's cron fires hours late (2026-12-08..12: 17:59, 23:02, 21:27, 00:13, 02:45 UTC for a 09:23 job); a run that
+    slipped past midnight used to target only the day after and left a day empty (10 Dec). Now it fills today too."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    out = []
+    for d in range(core.CFG["publish"]["days_ahead"] + 1):
+        for s in slots_for(now.date() + dt.timedelta(days=d)):
+            if s - now >= dt.timedelta(minutes=lead_min) and s.strftime("%Y-%m-%dT%H:%M:%SZ") not in taken: out.append(s)
+    return out
+
+
 def pick(hist, ready, vote=None):
     """The viewers' vote winner if there is one, else the least recently used exercise; angle from the learner."""
     if vote in ready: return vote, learn.choose_angle(hist)
@@ -186,18 +198,17 @@ def run(dry=False):
         try:
             from . import insights; insights.run(hist)       # traffic analysis vs @Workout4D -> writer notes for today's script
         except Exception as e: core.log(f"  insights skipped: {str(e)[:200]}")
-    day = core.today() + dt.timedelta(days=core.CFG["publish"]["days_ahead"])
     taken = {e["publish_at"] for e in hist if e.get("status") == "scheduled"}
     ready = ready_exercises()
     if not ready: raise core.Hold("no exercise has a sprite set yet: run --library <exercise>")
     n = sum(1 for e in hist if e.get("status") in ("scheduled", "made")) + 1
-    for slot in slots_for(day):
+    for slot in open_slots(taken):
         at = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
         if at in taken: core.log(f"slot {at} already filled"); continue
         vote, vote_video = poll.forced(hist, ready)
         ex, angle = pick(hist, ready, vote)
         look = pick_look(hist, ex)
-        ep_id = f"{day:%Y%m%d}-{slot:%H}-{ex}"
+        ep_id = f"{slot:%Y%m%d}-{slot:%H}-{ex}"
         recent = [e.get("title", "") for e in hist if e.get("title")]
         try:
             try: kw = seo.keywords(ex)

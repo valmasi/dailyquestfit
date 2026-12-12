@@ -403,3 +403,15 @@ def test_second_chance_after_an_ai_viewer_hold(monkeypatch, tmp_path):
     assert main.second_chance("e1", viewer_only, hist)["passed"] and built == ["e1"]
     e = core.load(d / "episode.json")
     assert e["look"] == "backwards_cap" and e["build"] == "lv99-backwards_cap" and e["second_chance"]["from_look"] == "towel"
+
+
+def test_late_cron_run_fills_today_and_tomorrow():
+    import datetime as dt
+    from dqf import main
+    late = dt.datetime(2026, 12, 10, 0, 13, tzinfo=dt.timezone.utc)          # the 9 Dec 09:23 job, 15 h late
+    got = [s.strftime("%m-%d %H") for s in main.open_slots(set(), now=late)]
+    assert got == ["12-10 16", "12-11 16"]
+    on_time = dt.datetime(2026, 12, 10, 9, 23, tzinfo=dt.timezone.utc)
+    assert [s.strftime("%m-%d") for s in main.open_slots({"2026-12-10T16:00:00Z"}, now=on_time)] == ["12-11"]
+    too_late = dt.datetime(2026, 12, 10, 15, 30, tzinfo=dt.timezone.utc)      # no time left to make today's
+    assert [s.strftime("%m-%d") for s in main.open_slots(set(), now=too_late)] == ["12-11"]
