@@ -8,3 +8,8 @@
 {"status": "scheduled", "id": "20261212-16-pushup", "exercise": "pushup", "angle": "transformation", "look": "backwards_cap", "title": "10 Push Ups a Day: LV.1 Novice → LV.99 Elite", "publish_at": "2026-12-12T16:00:00Z", "number": 5, "usd": 0.94, "viewer": "{\"hook_score\": 85, \"muscle_info_clear\": 82, \"form_correct\": true, \"form_notes\": \"Execution is clean with a straight spine, neutral neck alignment, proper hand placement, and controlled range of motion.\", \"glitch_severity\": 1, \"glitches\": [\"00:06: Empty HUD text box briefly flashes at the top before ", "video": "vK6FYx82NNQ", "thumb": false, "captions": true, "first_comment": "What level is your push-up right now: LV.1 or already pushing LV.99? Drop your current max reps below!", "poll": null}
 {"status": "commented", "video": "DkNK93Qq-Kc", "comment": "UgyR5uSSDr4Yj2ftSgZ4AaABAg", "at": "2026-12-12T02:38:42.641625+00:00"}
 {"status": "held", "id": "20261213-16-pushup", "exercise": "pushup", "angle": "patch", "reason": "QA failed: AI viewer: overall >= 75, correct form, no bad glitches", "at": "2026-12-12T02:45:51.747517+00:00"}
+{"status": "thumb", "video": "FAYU07ddjh8", "at": "2026-12-12T23:15:59.463920+00:00"}
+{"status": "thumb", "video": "kc3vdJzCNdk", "at": "2026-12-12T23:15:59.463920+00:00"}
+{"status": "thumb", "video": "NmSDKOA-m7g", "at": "2026-12-12T23:15:59.463920+00:00"}
+{"status": "thumb", "video": "DkNK93Qq-Kc", "at": "2026-12-12T23:15:59.463920+00:00"}
+{"status": "thumb", "video": "vK6FYx82NNQ", "at": "2026-12-12T23:15:59.463920+00:00"}
