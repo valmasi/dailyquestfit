@@ -336,6 +336,51 @@
    "test": "Retention at 3-6 s and engaged share on Shorts rendered from the 2026-12-12 run on vs #1-#5.",
    "day": "2026-12-11",
    "status": "done"
+  },
+  {
+   "idea": "Render a continuous, scrolling retro RPG 'Loading Screen Tip' ticker across the lower canvas banner displaying humorous, biomechanically accurate gamer posture and mobility micro-tips during the reps.",
+   "where": "canvas engine",
+   "why": "Dual-stream visual presentation creates a split-attention effect, compelling viewers to rewatch the Short to read the quick text advice they missed while watching the exercise execution.",
+   "effort": "S",
+   "test": "Measure Average Percentage Viewed (avg_pct) across 5 test uploads against our baseline average of ~50% to detect rewatch lift.",
+   "day": "2026-12-12",
+   "status": "new"
+  },
+  {
+   "idea": "Programmatically duck the synth phonk audio bed by -6dB at the lowest point of each rep and trigger a resonant 808 sub-bass boom on the turnaround to rhythmically anchor the movement.",
+   "where": "sound",
+   "why": "Rhythm-game acoustic entrainment syncs viewer dopamine cycles with the physical cadence of each rep, preventing cognitive boredom and mid-set drop-offs.",
+   "effort": "S",
+   "test": "Track second-by-second audience retention from second 6 to 18 to confirm whether the mid-workout abandonment curve flattens out.",
+   "day": "2026-12-12",
+   "status": "new"
+  },
+  {
+   "idea": "Replace generic completion callouts with a tribal gamer prompt: 'Comment your current gaming main (e.g. Valorant, Elden Ring, WoW) — top voted game dictates tomorrow's quest theme.'",
+   "where": "writer",
+   "why": "Gamers strongly identify with their chosen games; identity expression and direct influence over future channel content drive far higher comment participation than mechanical 'DONE' commands.",
+   "effort": "S",
+   "test": "Evaluate comments_per_1k views against our current channel baseline (11.9 to 28.6 per 1k views), aiming for a 2x increase.",
+   "day": "2026-12-12",
+   "status": "new"
+  },
+  {
+   "idea": "Render a minimalist 7-pip weekly quest streak tracker in the top-left HUD that illuminates the current day's node while displaying remaining days as locked quest markers.",
+   "where": "canvas engine",
+   "why": "Leverages the goal-gradient effect and daily login streak preservation familiar to mobile/MMO players, giving casual viewers a psychological reason to subscribe to complete the weekly set.",
+   "effort": "M",
+   "test": "Track subscriber conversion rate (subs per 1k views) over a full 7-day upload sequence against our current 0 subscriber baseline.",
+   "day": "2026-12-12",
+   "status": "new"
+  },
+  {
+   "idea": "Deploy an automated webhook script that replies to the first 20 comments within 60 minutes with an authentic RPG guild rank and dynamic XP verification message.",
+   "where": "comments",
+   "why": "Delivers instant social validation and variable gamified reward, prompting subscribers to comment immediately upon notification, which signals strong early engagement velocity to the Shorts feed algorithm.",
+   "effort": "M",
+   "test": "Measure first-hour comment volume and the resulting 24-hour Shorts feed impressions compared to unassisted uploads.",
+   "day": "2026-12-12",
+   "status": "new"
   }
  ]
 }

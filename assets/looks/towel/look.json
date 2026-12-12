@@ -1,0 +1,18 @@
+{
+ "thumb_ok": true,
+ "thumb_review": {
+  "same_character": true,
+  "accessory_ok": true,
+  "before_funny": true,
+  "after_attractive": true,
+  "tasteful": true,
+  "whole_body": true,
+  "no_text": true,
+  "notes": "Both characters share the same outfit, skin tone, and accessories. The before image hilariously features the towel draped like a ghost sheet with a cartoon nose and sweat drop, while the after image depicts a muscular, confident, and attractive fitness aesthetic. Full bodies are shown from head to shoes with no text.",
+  "pass": true
+ },
+ "exercises": [
+  "pushup"
+ ],
+ "built": "2026-12-12"
+}

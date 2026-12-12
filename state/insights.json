@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T02:46+00:00",
+ "at": "2026-12-12T02:38+00:00",
  "ours": [
   {
    "video": "FAYU07ddjh8",
@@ -10,9 +10,9 @@
    "exercise": "pushup",
    "published": "2026-12-07T16:00:00Z",
    "views": 84,
-   "engaged_ratio": 0.26,
-   "avg_pct": 51.64,
-   "avg_seconds": 13,
+   "engaged_ratio": 0.25,
+   "avg_pct": 48.24,
+   "avg_seconds": 12,
    "likes_per_1k": 0.0,
    "comments_per_1k": 11.9,
    "shares_per_1k": 0.0,
@@ -20,8 +20,8 @@
    "hook": "FIX YOUR FORM / LV.99 PUSH-UP",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 17,
-    "SHORTS": 56
+    "YT_SEARCH": 20,
+    "SHORTS": 64
    },
    "retention": []
   },
@@ -34,9 +34,9 @@
    "exercise": "pushup",
    "published": "2026-12-08T16:00:00Z",
    "views": 35,
-   "engaged_ratio": 0.269,
-   "avg_pct": 47.03,
-   "avg_seconds": 12,
+   "engaged_ratio": 0.265,
+   "avg_pct": 51.190000000000005,
+   "avg_seconds": 13,
    "likes_per_1k": 0.0,
    "comments_per_1k": 28.6,
    "shares_per_1k": 0.0,
@@ -44,9 +44,8 @@
    "hook": "LV.1 TO LV.99 / PUSH-UP CHALLENGE",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 1,
-    "YT_SEARCH": 7,
-    "SHORTS": 18
+    "YT_SEARCH": 9,
+    "SHORTS": 24
    },
    "retention": null
   },
@@ -58,33 +57,37 @@
    "look": "headset",
    "exercise": "pushup",
    "published": "2026-12-09T16:00:00Z",
-   "views": 5,
-   "engaged_ratio": null,
-   "avg_pct": null,
-   "avg_seconds": null,
+   "views": 6,
+   "engaged_ratio": 0.5,
+   "avg_pct": 86.58,
+   "avg_seconds": 21,
    "likes_per_1k": 0.0,
-   "comments_per_1k": 200.0,
+   "comments_per_1k": 166.7,
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "LV.1 DESK SITTER / UPGRADE TO LV.99",
-   "sources": {},
+   "sources": {
+    "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 1,
+    "YT_SEARCH": 3
+   },
    "retention": null
   }
  ],
  "rival": {
   "handle": "@Workout4D",
   "subscribers": 4880000,
-  "videos_total": 3860,
-  "median_views": 6818.5,
-  "median_likes_per_1k": 23.75,
-  "median_comments_per_1k": 0.185,
+  "videos_total": 3863,
+  "median_views": 5807.0,
+  "median_likes_per_1k": 23.700000000000003,
+  "median_comments_per_1k": 0.21000000000000002,
   "median_seconds": 19.0,
   "shorts_in_last": "34 of 50",
   "top": [
    {
     "title": "Can You Actually Flatten Your Belly in Bed? Let's Try This 🤫💕 #fitness #lazyworkout #shorts",
-    "views": 16865,
-    "likes_per_1k": 15.2,
+    "views": 16875,
+    "likes_per_1k": 15.3,
     "comments_per_1k": 0.18,
     "seconds": 19,
     "hour_utc": 21,
@@ -92,7 +95,7 @@
    },
    {
     "title": "Armpit Fat Shrinks While You Lie Down",
-    "views": 14356,
+    "views": 14361,
     "likes_per_1k": 21.9,
     "comments_per_1k": 0.14,
     "seconds": 19,
@@ -100,8 +103,17 @@
     "published": "2026-11-24"
    },
    {
+    "title": "This Bed Workout Destroys Hanging Belly Fat - Waist Snatch",
+    "views": 14274,
+    "likes_per_1k": 12.1,
+    "comments_per_1k": 0.07,
+    "seconds": 13,
+    "hour_utc": 17,
+    "published": "2026-12-08"
+   },
+   {
     "title": "Flatter Belly Under Your Sweater",
-    "views": 12645,
+    "views": 12674,
     "likes_per_1k": 22.6,
     "comments_per_1k": 0.16,
     "seconds": 19,
@@ -109,17 +121,8 @@
     "published": "2026-12-01"
    },
    {
-    "title": "This Bed Workout Destroys Hanging Belly Fat - Waist Snatch",
-    "views": 12306,
-    "likes_per_1k": 12.8,
-    "comments_per_1k": 0.0,
-    "seconds": 13,
-    "hour_utc": 17,
-    "published": "2026-12-08"
-   },
-   {
     "title": "Your Waist Changes In 18 Minutes - Standing Chair Sculpt For Belly & Love Handles",
-    "views": 11358,
+    "views": 11366,
     "likes_per_1k": 17.6,
     "comments_per_1k": 0.44,
     "seconds": 13,
@@ -128,8 +131,8 @@
    },
    {
     "title": "Back Rolls Smooth Out Before You Get Up",
-    "views": 10281,
-    "likes_per_1k": 22.3,
+    "views": 10390,
+    "likes_per_1k": 22.4,
     "comments_per_1k": 0.19,
     "seconds": 19,
     "hour_utc": 21,
@@ -137,7 +140,7 @@
    },
    {
     "title": "Saggy Upper Arms Tighten With Bottles",
-    "views": 10153,
+    "views": 10181,
     "likes_per_1k": 19.9,
     "comments_per_1k": 0.49,
     "seconds": 19,
@@ -146,7 +149,7 @@
    },
    {
     "title": "The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck",
-    "views": 9319,
+    "views": 9389,
     "likes_per_1k": 14.8,
     "comments_per_1k": 0.11,
     "seconds": 13,
@@ -155,8 +158,8 @@
    },
    {
     "title": "Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags",
-    "views": 9086,
-    "likes_per_1k": 41.4,
+    "views": 9204,
+    "likes_per_1k": 41.1,
     "comments_per_1k": 0.11,
     "seconds": 62,
     "hour_utc": 17,
@@ -164,7 +167,7 @@
    },
    {
     "title": "Too Cold To Leave Bed Full Body",
-    "views": 8706,
+    "views": 8714,
     "likes_per_1k": 19.5,
     "comments_per_1k": 0.23,
     "seconds": 19,
@@ -177,37 +180,37 @@
    21
   ]
  },
- "summary": "Our channel is in the cold-start phase with only 3 published Shorts peaking at 84 views, held back by a low engaged ratio of ~26-27% which indicates viewers are swiping away before the hook lands. Average view duration is around 12-13 seconds on roughly 25-second structures (~50% retention), showing people drop off mid-way through theoretical cards before completing the quest. We lack sufficient sample size to evaluate specific angles, but current hooks and pacing are not stopping the scroll.",
- "verdict_vs_rival": "Workout4D crushes us on raw volume and hook retention using low-barrier framing ('in bed', 'standing chair') while we suffer from high swipe-away rates and an unproven cold-start account.",
+ "summary": "Our channel is in the earliest testing phase with only 3 published videos and view counts under 100, meaning algorithm distribution has not picked up our seed audience yet. The gamer desk-worker angle showed a 50% engaged ratio and 86% retention on tiny volume, signaling interest in posture-based gamer framing over generic chest promises. Low overall views stem from lack of Shorts shelf impressions and early hook drop-off.",
+ "verdict_vs_rival": "Workout4D crushes us in volume and reach by leveraging passive low-friction routines, but their strategy relies heavily on prohibited spot-reduction claims that we cannot copy.",
  "writer_notes": [
-  "Front-load movement immediately in the hook (0-1.5s) instead of static posture callouts to boost engaged ratio past 50%.",
-  "Make the spoken hook match the on-screen level-up visual word-for-word within 1 second.",
-  "Cut lore and theory cards down to 1 punchy game-audio line to avoid mid-video drop-off before rep execution.",
-  "Frame quests around mechanical upgrades (e.g., 'Unlock your first clean pull-up' or 'Fix elbow flare') rather than abstract rank ups.",
-  "Direct CTAs strictly to 'Equip this form next session' or commenting their current level, avoiding generic subscribe prompts."
+  "Hook must call out a specific gamer pain point within the first 1.5 seconds (e.g. rounded shoulders, desk posture).",
+  "State the mechanical progression immediately without promising body transformation timelines.",
+  "Keep script duration under 20 seconds to match the rival's winning 13 to 19 second pacing.",
+  "End with a clear gaming-themed action prompt (e.g., Save this quest for your next respawn).",
+  "Avoid generic gym lingo; replace it with RPG progression and stat upgrades."
  ],
  "scene_fixes": [
-  "hook: Start mid-movement on frame 1 with high-contrast gamer overlay instead of static stance setup.",
-  "quest: Shorten quest card reveal from 2+ seconds to under 0.8 seconds to stop the second 2 drop-off.",
-  "fact: Merge the lore card directly over the 'reps' scene as an HUD pop-up rather than interrupting the workout flow.",
-  "outro: Cut 'quest complete' screen to 1.5 seconds maximum to keep average percentage viewed high."
+  "hook: Replace static pose with an active split-screen comparing LV.1 slump to LV.99 locked-in form within 1.0 second.",
+  "quest: Shorten quest card duration from 2 seconds to under 0.8 seconds to prevent drop-off before movement begins.",
+  "fact: Merge the lore card directly into the form reps to eliminate visual pacing stalls.",
+  "outro: Cut outro screen to 1.5 seconds maximum to keep average view percentage above 80%."
  ],
  "title_patterns": [
-  "LV.1 [Exercise] → LV.99 [Mechanical Benefit]",
-  "Can You Clear This [Exercise] Quest? [Reps] Challenge",
-  "Patch Notes: Fixing The LV.1 [Exercise] Glitch",
-  "How To Unlock [Exercise] If You Sit All Day"
+  "LV.1 [Weak State] vs LV.99 [Form Cue] Push-Up",
+  "Fix Your [Postural Habit] Between Queues: [Exercise] Quest",
+  "[Exercise]: LV.1 Desk Slouch to LV.99 Posture",
+  "Can You Clear This [Exercise] Stat Check?"
  ],
  "best_hour_utc": 17,
  "lean_into": [
-  "Push-up biomechanics framed as game patch fixes",
-  "Visual gamer HUD elements overlaid during actual movement",
-  "Desk-worker posture mobility quests"
+  "gamer angle with headset aesthetic",
+  "posture correction quests for desk sitters",
+  "pushup mechanics and form-patch breakdowns"
  ],
  "stop_doing": [
-  "Publishing at 16:00 UTC before peak gamer/evening viewing windows",
-  "Separating lore cards into static non-movement scenes",
-  "Releasing identical push-up variants without testing other compound movements"
+  "publishing at 16:00 UTC before peak gamer evening activity",
+  "long quest title cards that delay exercise movement",
+  "making vague visual armor chest claims that fail to hook viewers"
  ],
  "confidence": "low"
 }
