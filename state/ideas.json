@@ -437,6 +437,16 @@
    "test": "Evaluate engaged_ratio (viewed vs swiped away) across 5 uploads to determine whether it moves from our current 0.22-0.25 level closer to the 0.60+ YouTube Shorts benchmark.",
    "day": "2026-12-13",
    "status": "new"
+  },
+  {
+   "idea": "No random layout holds: the achievement toast slides 24 px instead of 70 and the QUEST COMPLETE stamp fades in one frame later, so no text leaves the safe area at any frame (the 6/s layout audit used to catch these pop-ins by luck).",
+   "where": "canvas engine (engine/dqf.js)",
+   "why": "Daily Quest #6 (2026-12-14 slot) was held at 01:25 UTC by the layout audit: 'ACHIEVEMENT UNLOCKED' was above the safe area for ~0.06 s while sliding in (hit in ~1 Short in 3), and 'COMPLETE' was wider than the frame for ~15 ms (~1 in 12). A missing Short breaks the daily series viewers subscribe for.",
+   "effort": "S",
+   "test": "Days with a Short scheduled (no 'layout audit failed' holds in state/history.jsonl) and subscribers per 1k views.",
+   "day": "2026-12-13",
+   "status": "done",
+   "done": "2026-12-13 (improvement task, cloud): engine/dqf.js ACH_SLIDE, STAMP_IN; tests/test_engine_audit.py audits every frame."
   }
  ]
 }

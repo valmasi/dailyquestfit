@@ -411,12 +411,15 @@ function hookScene(t, alpha = 1, inVideo = false, kick = null) {
   ctx.restore();
 }
 
+// the stamp fades in one frame later (2026-12-13): at 2.2x scale 'COMPLETE' is wider than the frame for its first ~15 ms
+// of visibility, which the 6/s layout audit caught in ~1 Short in 12 (a random hold); 30 ms later it is already < 1.6x
+const STAMP_IN = .03;
 function outro(t) {
   const o = S.outro; if (t < o.t0) return;
   const d = t - o.t0;
   // stamp
   const k = back(clamp(d / .35)), shake = d < .3 ? Math.sin(d * 90) * 8 * (1 - d / .3) : 0;
-  ctx.save(); ctx.translate(W / 2 + shake, 560); ctx.rotate(-.05); ctx.scale(lerp(2.2, 1, k), lerp(2.2, 1, k)); ctx.globalAlpha = clamp(d / .15);
+  ctx.save(); ctx.translate(W / 2 + shake, 560); ctx.rotate(-.05); ctx.scale(lerp(2.2, 1, k), lerp(2.2, 1, k)); ctx.globalAlpha = clamp((d - STAMP_IN) / .12);
   text('QUEST', 0, -40, { size: 150, fill: C.gold, stroke: '#1a0d00', sw: 16, glow: 'rgba(255,201,74,.9)', glowBlur: 60, name: 'outro_q' });
   text('COMPLETE', 0, 110, { size: 150, fill: C.white, stroke: '#1a0d00', sw: 16, name: 'outro_c' });
   ctx.restore();
@@ -447,10 +450,13 @@ function trophy(x, y, col) {
   ctx.beginPath(); ctx.arc(20, -10, 9, -Math.PI * .5, Math.PI * .5); ctx.stroke();
   ctx.fillRect(-4, 9, 8, 10); ctx.fillRect(-13, 18, 26, 6); ctx.restore();
 }
+const ACH_SLIDE = 24;
 function achievementToast(t) {
   const A = S.achievement; if (!A || t < A.t0) return;
   const d = t - A.t0, a = easeOut(clamp(d / .3));
-  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * -70);
+  // slide distance 24 px (was 70): 'ACHIEVEMENT UNLOCKED' sits ~31 px under the safe-area top, so a 70 px slide put it
+  // above the safe area for ~0.06 s and the 6/s layout audit caught that in about 1 Short in 3 (2026-12-13: #6 held)
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, (1 - a) * -ACH_SLIDE);
   const x = 70, y = 196, w = 760, h = 156;
   panel(x, y, w, h, { fill: 'rgba(10,14,24,.90)', stroke: C.gold, glow: C.gold });
   // trophy disc with a one-off shine sweep
