@@ -20,7 +20,7 @@ ANGLES = {
     "debuff": "this move cleanses one gamer DEBUFF: a lazy-habit status effect from long sessions, never a body part or body type "
               "(e.g. " + ", ".join(f"'{d}'" for d in ("Desk Hunch", "Couch Lock", "AFK Legs", "Loading Screen Slouch", "Low Stamina", "Chair Glue")) + "). "
               "Name the debuff in hook_small or hook_big (the thumbnail headline, e.g. 'DEBUFF: DESK HUNCH' / 'CLEANSED'), say the "
-              "debuff in the spoken hook, and keep the exercise name in the title (e.g. '10 Push-Ups to Cleanse the Desk Hunch Debuff'). "
+              "debuff in the spoken hook AND speak to the viewer there ('Your Desk Hunch debuff is active.', 'Got the Couch Lock debuff?'), and keep the exercise name in the title (e.g. '10 Push-Ups to Cleanse the Desk Hunch Debuff'). "
               "Honest: the move builds strength or posture habits; never promise it cures pain or fixes the body",
 }
 
@@ -52,15 +52,23 @@ FILLER_OPENERS = re.compile(r"^\s*(time to|it'?s time|let'?s|welcome|hey\b|hi\b|
                             r"ready to|get ready|are you ready|okay\b|ok\b|so\b|alright|start your|join me)", re.I)
 FAKE_STATS = re.compile(r"\d+\s*(%|percent)|\b(most|nobody|no one|everyone|almost everyone|few) (people |gamers |of you )?"
                         r"(can|can't|cannot|gets?|does|do|fails?|knows?)\b", re.I)
-HOOK_PATTERNS = ('a challenge question ("Can you hit ten without dropping your hips?")',
-                 'a callout of a common mistake ("Your elbows are flaring. Fix it.")',
-                 'an open loop the Short pays off ("Your push-up is missing one thing.")',
-                 'a gamer stake ("Your chest is stuck at LV.1. Grind it.")')
+# Hook experiments (2026-12-13, owner request): ~75% of feed viewers swipe away in the first second or two, so every Short
+# now uses ONE named hook pattern, chosen by learn.choose_hook from how well each pattern kept feed viewers (engaged share,
+# i.e. viewed vs swiped away). Honest patterns only: every one is paid off by the Short itself (no bait, no fake stakes).
+HOOKS = {
+    "question": 'a challenge question to the viewer ("Can you hit ten without dropping your hips?"). It ends with "?"',
+    "mistake": 'a callout of the common form mistake this Short fixes ("Your elbows are flaring. Fix it.")',
+    "open_loop": 'an open loop the form cue pays off ("Your push-up is missing one thing.")',
+    "stake": 'a gamer stake ("Your push-up is stuck at LV.1. Grind it.")',
+    "dare": 'a friendly gamer dare to finish all the reps with clean form ("Bet you can\'t keep form for ten.")',
+}
+HOOK_PATTERNS = tuple(HOOKS.values())
 
 
-def hook_errors(text):
+def hook_errors(text, pattern=None):
     """Why a spoken hook would lose viewers in the first 1.5 s ([] = good)."""
     errs = []
+    if pattern == "question" and "?" not in text: errs.append("hook pattern 'question': narration_hook must be a question ending with '?'")
     if FILLER_OPENERS.search(text): errs.append("narration_hook opens with filler (time to/let's/welcome/today...): open on the stake or the question")
     if not (re.search(r"\byou(r|'re|'ll)?\b", text, re.I) or "?" in text):
         errs.append("narration_hook must speak to the viewer: use 'you'/'your' or ask a question")
@@ -147,11 +155,11 @@ def debuff_errors(o):
     if "debuff" not in (o["hook_small"] + " " + o["hook_big"]).lower():
         errs.append("debuff angle: name the debuff on the headline (hook_small or hook_big), e.g. 'DEBUFF: DESK HUNCH'")
     if "debuff" not in o["narration_hook"].lower():
-        errs.append("debuff angle: say the debuff in narration_hook, e.g. 'Desk Hunch debuff active. Cleanse it?'")
+        errs.append("debuff angle: say the debuff in narration_hook and speak to the viewer, e.g. 'Your Desk Hunch debuff is active.'")
     return errs
 
 
-def check(o, ex, fact, keywords=None, number=None, angle=None):
+def check(o, ex, fact, keywords=None, number=None, angle=None, hook=None):
     errs = []
     if angle == "debuff": errs += debuff_errors(o)
     shame = sorted({m.lower() for k in ("title", "hook_small", "hook_big", "quest_detail", "quest_penalty", "cta", "description",
@@ -182,7 +190,7 @@ def check(o, ex, fact, keywords=None, number=None, angle=None):
     lim = {"narration_hook": HOOK_WORDS, "narration_quest": 7, "narration_form": FORM_WORDS, "narration_scan": 9, "narration_outro": 12}
     for k, n in lim.items():
         if _words(o[k]) > n: errs.append(f"{k} has {_words(o[k])} words (max {n})")
-    errs += hook_errors(o["narration_hook"])
+    errs += hook_errors(o["narration_hook"], hook)
     if not (20 <= len(o["title"]) <= 60): errs.append(f"title must be 20-60 characters (is {len(o['title'])})")
     if len(o["hook_small"]) > 22: errs.append("hook_small max 22 characters")
     if len(o["hook_big"]) > 18: errs.append("hook_big max 18 characters")
@@ -205,7 +213,7 @@ def with_series(desc, number):
     return "\n".join(lines[:1] + [series_line(number)] + lines[1:])
 
 
-def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, look=None, keywords=None):
+def write(ep_id, ex_id, angle, number, recent_titles=(), fact_id=None, reps=10, look=None, keywords=None, hook=None):
     ex = exercises()[ex_id]
     import yaml
     facts = yaml.safe_load((core.ROOT / "data/facts.yml").read_text(encoding="utf8")) or {}
@@ -235,7 +243,8 @@ Write:
 - quest_detail (<=40 chars) under the quest objective; quest_penalty (<=42 chars): a funny gamer-style "penalty for skipping".
 - narration_hook (<=7 words, spoken over the thumbnail, finished within 2 s: one punchy line that makes them stay).
   Speak TO the viewer ("you"/"your" or a question) and open on the stake, never with filler like "Time to", "Let's",
-  "Welcome", "Today". Pick one pattern: {'; '.join(HOOK_PATTERNS)}. No invented stats ("90% of people", "most people can't").
+  "Welcome", "Today". {('Use THIS hook pattern (a test of which hook keeps viewers): ' + HOOKS[hook] + '. Fit it to the angle (a debuff angle still names the debuff)') if hook in HOOKS else 'Pick one pattern: ' + '; '.join(HOOK_PATTERNS)}.
+  No invented stats ("90% of people", "most people can't").
   narration_quest (<=7 words, starts with "Daily quest"), narration_form (<=13 words: the 2-3 cues, very short sentences),
   narration_scan (<=9 words, starts with "Scan:" and names the primary muscles in plain words),
   narration_outro (<=12 words, starts with "Quest complete", asks them to comment DONE AND to subscribe so they
@@ -250,19 +259,19 @@ Write:
   tags start with the search_phrase, then 4 more phrases from the list, then broad ones (home workout, no equipment, gamer workout).
 - tags (8-12 search tags), first_comment (a question that invites replies, gamer flavour, <=120 chars)."""
     errs = []
-    for attempt in range(2):
+    for attempt in range(3):                  # 3rd try (2026-12-13): the 12-13 Short was held after 2 hook misses (~$0.005 a try)
         p = prompt + (f"\n\nYour last answer broke these rules, fix them: {errs}" if errs else "")
         o, _ = core.ask(core.CFG["models"]["text"], p, schema=_schema(), system=SYSTEM, temperature=.9)
-        errs = check(o, ex, fact, keywords, number, angle)
+        errs = check(o, ex, fact, keywords, number, angle, hook)
         if not errs: break
     hard = [e for e in errs if not e.startswith(TITLE_SOFT)]
-    if hard: raise core.Hold(f"writer broke rules twice: {hard}")
+    if hard: raise core.Hold(f"writer broke rules three times: {hard}")
     if errs: core.log(f"  title has no search phrase (soft rule, shipping anyway): {o['title']}")
     short_names = {"pectoralis major": "CHEST", "triceps brachii": "TRICEPS", "quadriceps": "QUADS", "gluteus maximus": "GLUTES",
                    "lower trapezius": "LOWER TRAPS", "rhomboids": "RHOMBOIDS", "rectus abdominis": "ABS"}
     prim = " + ".join(short_names.get(m, m.upper()) for m in ex["primary"][:2])
     ep = {
-        "id": ep_id, "exercise": ex_id, "number": number, "angle": angle,
+        "id": ep_id, "exercise": ex_id, "number": number, "angle": angle, **({"hook_pattern": hook} if hook else {}),
         **({"look": look["id"], "build": f"lv99-{look['id']}"} if look else {}),
         "title": o["title"],
         "hook": {"lines": [{"text": o["hook_small"].upper(), "size": 92, "color": "white"}, {"text": o["hook_big"].upper(), "size": 128, "color": "gold"}]},

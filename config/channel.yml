@@ -4,6 +4,7 @@ channel:
   handle: "@DailyQuestFit"
 max_usd_per_run: 3.00          # dev build days; daily runs use far less
 max_usd_per_day: 4.00
+library_target: 2              # the daily run builds sprite sets (~$1.5 each, after the day's Short) until this many exercises are ready
 day_cap_overrides: {"2026-12-06": 8.0}   # one-time sprite library build (push-up, squat)
 models:
   text: gemini-3.8-flash

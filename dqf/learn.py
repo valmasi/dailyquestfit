@@ -7,7 +7,7 @@ docs/GROWTH.md is written by the weekly review task, not here.
 """
 import datetime as dt, random, statistics
 from . import core
-from .writer import ANGLES
+from .writer import ANGLES, HOOKS
 
 METRICS = core.STATE / "metrics.json"
 
@@ -27,6 +27,7 @@ def update(hist):
                 "views": s.get("viewCount", 0), "likes": s.get("likeCount", 0), "comments": s.get("commentCount", 0),
                 "avg_pct": a.get("averageViewPercentage"), "shares": a.get("shares", 0), "subs": a.get("subscribersGained", 0),
                 "engaged": (a["engagedViews"] / a["views"]) if a.get("engagedViews") and a.get("views") else None, "look": e.get("look"),
+                "hook": e.get("hook"),
                 "at": str(core.today())}
     med = statistics.median([x["views"] for x in m.values()] or [1]) or 1
     for x in m.values():
@@ -51,3 +52,37 @@ def choose_angle(hist):
         if a in recent: draw -= .15                         # variety: don't repeat the last two angles
         if draw > best: best, pick = draw, a
     return pick
+
+
+# Hook experiments (2026-12-13, owner request): the hook pattern is scored ONLY on engaged share (viewed vs swiped away in
+# the feed), the number a hook moves; reach and likes depend on much more. Untested patterns look like the channel's
+# average plus a bonus, so each is tried early; a pattern is not used twice in a row while others are close.
+HOOK_SD = .12
+
+
+def hook_scores(m=None):
+    m = m if m is not None else core.load(METRICS, {})
+    return {h: [x["engaged"] for x in m.values() if x.get("hook") == h and x.get("engaged") is not None] for h in HOOKS}
+
+
+def choose_hook(hist, rng=random):
+    by = hook_scores()
+    allv = [v for vs in by.values() for v in vs]
+    base = statistics.mean(allv) if allv else .3
+    last = [e.get("hook") for e in hist if e.get("status") in ("scheduled", "made") and e.get("hook")][-1:]
+    best, pick = -9, None
+    for h, vs in by.items():
+        mean = statistics.mean(vs) if vs else base + .05
+        draw = rng.gauss(mean, HOOK_SD / (1 + len(vs)) ** .5)
+        if h in last: draw -= .03
+        if draw > best: best, pick = draw, h
+    return pick
+
+
+def hook_table():
+    """Markdown lines for docs/INSIGHTS.md: which hook pattern keeps feed viewers."""
+    by = hook_scores()
+    L = ["## Hook experiments (engaged share = viewed vs swiped away)", "", "| Hook pattern | Shorts scored | Engaged share |", "|---|---|---|"]
+    for h, vs in sorted(by.items(), key=lambda kv: -(statistics.mean(kv[1]) if kv[1] else -1)):
+        L.append(f"| {h} | {len(vs)} | {round(statistics.mean(vs), 3) if vs else '-'} |")
+    return L + [""]

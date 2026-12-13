@@ -447,6 +447,26 @@
    "day": "2026-12-13",
    "status": "done",
    "done": "2026-12-13 (improvement task, cloud): engine/dqf.js ACH_SLIDE, STAMP_IN; tests/test_engine_audit.py audits every frame."
+  },
+  {
+   "idea": "Hook experiments: every Short uses ONE named hook pattern (question, mistake, open loop, gamer stake, dare), chosen by a bandit on engaged share (viewed vs swiped away); the winning pattern gets used most while the others keep being tested.",
+   "where": "writer + learn + insights",
+   "why": "~75% of feed viewers swipe away in the first 1-2 s (engaged share 0.23-0.25); the hook is the lever, and only our own viewers can tell which honest pattern keeps them.",
+   "effort": "S",
+   "test": "Engaged share per hook pattern in docs/INSIGHTS.md 'Hook experiments' after ~10 scored Shorts; channel engaged share vs 0.23-0.25.",
+   "day": "2026-12-13",
+   "status": "done",
+   "done": "2026-12-13 (owner request, cloud): writer.HOOKS, learn.choose_hook/hook_table, main passes and records 'hook'."
+  },
+  {
+   "idea": "Grow the exercise library automatically: after the day's Shorts are made, the daily run builds the next exercise's sprite set (squat first) while fewer than library_target (2) are ready; ~$1.5, budget-checked, once a day, max 3 tries per exercise.",
+   "where": "daily run (dqf/main.py)",
+   "why": "All public Shorts are push-ups (insights: 'stop relying strictly on push-ups'), and the A/B viewer vote needs a second exercise.",
+   "effort": "S",
+   "test": "state/library.json shows squat ok; squat Shorts and the first A/B vote appear; views and engaged share of squat vs push-up Shorts.",
+   "day": "2026-12-13",
+   "status": "done",
+   "done": "2026-12-13 (owner request, cloud): main.grow_library, config library_target."
   }
  ]
 }

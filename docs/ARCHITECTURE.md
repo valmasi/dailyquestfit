@@ -91,7 +91,10 @@ The first build day (push-up + squat, many experiments) cost about $6–7.
 ## 6. Improving over time
 - `learn.py`: after 48 h, score each Short on reach, % viewed and engagement, then steer the angle mix
   (transformation / gamer / mistake / science / challenge / patch) with sampling. Every angle keeps being tested.
-- The library grows one exercise at a time. Planned order: squat, plank, glute bridge, lunge, wall angel (gamer posture),
+- Hook experiments (2026-12-13): each Short gets one named hook pattern (`writer.HOOKS`), picked by `learn.choose_hook`
+  from engaged share (viewed vs swiped away) per pattern; the table is in docs/INSIGHTS.md.
+- The library grows one exercise at a time, automatically: after the day's Shorts, `main.grow_library` builds the next
+  set while fewer than `library_target` (config) are ready (state/library.json). Planned order: squat, plank, glute bridge, lunge, wall angel (gamer posture),
   pike push-up, superman, calf raise, dead bug, jumping jack, burpee.
 - A weekly Claude review task can read `state/metrics.json`, compare best and worst, and change prompts or the engine.
   It's a proposal only; it isn't set up until you approve it.

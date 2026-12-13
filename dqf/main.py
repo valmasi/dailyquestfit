@@ -43,6 +43,46 @@ def open_slots(taken, now=None, lead_min=75):
     return out
 
 
+# Library growth (2026-12-13, owner request "more than push-ups"): all public Shorts were push-ups and the A/B vote needs
+# a second exercise. After the day's Shorts are made (so a slow or failed build never costs a Short), the run builds the
+# next exercise's sprite set (exercises.yml order) while fewer than `library_target` are ready: ~$1-1.5, budget-checked,
+# one attempt a day, at most LIBRARY_TRIES per exercise (library QA + the AI vision review gate it; then a person looks).
+LIBRARY_STATE = core.STATE / "library.json"
+LIBRARY_TRIES, LIBRARY_COST = 3, 1.6
+
+
+def next_library(ready, state, today=None):
+    """The exercise to build today, or None."""
+    from .sprites import exercises
+    today = str(today or core.today())
+    if len(ready) >= int(core.CFG.get("library_target", 2)): return None
+    if any(v.get("last") == today for v in state.values()): return None
+    for ex in exercises():
+        if ex in ready: continue
+        if state.get(ex, {}).get("tries", 0) >= LIBRARY_TRIES: continue
+        return ex
+    return None
+
+
+def grow_library(hist, ready):
+    state = core.load(LIBRARY_STATE, {}) or {}
+    ex = next_library(ready, state)
+    if not ex: return None
+    room = min(core.CFG["max_usd_per_run"] - core.spent["usd"], core.day_cap() - core.day_spent())
+    if room < LIBRARY_COST: core.log(f"  library {ex} waits: budget (${room:.2f} left)"); return None
+    s = state.setdefault(ex, {}); s["tries"] = s.get("tries", 0) + 1; s["last"] = str(core.today())
+    core.save(LIBRARY_STATE, state)
+    try:
+        from . import library; library.build(ex)
+        s.update(ok=True, error=None)
+        core.log(f"library: {ex} is ready; the next Shorts and the A/B vote can use it")
+    except Exception as err:
+        s.update(ok=False, error=str(err)[:300])
+        core.log(f"  library {ex} not built (try {s['tries']}/{LIBRARY_TRIES}): {str(err)[:200]}")
+    core.save(LIBRARY_STATE, state)
+    return ex
+
+
 def pick(hist, ready, vote=None):
     """The viewers' vote winner if there is one, else the least recently used exercise; angle from the learner."""
     if vote in ready: return vote, learn.choose_angle(hist)
@@ -207,23 +247,24 @@ def run(dry=False):
         if at in taken: core.log(f"slot {at} already filled"); continue
         vote, vote_video = poll.forced(hist, ready)
         ex, angle = pick(hist, ready, vote)
+        hook = learn.choose_hook(hist)
         look = pick_look(hist, ex)
         ep_id = f"{slot:%Y%m%d}-{slot:%H}-{ex}"
         recent = [e.get("title", "") for e in hist if e.get("title")]
         try:
             try: kw = seo.keywords(ex)
             except Exception as err: kw = []; core.log(f"  keywords skipped: {str(err)[:120]}")
-            ep = writer.write(ep_id, ex, angle, n, recent, look=look, keywords=kw)
+            ep = writer.write(ep_id, ex, angle, n, recent, look=look, keywords=kw, hook=hook)
             make.build(ep_id)
             rep = qa.run(ep_id)
             rep = second_chance(ep_id, rep, hist)
             if not rep["passed"]:
                 raise core.Hold("QA failed: " + "; ".join(c["name"] for c in rep["checks"] if c["block"] and not c["ok"]))
         except core.Hold as h:
-            record({"status": "held", "id": ep_id, "exercise": ex, "angle": angle, "look": look and look["id"], "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+            record({"status": "held", "id": ep_id, "exercise": ex, "angle": angle, "hook": hook, "look": look and look["id"], "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
             core.log(f"HELD {ep_id}: {h}"); continue
         shipped_look = core.load(core.ROOT / "episodes" / ep_id / "episode.json", {}).get("look")   # may differ after a second chance
-        entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "look": shipped_look, "title": ep["title"], "publish_at": at, "number": n,
+        entry = {"status": "made", "id": ep_id, "exercise": ex, "angle": angle, "hook": hook, "look": shipped_look, "title": ep["title"], "publish_at": at, "number": n,
                  "usd": round(core.spent["usd"], 3), "viewer": next((c["detail"][:300] for c in rep["checks"] if "AI viewer" in c["name"]), "")}
         if vote: entry["voted_by"] = vote_video          # this Short is the vote's result: the vote is used up
         if up:
@@ -243,6 +284,7 @@ def run(dry=False):
             entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=poll.comment(mains.QUESTION, opts), poll=opts, mains=True)
             core.log(f"scheduled https://youtube.com/shorts/{vid} for {at}")
         record(entry); n += 1; hist.append(entry)
+    if up: grow_library(hist, ready)          # paid: only on the real daily run
 
 
 if __name__ == "__main__":

@@ -122,7 +122,7 @@ def test_writer_ships_when_only_the_title_phrase_is_missing(monkeypatch, tmp_pat
     monkeypatch.setattr(core, "ROOT", tmp_path); (tmp_path / "data").mkdir()
     (tmp_path / "data/facts.yml").write_text("{}", encoding="utf8")
     ep = writer.write("t", "pushup", "gamer", 3, keywords=["push-up form", "push-up challenge"])
-    assert ep["title"] == pack["title"] and len(calls) == 2 and "push-up challenge" in calls[0]
+    assert ep["title"] == pack["title"] and len(calls) == 3 and "push-up challenge" in calls[0]
 
 
 def test_boss_name_is_stable_short_and_overridable():
@@ -415,3 +415,65 @@ def test_late_cron_run_fills_today_and_tomorrow():
     assert [s.strftime("%m-%d") for s in main.open_slots({"2026-12-10T16:00:00Z"}, now=on_time)] == ["12-11"]
     too_late = dt.datetime(2026, 12, 10, 15, 30, tzinfo=dt.timezone.utc)      # no time left to make today's
     assert [s.strftime("%m-%d") for s in main.open_slots(set(), now=too_late)] == ["12-11"]
+
+
+def test_hook_experiment_assigns_a_pattern_and_checks_it(monkeypatch, tmp_path):
+    from dqf import core
+    assert set(writer.HOOKS) >= {"question", "mistake", "open_loop", "stake", "dare"}
+    for h in writer.HOOKS.values():                         # the examples themselves pass the hook gate
+        ex = h.split('("')[1].split('")')[0].replace("\\'", "'")
+        assert writer.hook_errors(ex) == [], ex
+    statement = {**good_pack(), "narration_hook": "Your elbows are flaring. Fix it."}
+    assert writer.check(statement, None, None, hook="mistake") == []
+    assert any("question" in e for e in writer.check(statement, None, None, hook="question"))
+    calls = []
+    monkeypatch.setattr(core, "ask", lambda *a, **k: (calls.append(a[1]) or dict(good_pack(), title="10 Push-Ups: LV.1 to LV.99 Grind"), None))
+    monkeypatch.setattr(core, "ROOT", tmp_path); (tmp_path / "data").mkdir()
+    (tmp_path / "data/facts.yml").write_text("{}", encoding="utf8")
+    ep = writer.write("t", "pushup", "gamer", 3, hook="dare")
+    assert ep["hook_pattern"] == "dare" and writer.HOOKS["dare"] in calls[0] and len(calls) == 1
+
+
+def test_choose_hook_explores_then_exploits(monkeypatch, tmp_path):
+    import random
+    from dqf import learn, core
+    monkeypatch.setattr(learn, "METRICS", tmp_path / "m.json")
+    hooks = list(writer.HOOKS)
+    picks = {learn.choose_hook([], random.Random(i)) for i in range(60)}
+    assert picks == set(hooks)                              # nothing scored yet: every pattern gets tried
+    m = {f"v{i}": {"hook": h, "engaged": (.6 if h == "question" else .2)} for i, h in enumerate(hooks * 4)}
+    core.save(learn.METRICS, m)
+    won = sum(learn.choose_hook([], random.Random(i)) == "question" for i in range(200))
+    assert won > 150                                        # the pattern that keeps feed viewers wins most draws
+    hist = [{"status": "made", "hook": "question"}]
+    assert sum(learn.choose_hook(hist, random.Random(i)) == "question" for i in range(200)) > 100   # still wins clearly
+    assert any("question" in l and "0.6" in l for l in learn.hook_table())
+
+
+def test_debuff_hook_names_the_debuff_and_speaks_to_the_viewer():
+    # 2026-12-13: the debuff Short was held after two hooks like "Desk Hunch debuff detected." (no you/your, no question)
+    assert "your desk hunch debuff" in writer.ANGLES["debuff"].lower()
+    p = {**good_pack(), "title": "10 Push-Ups to Cleanse the Desk Hunch Debuff", "hook_small": "DEBUFF: DESK HUNCH", "hook_big": "CLEANSE IT"}
+    assert any("speak to the viewer" in e for e in writer.check({**p, "narration_hook": "Desk Hunch debuff detected."}, None, None, angle="debuff"))
+    assert writer.check({**p, "narration_hook": "Your Desk Hunch debuff is active."}, None, None, angle="debuff") == []
+
+
+def test_library_grows_to_the_target_once_a_day(monkeypatch, tmp_path):
+    from dqf import main, core
+    monkeypatch.setitem(core.CFG, "library_target", 2)
+    assert main.next_library(["pushup"], {}, "2026-12-13") == "squat"
+    assert main.next_library(["pushup", "squat"], {}, "2026-12-13") is None          # target reached
+    assert main.next_library(["pushup"], {"squat": {"tries": 1, "last": "2026-12-13"}}, "2026-12-13") is None   # once a day
+    assert main.next_library(["pushup"], {"squat": {"tries": 3, "last": "2026-12-10"}}, "2026-12-13") == "wall_angel"  # gave up: next one
+    # a failed build is recorded and never raises (the day's Shorts are already made)
+    monkeypatch.setattr(main, "LIBRARY_STATE", tmp_path / "library.json")
+    monkeypatch.setattr(core, "day_spent", lambda: 0); monkeypatch.setitem(core.spent, "usd", 0)
+    from dqf import library
+    monkeypatch.setattr(library, "build", lambda ex: (_ for _ in ()).throw(core.Hold("library QA failed")))
+    assert main.grow_library([], ["pushup"]) == "squat"
+    st = core.load(main.LIBRARY_STATE, {})
+    assert st["squat"]["tries"] == 1 and st["squat"]["ok"] is False and "QA" in st["squat"]["error"]
+    assert main.grow_library([], ["pushup"]) is None                                 # not again today
+    monkeypatch.setitem(core.spent, "usd", core.CFG["max_usd_per_run"] - 1)           # no budget room: waits
+    monkeypatch.setattr(main, "LIBRARY_STATE", tmp_path / "l2.json")
+    assert main.grow_library([], ["pushup"]) is None and not (tmp_path / "l2.json").exists()

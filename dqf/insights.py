@@ -224,6 +224,9 @@ def _write_docs(o):
               "| Top titles | Views | Likes/1k | s |", "|---|---|---|---|"]
         L += [f"| {t['title'].replace('|', '/')} | {t['views']:,} | {t['likes_per_1k']} | {t['seconds']} |" for t in riv.get("top", [])]
         L.append("")
+    try:
+        from . import learn; L += learn.hook_table()
+    except Exception as e: core.log(f"  hook table skipped: {str(e)[:120]}")
     for k, h in (("writer_notes", "Writer notes (applied automatically)"), ("scene_fixes", "Scene fixes (for the weekly improvement pass)"),
                  ("title_patterns", "Title patterns"), ("lean_into", "Lean into"), ("stop_doing", "Stop doing")):
         if o.get(k): L += [f"## {h}", ""] + [f"- {x}" for x in o[k]] + [""]
