@@ -477,3 +477,21 @@ def test_library_grows_to_the_target_once_a_day(monkeypatch, tmp_path):
     monkeypatch.setitem(core.spent, "usd", core.CFG["max_usd_per_run"] - 1)           # no budget room: waits
     monkeypatch.setattr(main, "LIBRARY_STATE", tmp_path / "l2.json")
     assert main.grow_library([], ["pushup"]) is None and not (tmp_path / "l2.json").exists()
+
+
+def test_snap_outro_is_short_but_leaves_room_for_the_subscribe_tap():
+    # real Kokoro lengths of the 2026-12-07 lines; outro 4.21 s = the old 11-word line, 2.3 s = "Quest complete. Subscribe for tomorrow's quest."
+    d = {"hook": 1.9, "quest": 2.36, "form": 4.3, "scan": 2.61, "fact": 4.13, "outro": 4.21}
+    old, _ = make.layout(ep(), d)
+    t, _ = make.layout(ep(), {**d, "outro": 2.3})
+    stamp = t["reps_start"] + 10 * t["rep"] + spec.FINAL_POP
+    assert old["duration"] - t["duration"] >= 1.5                     # ~1.5-2 s less still end screen
+    assert t["duration"] - stamp >= make.OUTRO_MIN - .01               # stamp, toast, tap + bell still fit
+    tiny, _ = make.layout(ep(), {**d, "outro": .9})                     # even a very short line keeps the floor
+    assert tiny["duration"] - (tiny["reps_start"] + 10 * tiny["rep"] + spec.FINAL_POP) >= make.OUTRO_MIN - .01
+    # the subscribe button rule in dqf.spec (sub >= stamp + 1.0 and <= duration - 1.7) is satisfiable
+    assert stamp + 1.0 <= t["duration"] - 1.7
+    long = {**good_pack(), "narration_outro": "Quest complete. Comment done and subscribe for tomorrow's quest."}
+    assert any("narration_outro" in e for e in writer.check(long, None, None))
+    snap = {**good_pack(), "narration_outro": "Quest complete. Subscribe for tomorrow's quest."}
+    assert writer.check(snap, None, None) == []

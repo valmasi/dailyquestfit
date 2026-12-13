@@ -10,12 +10,18 @@ from . import core, spec as SP, stage, voice as V, sound
 
 # Tight pacing (2026-12-07): @Workout4D's best Shorts are all ~19 s, ours were ~27 s. Dead air between lines was cut
 # (hook tail, quest pad, scan tail, outro gap/tail); shorter form lines let the rep tempo fall back toward 1.4 s.
-HOOK_MIN, HOOK_TAIL, QUEST_PAD, SCAN_TAIL, OUTRO_GAP, OUTRO_TAIL, GAP = 1.5, .15, .2, .7, .3, 1.5, .35
+HOOK_MIN, HOOK_TAIL, QUEST_PAD, SCAN_TAIL, OUTRO_GAP, OUTRO_TAIL, GAP = 1.5, .15, .2, .7, .3, 1.2, .35     # OUTRO_TAIL 1.5 -> 1.2 (snap outro, 2026-12-13)
 # Quest on the move (2026-12-11, insights scene fix "quest card under 0.8 s" + writer note "front-load movement"):
 # the big quest card shows for ~0.85 s, then collapses into the boss bar and the reps START while the quest line is
 # still being spoken. Before, the character was hidden behind a static card on black for ~2.5 s (seconds ~2-5).
 # If the lines don't fit the reps that way, the old layout (quest spoken before the reps) is used instead.
 QUEST_CARD, QUEST_TO_FORM = .85, .3
+# Snap outro (2026-12-13, insights scene fix "cap the quest-complete sequence" + stop "slow outros"): the character has
+# left the screen once QUEST COMPLETE stamps, and that still screen ran ~5 s of a ~25 s Short (spoken "Quest complete.
+# Comment done and subscribe for tomorrow's quest." + a 1.5 s tail). Now the spoken outro is <= 8 words (the comment
+# prompt stays ON SCREEN as the cta) and the tail is 1.2 s, with a floor so the stamp, the achievement toast and the
+# subscribe tap + bell always finish before the loop dissolve: ~3.5 s of outro, ~1.5 s shorter Shorts.
+OUTRO_MIN = 3.4      # OUTRO_MIN: seconds from the QUEST COMPLETE stamp (reps_end + spec.FINAL_POP) to the end
 
 
 def layout(ep, durs, max_rep=1.65, on_move=True):
@@ -49,7 +55,7 @@ def _layout(ep, durs, max_rep, on_move):
         raise core.Hold(f"narration does not fit {n} reps even at {max_rep}s a rep (needs {need:.1f}s): shorten the lines")
     reps_end = reps_start + n * rep
     outro_at = reps_end + OUTRO_GAP
-    duration = round(outro_at + durs["outro"] + OUTRO_TAIL, 2)     # the subscribe tap and bell still finish before the loop (spec caps sub at duration - 1.7)
+    duration = round(max(outro_at + durs["outro"] + OUTRO_TAIL, reps_end + SP.FINAL_POP + OUTRO_MIN), 2)     # the subscribe tap and bell still finish before the loop (spec caps sub at duration - 1.7)
     timing = {"duration": duration, "hook_end": round(hook_end, 2), "reps_start": round(reps_start, 2), "rep": round(rep, 3),
               "scan": [round(scan_t0, 2), round(scan_t1, 2)], "fact": [round(fact_t0, 2), round(fact_t1, 2)], "quest_on_move": on_move}
     at = {"hook": .12, "quest": quest_at, "form": form_at, "scan": scan_at, "fact": fact_at, "outro": outro_at}

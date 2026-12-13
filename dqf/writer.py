@@ -40,6 +40,9 @@ def _schema():
 # Tight pacing (2026-12-07): the hook line must land inside the first ~2 s (it was 2.75 s), and fewer form words
 # shorten the reps, so a Short runs ~25 s instead of ~27 s (the rival's best are ~19 s).
 HOOK_WORDS, FORM_WORDS = 7, 13
+# Snap outro (2026-12-13): the spoken outro is the subscribe line only (<= 8 words, ~2.3 s instead of ~4 s); the
+# comment prompt stays on screen (cta) and in the first comment, so the still end screen is ~1.5 s shorter.
+OUTRO_WORDS = 8
 
 
 def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s))
@@ -187,7 +190,7 @@ def check(o, ex, fact, keywords=None, number=None, angle=None, hook=None):
         sp = (o.get("search_phrase") or "").lower().strip()
         if sp not in keywords: errs.append(f"search_phrase must be one of the given search phrases exactly (got {sp!r})")
         elif sp not in o["description"].split("\n")[0].lower(): errs.append(f"the first line of the description must contain the search phrase {sp!r} word for word")
-    lim = {"narration_hook": HOOK_WORDS, "narration_quest": 7, "narration_form": FORM_WORDS, "narration_scan": 9, "narration_outro": 12}
+    lim = {"narration_hook": HOOK_WORDS, "narration_quest": 7, "narration_form": FORM_WORDS, "narration_scan": 9, "narration_outro": OUTRO_WORDS}
     for k, n in lim.items():
         if _words(o[k]) > n: errs.append(f"{k} has {_words(o[k])} words (max {n})")
     errs += hook_errors(o["narration_hook"], hook)
@@ -247,8 +250,8 @@ Write:
   No invented stats ("90% of people", "most people can't").
   narration_quest (<=7 words, starts with "Daily quest"), narration_form (<=13 words: the 2-3 cues, very short sentences),
   narration_scan (<=9 words, starts with "Scan:" and names the primary muscles in plain words),
-  narration_outro (<=12 words, starts with "Quest complete", asks them to comment DONE AND to subscribe so they
-  don't miss tomorrow's quest, e.g. "Quest complete. Comment done, and subscribe for tomorrow's quest.").
+  narration_outro (<=8 words, starts with "Quest complete" and asks them to SUBSCRIBE for tomorrow's quest, e.g.
+  "Quest complete. Subscribe for tomorrow's quest." Do not speak the comment prompt: the cta shows it on screen).
   Write numbers as words (ten, forty-five). Short sentences, easy for text-to-speech.
 - cta (<=34 chars, on screen at the end: the COMMENT prompt, e.g. "Comment DONE to claim your XP"; never "subscribe", a subscribe button is drawn under it), highlight (3-6 words from the narration to colour gold),
 - description (2-3 short lines + a one-line safety note "Stop if anything hurts; ask a pro if you have an injury." + 3-5 hashtags incl. #shorts),

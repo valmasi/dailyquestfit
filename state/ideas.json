@@ -467,6 +467,16 @@
    "day": "2026-12-13",
    "status": "done",
    "done": "2026-12-13 (owner request, cloud): main.grow_library, config library_target."
+  },
+  {
+   "idea": "Snap outro: the spoken outro is only the subscribe line (<= 8 words, e.g. 'Quest complete. Subscribe for tomorrow's quest.'), the comment prompt stays on screen, and the end tail is 1.2 s (floor: 3.4 s from the QUEST COMPLETE stamp so the toast and subscribe tap still finish).",
+   "where": "writer + timeline (dqf/make.py)",
+   "why": "After the last rep the character leaves the screen and a still QUEST COMPLETE screen ran ~5 s of a ~25 s Short (insights scene fix: cap the quest-complete sequence; stop slow outros); the rival's best Shorts are ~19 s.",
+   "effort": "S",
+   "test": "Average % viewed and loops/rewatches (avg % near or over 100 at the end) on Shorts written from the 2026-12-14 run on vs #1-#6; subscribers per 1k views must not fall.",
+   "day": "2026-12-13",
+   "status": "done",
+   "done": "2026-12-13 (improvement task): writer.OUTRO_WORDS = 8, make.OUTRO_TAIL 1.2 + OUTRO_MIN 3.4; test Short 22.8 s."
   }
  ]
 }
