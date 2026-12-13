@@ -1,0 +1,78 @@
+{
+ "id": "20261214-16-pushup",
+ "exercise": "pushup",
+ "number": 6,
+ "angle": "patch",
+ "look": "gloves",
+ "build": "lv99-gloves",
+ "title": "Push-Up Form Patch 1.06: Elbow Hitbox Fix",
+ "hook": {
+  "lines": [
+   {
+    "text": "YOUR ELBOWS ARE",
+    "size": 92,
+    "color": "white"
+   },
+   {
+    "text": "FLARING. FIX IT.",
+    "size": 128,
+    "color": "gold"
+   }
+  ]
+ },
+ "quest": {
+  "objective": "PUSH-UPS x10",
+  "short": "PUSH-UPS",
+  "reps": 10,
+  "detail": "10 Reps • Zero Elbow Flare",
+  "reward": "+3 STR",
+  "penalty": "Penalty: Your elbow hitbox stays broken",
+  "rep_seconds": 1.4
+ },
+ "scan": {
+  "primary": "CHEST + TRICEPS",
+  "secondary": "anterior deltoid, serratus anterior, rectus abdominis"
+ },
+ "outro": {
+  "xp": 50,
+  "stat": "STR +3",
+  "cta": "Comment DONE to claim your XP"
+ },
+ "narration": {
+  "hook": "Your elbows are flaring. Fix it.",
+  "quest": "Daily quest: hit ten clean push-ups.",
+  "form": "Keep body straight. Tuck elbows forty-five degrees.",
+  "scan": "Scan: chest and triceps locked in.",
+  "outro": "Quest complete. Comment done and subscribe for tomorrow's quest.",
+  "fact": "At the top of a push-up you hold up about two-thirds of your body weight."
+ },
+ "highlight": [
+  "flaring",
+  "ten",
+  "forty-five",
+  "chest",
+  "triceps"
+ ],
+ "description": "Patch 1.06 upgrades your push-up form by fixing flared elbow hitboxes.\nDaily Quest #6: a new quest every day. Subscribe so you don't miss #7.\nLevel up your baseline with a 30-day goal from 5 to 25 clean reps.\nStop if anything hurts; ask a pro if you have an injury.\n#shorts #pushups #gamerworkout #fitnessquest",
+ "tags": [
+  "push-up form",
+  "push-up mistakes",
+  "push-ups for beginners",
+  "how to do push-ups",
+  "push ups a day",
+  "home workout",
+  "no equipment",
+  "gamer workout",
+  "push-up challenge"
+ ],
+ "first_comment": "What tier is your push-up right now: Bronze, Gold, or Diamond? Drop your rank below!",
+ "search_phrase": "push-up form",
+ "fact": {
+  "id": "pushup_load",
+  "lines": [
+   "At the top of a push-up you",
+   "hold up about 2/3 of your weight."
+  ],
+  "source_short": "Suprak et al., J Strength Cond Res, 2011"
+ }
+}

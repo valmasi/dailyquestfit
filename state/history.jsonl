@@ -13,3 +13,6 @@
 {"status": "thumb", "video": "NmSDKOA-m7g", "at": "2026-12-12T23:15:59.463920+00:00"}
 {"status": "thumb", "video": "DkNK93Qq-Kc", "at": "2026-12-12T23:15:59.463920+00:00"}
 {"status": "thumb", "video": "vK6FYx82NNQ", "at": "2026-12-12T23:15:59.463920+00:00"}
+{"status": "commented", "video": "vK6FYx82NNQ", "comment": "UgzwLPAvRSHaH_WFE2p4AaABAg", "at": "2026-12-13T01:20:33.077822+00:00"}
+{"status": "held", "id": "20261213-16-pushup", "exercise": "pushup", "angle": "debuff", "look": "chain", "reason": "writer broke rules twice: [\"narration_hook must speak to the viewer: use 'you'/'your' or ask a question\"]", "at": "2026-12-13T01:24:42.404998+00:00"}
+{"status": "held", "id": "20261214-16-pushup", "exercise": "pushup", "angle": "patch", "look": "gloves", "reason": "layout audit failed: [{'t': 19.67, 'name': 'ach_head', 'x': 202, 'y': 160, 'w': 429, 'h': 28}]", "at": "2026-12-13T01:25:20.128750+00:00"}

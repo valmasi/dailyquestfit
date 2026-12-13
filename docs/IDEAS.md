@@ -3,7 +3,7 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (29)
+## New (34)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -36,6 +36,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-12 | Programmatically duck the synth phonk audio bed by -6dB at the lowest point of each rep and trigger a resonant 808 sub-bass boom on the turnaround to rhythmically anchor the movement. | sound | S | Track second-by-second audience retention from second 6 to 18 to confirm whether the mid-workout abandonment curve flattens out. |
 | 2026-12-12 | Render a minimalist 7-pip weekly quest streak tracker in the top-left HUD that illuminates the current day's node while displaying remaining days as locked quest markers. | canvas engine | M | Track subscriber conversion rate (subs per 1k views) over a full 7-day upload sequence against our current 0 subscriber baseline. |
 | 2026-12-12 | Deploy an automated webhook script that replies to the first 20 comments within 60 minutes with an authentic RPG guild rank and dynamic XP verification message. | comments | M | Measure first-hour comment volume and the resulting 24-hour Shorts feed impressions compared to unassisted uploads. |
+| 2026-12-13 | Trigger retro arena-shooter announcer voice cues ('Killing Spree', 'Rampage', 'Dominating', 'Godlike') synthesized over the phonk track at reps 3, 6, 8, and 10. | sound | S | A/B test across 6 push-up Shorts to measure if average percentage viewed (avg_pct) increases past our current 48% baseline toward rival @Workout4D's 19-second full-watch median. |
+| 2026-12-13 | Display a Souls-style 'Equip Load' status meter on the form callout that shifts from 'Heavy / Fat Roll (Overencumbered)' on the mistake to 'Light Roll (Optimal)' on the fix. | engine | M | Compare retention drop-off during the form cue timestamp between standard form-cue Shorts and Equip-Load HUD Shorts to verify whether mid-Short drop drops by at least 10%. |
+| 2026-12-13 | Host a communal 'Raid Boss HP' battle in the pinned comment where every user comment deals 100 DMG to a weekly boss, with the pinned comment updating daily. | comments | S | Monitor comments_per_1k on 4 consecutive uploads, targeting an increase from our baseline (~10-28 per 1k) toward 50+ per 1k comments. |
+| 2026-12-13 | Render a top-corner 2D dungeon mini-map HUD where each completed rep uncovers a grid room through fog of war, arriving at the boss chest on rep 10. | engine | M | Measure end-to-end completion rate (percentage of viewers reaching the 22-second mark) on mini-map versions versus static progress bar versions. |
+| 2026-12-13 | Open the first 1.5 seconds with an RPG Dialogue Wheel interface that automatically snaps from '[A] Stay Slouched' to '[X] Level Up Chest Armor' before gameplay begins. | writer | S | Evaluate engaged_ratio (viewed vs swiped away) across 5 uploads to determine whether it moves from our current 0.22-0.25 level closer to the 0.60+ YouTube Shorts benchmark. |
 
 ## Done (13)
 

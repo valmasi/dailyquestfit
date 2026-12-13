@@ -1,66 +1,66 @@
-# Insights (2026-12-12T02:38 UTC)
+# Insights (2026-12-13T01:20 UTC)
 
 Written by `python -m dqf.insights` (daily run). The writer reads `writer_notes`.
 
-**Summary:** Our channel is in the earliest testing phase with only 3 published videos and view counts under 100, meaning algorithm distribution has not picked up our seed audience yet. The gamer desk-worker angle showed a 50% engaged ratio and 86% retention on tiny volume, signaling interest in posture-based gamer framing over generic chest promises. Low overall views stem from lack of Shorts shelf impressions and early hook drop-off.
+**Summary:** The channel is in an early cold-start phase with under 120 views per upload and engaged swipe-through rates around 23-25% on the Shorts feed. While the gamer RPG framing shows potential in search and comment engagement, viewers swipe away before the workout mechanics fully engage. More baseline data across diverse exercises is required before trends can be considered statistically solid.
 
-**Vs @Workout4D:** Workout4D crushes us in volume and reach by leveraging passive low-friction routines, but their strategy relies heavily on prohibited spot-reduction claims that we cannot copy.  (confidence: low)
+**Vs @Workout4D:** Workout4D decisively leads reach with frictionless, short 13-19 second routines posted at 17:00 and 21:00 UTC, whereas our channel is still establishing audience retention and feed distribution.  (confidence: low)
 
 ## Our Shorts
 
 | Short | Views | Engaged | Avg % | Likes/1k | Subs | Worst scene |
 |---|---|---|---|---|---|---|
-| LV.1 Push-Up → LV.99 Armor Chest | 84 | 0.25 | 48.24 | - | 0 | - |
-| 10 Push-Ups: LV.1 Rookie → LV.99 Boss | 35 | 0.265 | 51.190000000000005 | - | 0 | - |
-| Push-Ups: LV.1 Desk Slouch → LV.99 Posture | 6 | 0.5 | 86.58 | - | 0 | - |
+| LV.1 Push-Up → LV.99 Armor Chest | 85 | 0.25 | 48.24 | - | 0 | - |
+| 10 Push-Ups: LV.1 Rookie → LV.99 Boss | 35 | 0.229 | 45.8 | - | 0 | - |
+| Push-Ups: LV.1 Desk Slouch → LV.99 Posture | 6 | 0.571 | 56.64 | - | 0 | - |
+| 10 Push-Ups: Bronze Tier → Diamond Strength | 113 | - | - | 8.8 | 0 | - |
 
 ## @Workout4D benchmark
 
-4,880,000 subscribers, 3863 videos. Median of their Shorts among the last 50 uploads (34 of 50): 5,807.0 views, 23.700000000000003 likes/1k, 19.0 s long.
+4,880,000 subscribers, 3866 videos. Median of their Shorts among the last 50 uploads (34 of 50): 5,826.5 views, 23.65 likes/1k, 19.0 s long.
 
 | Top titles | Views | Likes/1k | s |
 |---|---|---|---|
-| Can You Actually Flatten Your Belly in Bed? Let's Try This 🤫💕 #fitness #lazyworkout #shorts | 16,875 | 15.3 | 19 |
-| Armpit Fat Shrinks While You Lie Down | 14,361 | 21.9 | 19 |
-| This Bed Workout Destroys Hanging Belly Fat - Waist Snatch | 14,274 | 12.1 | 13 |
-| Flatter Belly Under Your Sweater | 12,674 | 22.6 | 19 |
-| Your Waist Changes In 18 Minutes - Standing Chair Sculpt For Belly & Love Handles | 11,366 | 17.6 | 13 |
-| Back Rolls Smooth Out Before You Get Up | 10,390 | 22.4 | 19 |
-| Saggy Upper Arms Tighten With Bottles | 10,181 | 19.9 | 19 |
-| The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck | 9,389 | 14.8 | 13 |
-| Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags | 9,204 | 41.1 | 62 |
-| Too Cold To Leave Bed Full Body | 8,714 | 19.5 | 19 |
+| Can You Actually Flatten Your Belly in Bed? Let's Try This 🤫💕 #fitness #lazyworkout #shorts | 16,883 | 15.3 | 19 |
+| This Bed Workout Destroys Hanging Belly Fat - Waist Snatch | 15,721 | 12.1 | 13 |
+| Armpit Fat Shrinks While You Lie Down | 14,366 | 21.9 | 19 |
+| Flatter Belly Under Your Sweater | 12,693 | 22.5 | 19 |
+| Your Waist Changes In 18 Minutes - Standing Chair Sculpt For Belly & Love Handles | 11,375 | 17.6 | 13 |
+| Back Rolls Smooth Out Before You Get Up | 10,487 | 22.7 | 19 |
+| Saggy Upper Arms Tighten With Bottles | 10,188 | 19.9 | 19 |
+| The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck | 9,453 | 14.8 | 13 |
+| Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags | 9,292 | 40.8 | 62 |
+| Too Cold To Leave Bed Full Body | 8,721 | 19.5 | 19 |
 
 ## Writer notes (applied automatically)
 
-- Hook must call out a specific gamer pain point within the first 1.5 seconds (e.g. rounded shoulders, desk posture).
-- State the mechanical progression immediately without promising body transformation timelines.
-- Keep script duration under 20 seconds to match the rival's winning 13 to 19 second pacing.
-- End with a clear gaming-themed action prompt (e.g., Save this quest for your next respawn).
-- Avoid generic gym lingo; replace it with RPG progression and stat upgrades.
+- State the immediate physical objective in under 1.5 seconds without preamble.
+- Align spoken hook dialogue word-for-word with the visual text graphic.
+- Frame challenges around relatable gamer situations like desk posture or controller fatigue without medical claims.
+- End with an interactive gaming prompt such as 'Comment your current tier' rather than a generic subscribe call.
 
 ## Scene fixes (for the weekly improvement pass)
 
-- hook: Replace static pose with an active split-screen comparing LV.1 slump to LV.99 locked-in form within 1.0 second.
-- quest: Shorten quest card duration from 2 seconds to under 0.8 seconds to prevent drop-off before movement begins.
-- fact: Merge the lore card directly into the form reps to eliminate visual pacing stalls.
-- outro: Cut outro screen to 1.5 seconds maximum to keep average view percentage above 80%.
+- hook: Overlay full-body exercise movement immediately beneath the HUD title to prevent initial swipe-away.
+- quest: Condense the quest splash card to under 0.8 seconds as an in-motion overlay rather than a full freeze-frame.
+- fact: Run lore facts as animated floating subtitles during active reps instead of pausing reps for a static card.
+- outro: Cap quest complete sequence at 1.5 seconds maximum while keeping movement on screen.
 
 ## Title patterns
 
-- LV.1 [Weak State] vs LV.99 [Form Cue] Push-Up
-- Fix Your [Postural Habit] Between Queues: [Exercise] Quest
-- [Exercise]: LV.1 Desk Slouch to LV.99 Posture
-- Can You Clear This [Exercise] Stat Check?
+- LV.1 [Gamer Archetype] → LV.99 [Fitness Skill]
+- [Number] [Exercise]s: [Low Rank] Tier → [High Rank] Tier
+- [Exercise]: Patch [Number] Form Update
+- Can You Beat The LV.[Number] [Exercise] Quest?
 
 ## Lean into
 
-- gamer angle with headset aesthetic
-- posture correction quests for desk sitters
-- pushup mechanics and form-patch breakdowns
+- Rank progression terminology like Bronze to Diamond and LV.1 to LV.99
+- Headset and gamer aesthetic cues
+- Action-packed pacing with zero static frames
 
 ## Stop doing
 
-- publishing at 16:00 UTC before peak gamer evening activity
-- long quest title cards that delay exercise movement
-- making vague visual armor chest claims that fail to hook viewers
+- Freezing exercise reps to display lore or quest cards
+- Relying strictly on push-up variations for all consecutive uploads
+- Using slow title intros before exercise movement begins
