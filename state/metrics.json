@@ -12,8 +12,9 @@
   "subs": 0,
   "engaged": 0.25,
   "look": null,
-  "at": "2026-12-13",
-  "score": 0.476
+  "hook": null,
+  "at": "2026-12-14",
+  "score": 0.341
  },
  "kc3vdJzCNdk": {
   "id": "20261208-16-pushup",
@@ -28,8 +29,9 @@
   "subs": 0,
   "engaged": 0.22857142857142856,
   "look": "headband",
-  "at": "2026-12-13",
-  "score": 0.309
+  "hook": null,
+  "at": "2026-12-14",
+  "score": 0.253
  },
  "NmSDKOA-m7g": {
   "id": "20261209-16-pushup",
@@ -42,9 +44,27 @@
   "avg_pct": 56.64,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.5714285714285714,
+  "engaged": 0.5,
   "look": "headset",
-  "at": "2026-12-13",
-  "score": 0.382
+  "hook": null,
+  "at": "2026-12-14",
+  "score": 0.358
+ },
+ "DkNK93Qq-Kc": {
+  "id": "20261211-16-pushup",
+  "angle": "transformation",
+  "exercise": "pushup",
+  "title": "10 Push-Ups: Bronze Tier → Diamond Strength",
+  "views": 170,
+  "likes": 1,
+  "comments": 1,
+  "avg_pct": 31.04,
+  "shares": 0,
+  "subs": 0,
+  "engaged": 0.13513513513513514,
+  "look": "shades",
+  "hook": null,
+  "at": "2026-12-14",
+  "score": 0.479
  }
 }

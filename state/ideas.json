@@ -477,6 +477,51 @@
    "day": "2026-12-13",
    "status": "done",
    "done": "2026-12-13 (improvement task): writer.OUTRO_WORDS = 8, make.OUTRO_TAIL 1.2 + OUTRO_MIN 3.4; test Short 22.8 s."
+  },
+  {
+   "idea": "Render a vertical, semi-transparent scrolling arcade/stream chat bar on the left canvas edge displaying reactive gamer emotes and humorous simulated chat messages (e.g., 'W form', 'Spine status: offline', 'pepeJAM') synchronized to rep counts and form errors.",
+   "where": "canvas engine",
+   "why": "Gamers under 30 are conditioned by Twitch and Kick multi-window stream layouts; processing fast-scrolling micro-jokes while tracking reps elevates visual interest and provokes rewatches to catch missed text, directly boosting average percentage viewed.",
+   "effort": "M",
+   "test": "Compare average percentage viewed (avg_pct) and rewatch rates on a 5-Short batch featuring the chat overlay against our baseline average of ~45%.",
+   "day": "2026-12-14",
+   "status": "new"
+  },
+  {
+   "idea": "Program the synth phonk audio bed to vertically layer four escalating instrument stems across the quest: solo sub-bass and kick on reps 1-3, introducing mid-tempo percussion on reps 4-6, synth arpeggios on reps 7-9, and unleashing the full melodic lead drop on rep 10.",
+   "where": "sound",
+   "why": "Repetitive 25-second audio loops induce auditory fatigue around seconds 8-12 where our current retention drops off; progressive stem layering creates unconscious musical anticipation that pulls listeners through the mid-video slump toward the rep 10 audio resolution.",
+   "effort": "M",
+   "test": "Measure the retention curve slope between seconds 10 and 18 and monitor average view duration (avg_seconds) against our historical 8-12 second plateau.",
+   "day": "2026-12-14",
+   "status": "new"
+  },
+  {
+   "idea": "Frame the form mistake and correction scenes as a tabletop RPG D20 dice roll, flashing a red 'NATURAL 1: CRITICAL FAIL' HUD banner during the mistake followed by a glowing gold 'NATURAL 20: CRITICAL SUCCESS' banner on the corrected posture.",
+   "where": "writer",
+   "why": "Taps directly into widespread nerd culture (D&D, Baldur's Gate 3) by treating mechanical joint alignment as a game mechanic rather than clinical instruction, making form correction engaging and shareable without giving dry medical advice.",
+   "effort": "S",
+   "test": "Track audience retention during the form cue scene and count comment mentions of 'Nat 1' or 'Nat 20' compared to standard cueing scripts.",
+   "day": "2026-12-14",
+   "status": "new"
+  },
+  {
+   "idea": "Start frame 0 with an authentic arcade-style 'FIGHTER SELECT' character roster grid that audibly coin-inserts and locks onto the quest avatar with a 'PLAYER 1 READY' flash before transitioning into the hook narration.",
+   "where": "thumbnail",
+   "why": "Our current engaged ratio is critical at 13.5% to 25% (over 75% swipe-away rate); an authentic character select screen signals an interactive gaming experience within the critical 400ms scroll decision, breaking the habituated swipe reflex far better than static cartoon poses.",
+   "effort": "S",
+   "test": "Track the YouTube Shorts 'Viewed vs Swiped Away' (engaged_ratio) metric across 5 consecutive uploads targeting an increase from ~0.20 toward the rival benchmark.",
+   "day": "2026-12-14",
+   "status": "new"
+  },
+  {
+   "idea": "Render a dynamic RPG Stat Hexagon (radar chart) during the muscle x-ray scan that animates outward across six gamer-relevant athletic metrics (such as Scapular Lock, Core Rigidity, and Wrist Stability) as the reps complete.",
+   "where": "canvas engine",
+   "why": "Gamers obsess over stat polygons in esports profiles and RPGs; watching the polygon visually expand rewards viewers with a concrete sense of athletic progression at the end of the video without making misleading medical or fat-loss claims.",
+   "effort": "M",
+   "test": "Evaluate end-screen retention (seconds 20-25) and likes per 1k views compared to videos using the standard static lore card.",
+   "day": "2026-12-14",
+   "status": "new"
   }
  ]
 }

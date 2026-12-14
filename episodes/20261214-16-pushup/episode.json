@@ -2,19 +2,20 @@
  "id": "20261214-16-pushup",
  "exercise": "pushup",
  "number": 6,
- "angle": "patch",
- "look": "gloves",
- "build": "lv99-gloves",
- "title": "Push-Up Form Patch 1.06: Elbow Hitbox Fix",
+ "angle": "science",
+ "hook_pattern": "open_loop",
+ "look": "towel",
+ "build": "lv99-towel",
+ "title": "Push-Up Form: LV.1 Glitch → LV.99 Power",
  "hook": {
   "lines": [
    {
-    "text": "YOUR ELBOWS ARE",
+    "text": "SCIENCE SAYS",
     "size": 92,
     "color": "white"
    },
    {
-    "text": "FLARING. FIX IT.",
+    "text": "FIX YOUR ANGLE",
     "size": 128,
     "color": "gold"
    }
@@ -24,9 +25,9 @@
   "objective": "PUSH-UPS x10",
   "short": "PUSH-UPS",
   "reps": 10,
-  "detail": "10 Reps • Zero Elbow Flare",
+  "detail": "Quest 6: Complete 10 clean push-ups",
   "reward": "+3 STR",
-  "penalty": "Penalty: Your elbow hitbox stays broken",
+  "penalty": "-15 Armor and desk shoulder debuff",
   "rep_seconds": 1.4
  },
  "scan": {
@@ -36,36 +37,34 @@
  "outro": {
   "xp": 50,
   "stat": "STR +3",
-  "cta": "Comment DONE to claim your XP"
+  "cta": "Comment your push-up level"
  },
  "narration": {
-  "hook": "Your elbows are flaring. Fix it.",
-  "quest": "Daily quest: hit ten clean push-ups.",
-  "form": "Keep body straight. Tuck elbows forty-five degrees.",
-  "scan": "Scan: chest and triceps locked in.",
-  "outro": "Quest complete. Comment done and subscribe for tomorrow's quest.",
+  "hook": "Your push-up is missing one angle.",
+  "quest": "Daily quest six: hit ten clean reps.",
+  "form": "Elbows at forty-five degrees. Body straight.",
+  "scan": "Scan: chest and triceps fully locked.",
+  "outro": "Quest complete. Subscribe for tomorrow's quest.",
   "fact": "At the top of a push-up you hold up about two-thirds of your body weight."
  },
  "highlight": [
-  "flaring",
-  "ten",
   "forty-five",
+  "degrees",
   "chest",
   "triceps"
  ],
- "description": "Patch 1.06 upgrades your push-up form by fixing flared elbow hitboxes.\nDaily Quest #6: a new quest every day. Subscribe so you don't miss #7.\nLevel up your baseline with a 30-day goal from 5 to 25 clean reps.\nStop if anything hurts; ask a pro if you have an injury.\n#shorts #pushups #gamerworkout #fitnessquest",
+ "description": "Master your push-up form to build upper body strength with zero equipment. Build towards a goal of 5 to 25 reps in just 2 minutes a day. Stop if anything hurts; ask a pro if you have an injury. #shorts #pushupform #homeworkout #gamers\nDaily Quest #6: a new quest every day. Subscribe so you don't miss #7.",
  "tags": [
   "push-up form",
-  "push-up mistakes",
   "push-ups for beginners",
   "how to do push-ups",
+  "push-up mistakes",
   "push ups a day",
   "home workout",
   "no equipment",
-  "gamer workout",
-  "push-up challenge"
+  "gamer workout"
  ],
- "first_comment": "What tier is your push-up right now: Bronze, Gold, or Diamond? Drop your rank below!",
+ "first_comment": "Quest 6 check: what is your current push-up rep limit? Drop your level below!",
  "search_phrase": "push-up form",
  "fact": {
   "id": "pushup_load",

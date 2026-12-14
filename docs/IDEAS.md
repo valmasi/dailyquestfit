@@ -3,7 +3,7 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (34)
+## New (39)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -41,6 +41,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-13 | Host a communal 'Raid Boss HP' battle in the pinned comment where every user comment deals 100 DMG to a weekly boss, with the pinned comment updating daily. | comments | S | Monitor comments_per_1k on 4 consecutive uploads, targeting an increase from our baseline (~10-28 per 1k) toward 50+ per 1k comments. |
 | 2026-12-13 | Render a top-corner 2D dungeon mini-map HUD where each completed rep uncovers a grid room through fog of war, arriving at the boss chest on rep 10. | engine | M | Measure end-to-end completion rate (percentage of viewers reaching the 22-second mark) on mini-map versions versus static progress bar versions. |
 | 2026-12-13 | Open the first 1.5 seconds with an RPG Dialogue Wheel interface that automatically snaps from '[A] Stay Slouched' to '[X] Level Up Chest Armor' before gameplay begins. | writer | S | Evaluate engaged_ratio (viewed vs swiped away) across 5 uploads to determine whether it moves from our current 0.22-0.25 level closer to the 0.60+ YouTube Shorts benchmark. |
+| 2026-12-14 | Render a vertical, semi-transparent scrolling arcade/stream chat bar on the left canvas edge displaying reactive gamer emotes and humorous simulated chat messages (e.g., 'W form', 'Spine status: offline', 'pepeJAM') synchronized to rep counts and form errors. | canvas engine | M | Compare average percentage viewed (avg_pct) and rewatch rates on a 5-Short batch featuring the chat overlay against our baseline average of ~45%. |
+| 2026-12-14 | Program the synth phonk audio bed to vertically layer four escalating instrument stems across the quest: solo sub-bass and kick on reps 1-3, introducing mid-tempo percussion on reps 4-6, synth arpeggios on reps 7-9, and unleashing the full melodic lead drop on rep 10. | sound | M | Measure the retention curve slope between seconds 10 and 18 and monitor average view duration (avg_seconds) against our historical 8-12 second plateau. |
+| 2026-12-14 | Frame the form mistake and correction scenes as a tabletop RPG D20 dice roll, flashing a red 'NATURAL 1: CRITICAL FAIL' HUD banner during the mistake followed by a glowing gold 'NATURAL 20: CRITICAL SUCCESS' banner on the corrected posture. | writer | S | Track audience retention during the form cue scene and count comment mentions of 'Nat 1' or 'Nat 20' compared to standard cueing scripts. |
+| 2026-12-14 | Start frame 0 with an authentic arcade-style 'FIGHTER SELECT' character roster grid that audibly coin-inserts and locks onto the quest avatar with a 'PLAYER 1 READY' flash before transitioning into the hook narration. | thumbnail | S | Track the YouTube Shorts 'Viewed vs Swiped Away' (engaged_ratio) metric across 5 consecutive uploads targeting an increase from ~0.20 toward the rival benchmark. |
+| 2026-12-14 | Render a dynamic RPG Stat Hexagon (radar chart) during the muscle x-ray scan that animates outward across six gamer-relevant athletic metrics (such as Scapular Lock, Core Rigidity, and Wrist Stability) as the reps complete. | canvas engine | M | Evaluate end-screen retention (seconds 20-25) and likes per 1k views compared to videos using the standard static lore card. |
 
 ## Done (17)
 

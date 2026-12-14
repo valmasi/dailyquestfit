@@ -1,0 +1,16 @@
+{
+ "thumb_ok": true,
+ "thumb_review": {
+  "same_character": true,
+  "accessory_ok": true,
+  "before_funny": true,
+  "after_attractive": true,
+  "tasteful": true,
+  "whole_body": true,
+  "no_text": true,
+  "notes": "Both images accurately follow the prompt specifications, maintaining perfect character and outfit consistency across both stages while delivering the intended comical before and heroic, attractive after poses.",
+  "pass": true
+ },
+ "failed": "look bandana sprite review failed: {'start_ok': True, 'end_ok': True, 'same_view': True, 'form_ok': True, 'order_ok': True, 'accessory_ok': False, 'notes': 'In the fourth frame, the bandana drastically changes style and coverage into a full headscarf/wrap covering the top of the hair with a patterned design, rather than remaining the narrow headband shown in the previous frames.', 'pass': False}",
+ "failed_on": "2026-12-14"
+}
