@@ -495,3 +495,43 @@ def test_snap_outro_is_short_but_leaves_room_for_the_subscribe_tap():
     assert any("narration_outro" in e for e in writer.check(long, None, None))
     snap = {**good_pack(), "narration_outro": "Quest complete. Subscribe for tomorrow's quest."}
     assert writer.check(snap, None, None) == []
+
+
+def test_series_playlist_adds_public_shorts_once_in_quest_order(monkeypatch, tmp_path):
+    import datetime as dt
+    from dqf import main, youtube as YT
+    now = dt.datetime.now(dt.timezone.utc)
+    iso = lambda h: (now + dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    hist = [{"status": "scheduled", "video": "v2", "publish_at": iso(-24), "number": 2},
+            {"status": "scheduled", "video": "v1", "publish_at": iso(-48), "number": 1},
+            {"status": "scheduled", "video": "v3", "publish_at": iso(5), "number": 3},        # still private: not yet
+            {"status": "held", "id": "x"}, {"status": "commented", "video": "v1"}]
+    assert [e["video"] for e in main.series_todo(hist, now)] == ["v1", "v2"]             # oldest quest first
+    monkeypatch.setattr(main, "H", tmp_path / "history.jsonl")
+    made, added = [], []
+    monkeypatch.setattr(YT, "series_playlist", lambda t, d="": made.append(t) or "PL1")
+    def add(pid, vid):
+        if vid == "v2" and "fail" not in added: added.append("fail"); raise RuntimeError("YouTube 500")
+        added.append((pid, vid))
+    monkeypatch.setattr(YT, "add_to_playlist", add)
+    main.add_to_series(hist)                     # v1 added, v2 fails this time (logged, run goes on)
+    assert added == [("PL1", "v1"), "fail"] and made
+    main.add_to_series(hist)                     # next day: only v2 is retried, v1 is never added twice
+    assert added[-1] == ("PL1", "v2") and added.count(("PL1", "v1")) == 1
+    assert main.series_todo(hist, now) == []
+    made.clear(); main.add_to_series(hist); assert not made     # nothing to do: no API call at all
+
+
+def test_series_playlist_is_found_by_title_before_creating(monkeypatch):
+    from dqf import youtube as YT
+    calls = []
+    class R:
+        def __init__(s, j): s.j = j
+        def json(s): return s.j
+    def call(method, url, **kw):
+        calls.append((method, url.rsplit("/", 1)[1]))
+        if method == "GET": return R({"items": [{"id": "PLx", "snippet": {"title": "Other"}}, {"id": "PLs", "snippet": {"title": "Series"}}]})
+        return R({"id": "PLnew"})
+    monkeypatch.setattr(YT, "call", call)
+    assert YT.series_playlist("Series") == "PLs" and calls == [("GET", "playlists")]
+    assert YT.series_playlist("New one") == "PLnew" and calls[-1] == ("POST", "playlists")

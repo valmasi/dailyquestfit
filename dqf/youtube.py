@@ -99,6 +99,29 @@ def upload(mp4, meta, public=False, publish_at=None):
     return vid
 
 
+def series_playlist(title, description=""):
+    """The channel's series playlist (found by its exact title, else created public). Shorts in a playlist show a
+    playlist chip in the Shorts player, a one-tap path from any quest to the whole series. Needs youtube.force-ssl."""
+    tok = None
+    for _ in range(10):
+        params = dict(part="snippet", mine="true", maxResults=50)
+        if tok: params["pageToken"] = tok
+        d = call("GET", API + "/playlists", params=params).json()
+        for p in d.get("items", []):
+            if p["snippet"]["title"].strip() == title.strip(): return p["id"]
+        tok = d.get("nextPageToken")
+        if not tok: break
+    body = {"snippet": {"title": title[:150], "description": description[:5000], "defaultLanguage": CFG["publish"]["language"]},
+            "status": {"privacyStatus": "public"}}
+    return call("POST", API + "/playlists", params={"part": "snippet,status"}, json=body).json()["id"]
+
+
+def add_to_playlist(pid, vid):
+    """Append a video to the end of a playlist (~50 quota units)."""
+    body = {"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}
+    return call("POST", API + "/playlistItems", params={"part": "snippet"}, json=body).json().get("id")
+
+
 def thumbnail(vid, jpg):
     """Custom thumbnail (the channel must be phone-verified). Shorts use it on the channel page and in search."""
     with open(jpg, "rb") as f:

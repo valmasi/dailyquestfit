@@ -184,6 +184,36 @@ def post_publish(hist):
         except RuntimeError as err: core.log(f"  comment on {e['video']} failed: {str(err)[:160]}")
 
 
+# Series playlist (2026-12-14, cloud): every public Short goes into one channel playlist, in quest order. In the Shorts
+# player a Short that is in a playlist shows a playlist chip, so a viewer who liked one quest can binge the series in
+# one tap (we had no path from one Short to the next: description and comment links are not clickable in Shorts).
+# Added once the Short is public (never a private placeholder in a public list); backfills the earlier Shorts.
+def series_todo(hist, now=None):
+    """Public Shorts not yet in the series playlist, oldest first."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    done = {e["video"] for e in hist if e.get("status") == "playlist"}
+    todo = [e for e in hist if e.get("status") == "scheduled" and e.get("video") and e["video"] not in done
+            and dt.datetime.fromisoformat(e["publish_at"].replace("Z", "+00:00")) <= now]
+    out, seen = [], set()
+    for e in sorted(todo, key=lambda e: e["publish_at"]):
+        if e["video"] not in seen: seen.add(e["video"]); out.append(e)
+    return out
+
+
+def add_to_series(hist):
+    S = core.CFG["publish"].get("series_playlist")
+    todo = series_todo(hist) if S else []
+    if not todo: return
+    try: pid = YT.series_playlist(S["title"], S.get("description", ""))
+    except RuntimeError as err: core.log(f"  series playlist unavailable: {str(err)[:160]}"); return
+    for e in todo:
+        try: YT.add_to_playlist(pid, e["video"])
+        except RuntimeError as err: core.log(f"  {e['video']} not added to the series playlist: {str(err)[:160]}"); continue
+        r = {"status": "playlist", "video": e["video"], "playlist": pid, "at": dt.datetime.now(dt.timezone.utc).isoformat()}
+        record(r); hist.append(r)
+        core.log(f"  added {e['video']} (Daily Quest #{e.get('number')}) to the series playlist")
+
+
 def read_vote(hist):
     """Count the A/B replies on the newest public Short's first-comment vote; record the result once."""
     e = poll.pending(hist, dt.datetime.now(dt.timezone.utc))
@@ -230,6 +260,7 @@ def run(dry=False):
     up = YT.connected() and not dry
     if up:
         post_publish(hist)
+        add_to_series(hist)
         retry_thumbnails(hist)
         read_vote(hist)
         read_mains(hist)

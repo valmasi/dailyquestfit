@@ -38,6 +38,7 @@ youtube (dqf/youtube.py)  ->  upload private with publishAt (scheduled a day ahe
           first comment once public: "What's your main right now?" (dqf/mains.py: the most-named listed game gets a
           shout-out on line 3 of the next Short's description) + an A/B vote on the next exercise (dqf/poll.py: the
           winner is made next); replies to our comment count for both;
+          once public, each Short is also added in quest order to the series playlist (publish.series_playlist);
           analytics -> learn.py (angle bandit)
 ```
 

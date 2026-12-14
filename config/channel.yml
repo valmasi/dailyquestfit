@@ -23,3 +23,6 @@ publish:
   slots_utc: [16, 20, 12]      # publish times (UTC) used in order; videos are rendered a day ahead and scheduled
   days_ahead: 1
   hashtags: ["#shorts", "#dailyquest", "#workout", "#gamer"]
+  series_playlist:             # every public Short is added in quest order (playlist chip in the Shorts player)
+    title: "Daily Quest Fit: Every Gamer Home Workout Quest in Order"
+    description: "A new gamer-style home workout quest every day: no equipment, LV.1 to LV.99, one clean set at a time. Start at Daily Quest #1 and play them in order. Subscribe so you don't miss the next quest."
