@@ -56,3 +56,43 @@ def test_no_text_leaves_the_safe_area_at_any_frame():
         s.shutdown()
     assert not errs, errs
     assert bad == [], bad[:5]
+
+
+def test_end_screen_is_two_beats_and_subscribe_is_not_crowded():
+    """Two-beat end screen (2026-12-14): the AI viewer flagged the QUEST COMPLETE screen as crowded on Daily Quest #6
+    and #7 (stamp, XP bar, achievement, comment prompt and subscribe stacked at once). Beat 1 = stamp + XP filled;
+    beat 2 (the spoken "subscribe") = the XP panel hands its spot to the subscribe button, above the comment prompt."""
+    sp = fake_spec(newest_episode())
+    o = sp["outro"]
+    assert o.get("sub") is not None
+    s, base = stage.serve()
+    try:
+        with pw_api.sync_playwright() as pw:
+            b = launch(pw)
+            pg = b.new_page(viewport={"width": 1080, "height": 1920})
+            pg.route("**/favicon.ico", lambda r: r.fulfill(status=204, body=""))
+            errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(base + "/engine/stage.html")
+            pg.evaluate("window.ready.then(() => true)"); pg.evaluate("s => boot(s)", sp)
+            beat1 = {x["name"] for x in pg.evaluate("t => boxes(t)", o["sub"] - .02)}
+            swap = [pg.evaluate("t => boxes(t)", o["sub"] + i / 100) for i in range(0, 50, 2)]
+            late = [pg.evaluate("t => boxes(t)", t) for t in (o["sub"] + .5, o["sub"] + 1.2, sp["duration"] - .5)]
+            b.close()
+    finally:
+        s.shutdown()
+    assert not errs, errs
+    assert {"outro_q", "outro_xp"} <= beat1                          # the reward is shown first
+    for bx in swap:                                                   # no crossfade: never XP text and the button at once
+        names = {x["name"] for x in bx}
+        assert not ({"outro_xp", "outro_stat"} & names and "sub_btn" in names), names
+    for bx in late:
+        names = [x["name"] for x in bx]
+        assert "outro_xp" not in names and "outro_stat" not in names      # handed over
+        sub = next(x for x in bx if x["name"] == "sub_btn"); cta = next(x for x in bx if x["name"] == "outro_cta")
+        assert sub["y"] + sub["h"] < cta["y"]                            # the button sits above the comment prompt
+        end = [x for x in bx if x["name"].startswith(("outro", "sub", "ach"))]
+        for i, p in enumerate(end):
+            for q in end[i + 1:]:
+                if {p["name"], q["name"]} == {"outro_q", "outro_c"}: continue     # the tilted QUEST/COMPLETE stamp is one unit
+                ov = min(p["x"] + p["w"], q["x"] + q["w"]) > max(p["x"], q["x"]) and min(p["y"] + p["h"], q["y"] + q["h"]) > max(p["y"], q["y"])
+                assert not ov, (p, q)

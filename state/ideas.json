@@ -533,6 +533,17 @@
    "day": "2026-12-14",
    "status": "done",
    "done": "2026-12-14 (improvement task, cloud): config publish.series_playlist, main.add_to_series after the first comments; pytest 37 passed."
+  },
+  {
+   "idea": "Two-beat end screen + teleport out: QUEST COMPLETE + the XP bar first (filled by +1.0 s); on the spoken 'subscribe' the XP panel leaves and the subscribe button takes its central spot above the comment prompt (5 stacked boxes -> 4, no crossfade overlap). The character no longer fades in 0.3 s after rep 10: it glows gold in a light beam with rising sparks for 0.5 s.",
+   "where": "canvas engine (engine/dqf.js outro, subscribe, teleportBeam)",
+   "why": "The AI viewer flagged the same two things on Daily Quest #6 and #7: the end screen is crowded (stamp, XP, achievement, comment prompt and subscribe at once) and the character 'fades out abruptly on rep 10'. We have 0 subscribers from ~330 views; the subscribe tap should be the single focus of the end screen.",
+   "effort": "S",
+   "test": "Subscribers per 1k views and % viewed (loops) on Shorts from 2026-12-16 vs #1-#7; the AI viewer's end-screen glitch notes.",
+   "day": "2026-12-14",
+   "status": "done",
+   "done": "2026-12-14",
+   "note": "Claude improvement task (own idea from the AI viewer's repeat findings). Test Short (copy of #7): QA PASSED, AI viewer 86 (first pass 87 found a 0.3 s crossfade overlap, fixed). pytest 38 passed incl. a new engine test (reward first, no XP text with the button, button above the comment prompt, no overlapping end-screen text)."
   }
  ]
 }

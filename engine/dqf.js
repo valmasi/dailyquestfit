@@ -414,6 +414,7 @@ function hookScene(t, alpha = 1, inVideo = false, kick = null) {
 // the stamp fades in one frame later (2026-12-13): at 2.2x scale 'COMPLETE' is wider than the frame for its first ~15 ms
 // of visibility, which the 6/s layout audit caught in ~1 Short in 12 (a random hold); 30 ms later it is already < 1.6x
 const STAMP_IN = .03;
+const SUB_SWAP = .18, SUB_Y = 862;   // the subscribe button takes the XP panel's spot (centre 855), above the comment prompt
 function outro(t) {
   const o = S.outro; if (t < o.t0) return;
   const d = t - o.t0;
@@ -423,15 +424,18 @@ function outro(t) {
   text('QUEST', 0, -40, { size: 150, fill: C.gold, stroke: '#1a0d00', sw: 16, glow: 'rgba(255,201,74,.9)', glowBlur: 60, name: 'outro_q' });
   text('COMPLETE', 0, 110, { size: 150, fill: C.white, stroke: '#1a0d00', sw: 16, name: 'outro_c' });
   ctx.restore();
-  // xp bar + stat gain
-  const f = easeOut(clamp((d - .4) / .9));
-  ctx.save(); ctx.globalAlpha = clamp((d - .3) / .2);
+  // xp bar + stat gain. Two-beat end screen (2026-12-14): the reward fills by +1.0 s, then hands its spot to the
+  // subscribe button when the narrator says "subscribe" (the AI viewer flagged 5 stacked boxes as crowded on #6 and #7)
+  const f = easeOut(clamp((d - .35) / .6)), handOff = o.sub == null ? 0 : clamp((t - o.sub) / SUB_SWAP);
+  if (handOff < 1) {
+  ctx.save(); ctx.globalAlpha = clamp((d - .3) / .2) * (1 - handOff); ctx.translate(0, -40 * ease(handOff));
   panel(120, 760, 840, 190, { stroke: C.gold, glow: C.gold, fill: 'rgba(28,20,4,.82)' });
   text(`+${o.xp} XP`, 160, 840, { size: 64, fill: C.gold, align: 'left', name: 'outro_xp' });
   text(o.stat, 920, 840, { size: 64, fill: C.cyan, align: 'right', glow: C.cyan, name: 'outro_stat' });
   rr(160, 880, 760, 34, 17); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill();
   rr(160, 880, Math.max(34, 760 * f), 34, 17); ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 24; ctx.fill();
   ctx.restore();
+  }
   if (d > 1.2) {
     const c = easeOut(clamp((d - 1.2) / .3));
     ctx.save(); ctx.globalAlpha = c; ctx.translate(0, (1 - c) * 30);
@@ -485,9 +489,9 @@ function bell(x, y, rot, col) {
 function subscribe(t) {
   const o = S.outro; if (o.sub == null || t < o.sub) return;
   const d = t - o.sub, tap = .8, pressed = d > tap, dt = d - tap;
-  const c = easeOut(clamp(d / .3));
+  const c = easeOut(clamp((d - SUB_SWAP) / .25));     // only once the XP panel has left (no crossfade overlap)
   const k = (pressed ? 1 : 1 + .035 * Math.sin(d * 11)) * (dt > 0 && dt < .14 ? .93 : 1);
-  ctx.save(); ctx.globalAlpha = c; ctx.translate(490, 1205 + (1 - c) * 40); ctx.scale(k, k);
+  ctx.save(); ctx.globalAlpha = c; ctx.translate(490, SUB_Y + (1 - c) * 40); ctx.scale(k, k);
   const w = 580, h = 108;
   ctx.save(); rr(-w / 2, -h / 2, w, h, h / 2);
   ctx.fillStyle = pressed ? '#2c313c' : '#ff2b2b'; ctx.shadowColor = pressed ? 'rgba(62,242,255,.5)' : 'rgba(255,43,43,.85)'; ctx.shadowBlur = 44; ctx.fill(); ctx.restore();
@@ -497,16 +501,31 @@ function subscribe(t) {
   ctx.restore();
   // the tap: a fingertip dot slides in, presses, and leaves a ripple
   if (d > tap - .45 && d < tap + .6) {
-    const a = clamp((d - (tap - .45)) / .3), fx = lerp(720, 640, a), fy = lerp(1330, 1222, a);
+    const a = clamp((d - (tap - .45)) / .3), fx = lerp(720, 640, a), fy = lerp(SUB_Y + 125, SUB_Y + 17, a);
     ctx.save(); ctx.globalAlpha = .9 * (d < tap + .3 ? 1 : 1 - (d - tap - .3) / .3);
     ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(fx, fy, 22, 0, 7); ctx.fill();
-    if (pressed) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(640, 1222, 22 + dt * 160, 0, 7); ctx.stroke(); }
+    if (pressed) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(640, SUB_Y + 17, 22 + dt * 160, 0, 7); ctx.stroke(); }
     ctx.restore();
   }
 }
 
 function flash(t) {
   for (const f of (S.flashes || [])) { const d = t - f; if (d >= 0 && d < .18) { ctx.fillStyle = `rgba(255,255,255,${.5 * (1 - d / .18)})`; ctx.fillRect(0, 0, W, H); } }
+}
+
+const TELEPORT = .5;
+function teleportBeam(p) {
+  const x = bodyX(), fl = S.ex.floor, w = lerp(640, 60, ease(p)), a = Math.sin(Math.PI * p);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  g.addColorStop(0, 'rgba(255,201,74,0)'); g.addColorStop(.5, `rgba(255,230,160,${.55 * a})`); g.addColorStop(1, 'rgba(255,201,74,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - w / 2, 0, w, fl + 40);
+  for (let k = 0; k < 14; k++) {          // sparks rising up the beam
+    const sx = x + (rnd(k + 300) - .5) * w * .9, sy = fl - ((rnd(k + 320) * .6 + p * 1.2) % 1) * 900;
+    ctx.globalAlpha = a * (.4 + .6 * rnd(k + 340)); ctx.fillStyle = k % 2 ? C.gold : '#fff';
+    ctx.beginPath(); ctx.arc(sx, sy, 3 + 4 * rnd(k + 360), 0, 7); ctx.fill();
+  }
+  ctx.restore();
 }
 
 // ---------- frame ----------
@@ -522,10 +541,16 @@ function draw(t) {
   }
   const warm = t >= S.outro.t0;
   background(t, warm ? 1 : 0);
-  const dim = t < S.quest.t1 ? 0 : t < S.quest.t1 + .4 ? (t - S.quest.t1) / .4 : t > S.outro.t0 - .3 ? lerp(1, 0, clamp((t - (S.outro.t0 - .3)) / .3)) : 1;
+  // teleport out (2026-12-14): the AI viewer called the old 0.3 s fade "the character fades out abruptly on rep 10";
+  // now the character glows gold inside a light beam for TELEPORT s after the last rep, then is gone at QUEST COMPLETE
+  const tp = clamp((t - (S.outro.t0 - TELEPORT)) / TELEPORT);
+  const dim = t < S.quest.t1 ? 0 : t < S.quest.t1 + .4 ? (t - S.quest.t1) / .4 : t > S.outro.t0 - TELEPORT ? 1 - ease(tp) : 1;
   const cam = camera(t);
   ctx.save(); ctx.globalAlpha = dim; ctx.translate(cam.x, cam.y); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
-  const st = character(t); ctx.restore();
+  const st = character(t);
+  if (tp > 0 && tp < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(Math.PI * tp) * .75; drawSprite('pose', st.idx); ctx.restore(); }
+  ctx.restore();
+  if (tp > 0 && tp < 1) teleportBeam(tp);
   st.cam = cam;
   questWindow(t);
   tracker(t, st.rs);
@@ -558,6 +583,7 @@ window.boot = async function (spec) {
   draw(0); return true;
 };
 window.seek = function (t) { draw(t); return true; };
+window.boxes = function (t) { draw(t); return BOXES.map(b => ({ ...b })); };
 window.audit = function (times) {
   // text boxes outside the safe area while the video plays (the opening thumbnail frame is exempt)
   const bad = [];
