@@ -16,7 +16,8 @@ jobs:
       - name: Blender (cached)
         id: bl
         run: |
-          V=$(curl -s https://download.blender.org/release/Blender${{ inputs.series }}/ | grep -o "blender-${{ inputs.series }}\.[0-9]*-linux-x64\.tar\.xz" | sort -V | tail -1)
+          for i in 1 2 3; do V=$(curl -s --retry 3 https://download.blender.org/release/Blender${{ inputs.series }}/ | grep -o "blender-${{ inputs.series }}\.[0-9]*-linux-x64\.tar\.xz" | sort -V | tail -1); [ -n "$V" ] && break; sleep 10; done
+          [ -n "$V" ] || V="blender-4.5.17-linux-x64.tar.xz"   # last known good, if the index page is unreachable
           echo "file=$V" >> $GITHUB_OUTPUT; echo "Blender: $V"
       - uses: actions/cache@v4
         with: {path: ~/blender, key: "${{ steps.bl.outputs.file }}"}
