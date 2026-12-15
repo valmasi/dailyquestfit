@@ -286,7 +286,7 @@ L.new(acc.outputs[0], sock(mix.inputs, "Factor", "VALUE"))
 gem = nt.nodes.new("ShaderNodeEmission"); gem.inputs["Color"].default_value = (1.0, 0.22, 0.06, 1)
 L.new(gm.outputs[0], gem.inputs["Strength"])
 add_ = nt.nodes.new("ShaderNodeAddShader")
-L.new(toon(nt, sock(mix.outputs, "Result"), hi=1.12, bias=node_math(nt, "MULTIPLY", chan(nt, "face", cache), 0.5)), add_.inputs[0])   # face: mostly lit, cartoon-flat; L.new(gem.outputs[0], add_.inputs[1])
+L.new(toon(nt, sock(mix.outputs, "Result"), hi=1.12, bias=node_math(nt, "MULTIPLY", chan(nt, "face", cache), 0.62)), add_.inputs[0])   # face: mostly lit, cartoon-flat; L.new(gem.outputs[0], add_.inputs[1])
 L.new(add_.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
 human.data.materials.clear(); human.data.materials.append(skin)
 
@@ -368,10 +368,15 @@ for sgn in (1, -1):
 def pants_cut(nt, x, y, z):
     la = nt.nodes.new("ShaderNodeAttribute"); la.attribute_name = "lang"
     f = node_math(nt, "MINIMUM", node_math(nt, "SUBTRACT", z, CUFF), node_math(nt, "SUBTRACT", PANTS_TOP, z))
-    stripe = node_math(nt, "LESS_THAN", node_math(nt, "ABSOLUTE", la.outputs["Fac"]), 0.075)
+    lc = nt.nodes.new("ShaderNodeAttribute"); lc.attribute_name = "lcos"
+    stripe = node_math(nt, "MULTIPLY", node_math(nt, "LESS_THAN", node_math(nt, "ABSOLUTE", la.outputs["Fac"]), 0.075),
+                       node_math(nt, "GREATER_THAN", lc.outputs["Fac"], 0.0))
     return node_math(nt, "GREATER_THAN", f, 0.0), stripe
-leg_ang = np.where(np.abs(leg_ang) > 1.3, 3.0, np.abs(smooth(np.clip(leg_ang, -1.2, 1.2), 4)))   # |angle|: no false stripe where +pi wraps to -pi   # steady stripe line
-joggers = piece("joggers", legs_region, 0.014, cloth_mat("joggers", BLACK, COPPER, pants_cut, 0.8), extra={"lang": leg_ang})
+# stripe = sin(angle) crosses 0 AND cos(angle) > 0: linear across faces at the outer line, and no false line at the
+# inner seam where the angle wraps from +pi to -pi (cos < 0 there)
+lcos = np.cos(leg_ang)
+leg_ang = np.sin(smooth(np.clip(leg_ang, -1.2, 1.2), 4))   # steady stripe line
+joggers = piece("joggers", legs_region, 0.014, cloth_mat("joggers", BLACK, COPPER, pants_cut, 0.8), extra={"lang": leg_ang, "lcos": lcos})
 # trainers: a rounded shell (convex hull) around each foot, moving rigidly with the foot bone
 shoes_me = bpy.data.meshes.new("shoes"); bmS = bmesh.new()
 for s_, sgn in (("L", 1), ("R", -1)):
@@ -595,14 +600,14 @@ if not BUILD_ONLY:   # check renders (skipped when another script builds the cha
     cols = [(1, .15, .1), (1, .75, .1), (.9, .45, .1), (.2, .6, 1), (.1, .3, .9), (.5, .2, .9), (1, .3, .6), (.2, .9, .3),
             (.1, .7, .5), (.7, .9, .2), (.9, .1, .5), (1, .5, .2), (.3, .2, 1), (.2, .9, .9)]
     mm = bpy.data.materials.new("musclemap"); mm.use_nodes = True; mnt = mm.node_tree
-    mb = mnt.nodes["Principled BSDF"]; mb.inputs["Base Color"].default_value = (0.35, 0.33, 0.32, 1)
+    mb = mnt.nodes["Principled BSDF"]
     prev = None; mcache = {}
     for g, c in zip(GROUPS, cols):
         mx = mnt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; sock(mx.inputs, "B").default_value = (*c, 1)
-        if prev is None: sock(mx.inputs, "A").default_value = (0.35, 0.33, 0.32, 1)
+        if prev is None: sock(mx.inputs, "A").default_value = (0.5, 0.48, 0.46, 1)
         else: mnt.links.new(sock(prev.outputs, "Result"), sock(mx.inputs, "A"))
         mnt.links.new(chan(mnt, g, mcache), sock(mx.inputs, "Factor", "VALUE")); prev = mx
-    mnt.links.new(sock(prev.outputs, "Result"), mb.inputs["Base Color"])
+    mnt.nodes.remove(mb); mnt.links.new(toon(mnt, sock(prev.outputs, "Result"), rim=0.0), mnt.nodes["Material Output"].inputs["Surface"])
     human.data.materials[0] = mm
     dressed = [o for o in sc.objects if o.type == "MESH" and o is not human and o.name in ("vest", "joggers", "shoes", "wristbands")]
     for o in dressed: o.hide_render = True
