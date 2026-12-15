@@ -47,6 +47,10 @@ lv1_macro = dict(macro); lv1_macro.update({"muscle": 0.3, "weight": 0.35})
 lv1 = HS.create_human(macro_detail_dict=lv1_macro); TS.bake_targets(lv1)
 lv1_co = [v.co.copy() for v in lv1.data.vertices]
 bpy.data.objects.remove(lv1, do_unlink=True)
+# cartoon build: push the LV.99 body past the macro limit, away from LV.1 (bigger arms, chest, shoulders)
+EXAG = 0.5
+for v, c in zip(human.data.vertices, lv1_co): v.co = v.co + (v.co - c) * EXAG
+log["exaggerate"] = EXAG
 human.shape_key_add(name="Basis"); kb = human.shape_key_add(name="LV1", from_mix=False)
 for i, c in enumerate(lv1_co): kb.data[i].co = c
 for p in human.data.polygons: p.use_smooth = True
@@ -206,7 +210,7 @@ def toon(nt, col, shadow=0.6, mid=0.82, hi=1.1, rim=0.12):
     r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp; cr.interpolation = "CONSTANT"
     cr.elements[0].position = 0.0; cr.elements[0].color = (shadow / hi,) * 3 + (1,)
     cr.elements[1].position = 0.06; cr.elements[1].color = (mid / hi,) * 3 + (1,)
-    cr.elements.new(0.5).color = (1 / hi,) * 3 + (1,)
+    cr.elements.new(0.6).color = (1 / hi,) * 3 + (1,)
     cr.elements.new(0.95).color = (1, 1, 1, 1)
     L.new(bw.outputs[0], r.inputs[0])
     c = mixc(nt, "MULTIPLY", col, r.outputs["Color"])
@@ -360,7 +364,7 @@ for sgn in (1, -1):
         k = sel & (zb == b); c = co[k][:, :2].mean(axis=0)
         leg_ang[k] = np.arctan2(co[k][:, 1] - c[1], (co[k][:, 0] - c[0]) * sgn)
     top = legs_region & (np.sign(co[:, 0]) == sgn) & (zrel >= z_hip - 0.02)      # hips: stripe runs up the outer side
-    leg_ang[top] = np.arctan2(co[top, 1] - y_mid, ax_[top])
+    leg_ang[top] = np.where(ax_[top] > 0.09, np.arctan2(co[top, 1] - y_mid, ax_[top]), 3.0)   # none at the crotch
 def pants_cut(nt, x, y, z):
     la = nt.nodes.new("ShaderNodeAttribute"); la.attribute_name = "lang"
     f = node_math(nt, "MINIMUM", node_math(nt, "SUBTRACT", z, CUFF), node_math(nt, "SUBTRACT", PANTS_TOP, z))
@@ -427,7 +431,7 @@ if hair_keep.sum() > 50:
     head_bone = max(hs, key=hs.get)
     rng = np.random.default_rng(7); roots = []
     for i in rng.permutation(np.nonzero(hair_keep)[0]):
-        if all(np.linalg.norm(co[i] - q) > 0.02 for q in roots): roots.append(co[i])
+        if all(np.linalg.norm(co[i] - q) > 0.017 for q in roots): roots.append(co[i])
     hc = np.array([0.0, eye_y + 0.085, eye_z + 0.02])               # rough head centre
     bmH = bmesh.new(); K, R = 9, 6
     for p in roots:
@@ -435,13 +439,13 @@ if hair_keep.sum() > 50:
         fr = float(np.clip((eye_y + 0.075 - p[1]) / 0.05, 0, 1))                       # front hairline -> quiff
         side = float(np.clip((abs(p[0]) - 0.05) / 0.03, 0, 1) * np.clip((eye_z + 0.07 - p[2]) / 0.04, 0, 1))
         backw = float(np.clip((p[1] - (eye_y + 0.13)) / 0.04, 0, 1) * np.clip((eye_z + 0.08 - p[2]) / 0.05, 0, 1))
-        flow = np.array([0.3, 1.0, -0.1]) * (1 - fr) + np.array([0.25, 1.0, 0.6]) * fr
+        flow = np.array([0.3, 1.0, -0.1]) * (1 - fr) + np.array([0.3, 1.0, 0.35]) * fr
         low = max(side, backw)
         flow = flow * (1 - low) + np.array([0.0, 0.35, -1.0]) * low
         d = flow - n * np.dot(flow, n); d /= np.linalg.norm(d) + 1e-9
         Lh = 0.07 + 0.02 * fr - 0.035 * low
         lift = 0.008 + 0.022 * fr - 0.005 * low
-        r0 = 0.02 + 0.006 * fr
+        r0 = 0.022 + 0.006 * fr
         P0 = p - n * 0.004; P1 = p + n * lift + d * Lh * 0.45; P2 = p + n * lift * (0.2 + 0.6 * fr) + d * Lh
         b = np.cross(d, n); b /= np.linalg.norm(b) + 1e-9
         rings = []
@@ -451,7 +455,7 @@ if hair_keep.sum() > 50:
             if k == K - 1: rings.append([bmH.verts.new(Vector(pos))]); break
             tan = 2 * (1 - t) * (P1 - P0) + 2 * t * (P2 - P1); tan /= np.linalg.norm(tan)
             m_ = np.cross(b, tan); m_ /= np.linalg.norm(m_) + 1e-9
-            r = r0 * (1 - t) ** 0.8
+            r = r0 * max(0.0, 1 - t ** 1.7) ** 0.55          # rounded lock, not a spike
             rings.append([bmH.verts.new(Vector(pos + b * r * math.cos(a) + m_ * r * 0.4 * math.sin(a)))
                           for a in np.linspace(0, 2 * math.pi, R, endpoint=False)])
         for k in range(K - 2):
@@ -493,7 +497,7 @@ eyes = in_group("helper-l-eye", "helper-r-eye")
 if eyes.sum() > 20:
     em = bpy.data.materials.new("eyes"); em.use_nodes = True; ent = em.node_tree; ent.nodes.remove(ent.nodes["Principled BSDF"])
     ca = ent.nodes.new("ShaderNodeVertexColor"); ca.layer_name = "col"
-    ent.links.new(toon(ent, ca.outputs["Color"], shadow=0.8, mid=0.9, hi=1.0, rim=0.0), ent.nodes["Material Output"].inputs["Surface"])
+    ent.links.new(toon(ent, ca.outputs["Color"], shadow=0.92, mid=0.96, hi=1.0, rim=0.0), ent.nodes["Material Output"].inputs["Surface"])
     hl = np.array([-0.3, -1.0, 0.35]); hl /= np.linalg.norm(hl)          # cartoon catch-light direction
     def eye_col(i):
         for c, sel in centres.values():
@@ -507,7 +511,7 @@ if eyes.sum() > 20:
 body_sub = human.modifiers.new("smooth", "SUBSURF"); body_sub.levels = 0; body_sub.render_levels = 1
 # ink outlines (inverted hull): one Solidify "ink" per object, the last modifier; motion scripts may scale thickness per shot
 iw = human.vertex_groups.new(name="ink_w")
-facey = head & face
+facey = head & (co[:, 1] < eye_y + 0.045) & (co[:, 2] < eye_z + 0.06)
 iw.add([int(i) for i in np.nonzero(~facey)[0]], 1.0, "REPLACE"); iw.add([int(i) for i in np.nonzero(facey)[0]], 0.12, "REPLACE")
 add_ink(human, 0.008, ink_mat("ink"), "ink_w")
 add_ink(vest, 0.008, ink_mat("vest.ink", vest_cut)); add_ink(joggers, 0.008, ink_mat("joggers.ink", pants_cut))
@@ -531,7 +535,9 @@ def light(name, kind, loc, energy, color=(1, 1, 1), size=1.0):
     o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
     d = Vector((0, 0, 1.0)) - Vector(loc); o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); return o
 # one sun of strength 1: the cel shader's bands are cut on its 0..1 light level (rim light is drawn in the shader)
-key = light("key", "SUN", (-2.2, -2.8, 2.6), 1.0, (1, 1, 1)); key.data.angle = math.radians(2)
+key = light("key", "SUN", (-3.2, -1.9, 2.5), 1.0, (1, 1, 1)); key.data.angle = math.radians(2)   # from the side: bands shape the muscles
+for k_, v_ in (("shadow_filter_radius", 3.0), ("shadow_resolution_scale", 2.0)):
+    if hasattr(key.data, k_): setattr(key.data, k_, v_)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 50
 def shoot(tag, yaw_deg, z_target=None, dist=4.6, height=None):
@@ -562,6 +568,15 @@ for s in "LR":   # arms in FK for posing
         p = pb.get(f"{k}.{s}")
         if p and "IK_FK" in p and k.startswith("upper_arm"): p["IK_FK"] = 1.0
 set_fk_arms(38)
+def set_fists(curl_deg):
+    """curl every finger by its Rigify master control (0 = open hand)."""
+    for s in "LR":
+        for f in ("f_index", "f_middle", "f_ring", "f_pinky", "thumb"):
+            b = pb.get(f"{f}.01_master.{s}")
+            if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(curl_deg * (0.6 if f == "thumb" else 1.0)), 0, 0)
+    bpy.context.view_layer.update()
+set_fists(75)
+log["finger_masters"] = sorted(b.name for b in pb if b.name.endswith("_master.L"))
 if pb.get("head"): pb["head"].scale = (1.08, 1.08, 1.08)      # slightly bigger head: cartoon proportions (keep when posing)
 if not BUILD_ONLY:   # check renders (skipped when another script builds the character to animate it)
     for tag, yaw in (("turn_front", 0), ("turn_34", 35), ("turn_side", 90), ("turn_back", 180)):
@@ -593,6 +608,8 @@ if not BUILD_ONLY:   # check renders (skipped when another script builds the cha
     shoot("musclemap_front", 0); shoot("musclemap_back", 180)
     human.data.materials[0] = skin
     shoot("face", 15, z_target=eye_z - 0.03, dist=0.9, height=eye_z)
+    hz = float(co[np.array([d_.startswith("hand") or d_.startswith("f_") for d_ in dom]), 2].mean())
+    shoot("hands", 25, z_target=hz, dist=1.6, height=hz + 0.1)
     human.data.materials[0] = skin
     for o in dressed: o.hide_render = False
     lap("musclemap")
