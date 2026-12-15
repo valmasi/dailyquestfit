@@ -200,7 +200,7 @@ def mixc(nt, blend, a, b, fac=1.0):
         if isinstance(v, (tuple, list)): t.default_value = (*v[:3], 1)
         else: nt.links.new(v, t)
     return sock(m.outputs, "Result")
-def toon(nt, col, shadow=0.6, mid=0.82, hi=1.1, rim=0.12):
+def toon(nt, col, shadow=0.6, mid=0.82, hi=1.1, rim=0.12, bias=None):
     """Cel shading: the diffuse light (one sun of strength 1 -> 0..1) is cut into flat bands
     shadow / mid / lit / highlight, times the base colour, plus a thin cool rim on lit edges. Returns a shader socket."""
     L = nt.links; col = cval(nt, col)
@@ -212,7 +212,7 @@ def toon(nt, col, shadow=0.6, mid=0.82, hi=1.1, rim=0.12):
     cr.elements[1].position = 0.06; cr.elements[1].color = (mid / hi,) * 3 + (1,)
     cr.elements.new(0.6).color = (1 / hi,) * 3 + (1,)
     cr.elements.new(0.95).color = (1, 1, 1, 1)
-    L.new(bw.outputs[0], r.inputs[0])
+    L.new(node_math(nt, "ADD", bw.outputs[0], bias) if bias is not None else bw.outputs[0], r.inputs[0])
     c = mixc(nt, "MULTIPLY", col, r.outputs["Color"])
     sc_ = nt.nodes.new("ShaderNodeVectorMath"); sc_.operation = "SCALE"; sc_.inputs["Scale"].default_value = hi
     L.new(c, sc_.inputs[0])
@@ -253,7 +253,7 @@ def add_ink(ob, thick, material, vgroup=None):
 # colours picked from the 2D reference art (sRGB -> linear), shown 1:1 with the Standard view transform
 SKIN = (0.50, 0.195, 0.08)
 # EEVEE allows only ~16 vertex attributes per shader, so the 14 muscle masks + brows are packed 4 to a colour attribute
-CHANNELS = GROUPS + ["brow"]
+CHANNELS = GROUPS + ["brow", "face"]
 PACK = {c: ("m" + "ABCD"[k // 4], k % 4) for k, c in enumerate(CHANNELS)}
 def chan(nt, c, cache):
     an, k = PACK[c]
@@ -286,7 +286,7 @@ L.new(acc.outputs[0], sock(mix.inputs, "Factor", "VALUE"))
 gem = nt.nodes.new("ShaderNodeEmission"); gem.inputs["Color"].default_value = (1.0, 0.22, 0.06, 1)
 L.new(gm.outputs[0], gem.inputs["Strength"])
 add_ = nt.nodes.new("ShaderNodeAddShader")
-L.new(toon(nt, sock(mix.outputs, "Result"), hi=1.12), add_.inputs[0]); L.new(gem.outputs[0], add_.inputs[1])
+L.new(toon(nt, sock(mix.outputs, "Result"), hi=1.12, bias=node_math(nt, "MULTIPLY", chan(nt, "face", cache), 0.5)), add_.inputs[0])   # face: mostly lit, cartoon-flat; L.new(gem.outputs[0], add_.inputs[1])
 L.new(add_.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
 human.data.materials.clear(); human.data.materials.append(skin)
 
@@ -370,7 +370,7 @@ def pants_cut(nt, x, y, z):
     f = node_math(nt, "MINIMUM", node_math(nt, "SUBTRACT", z, CUFF), node_math(nt, "SUBTRACT", PANTS_TOP, z))
     stripe = node_math(nt, "LESS_THAN", node_math(nt, "ABSOLUTE", la.outputs["Fac"]), 0.075)
     return node_math(nt, "GREATER_THAN", f, 0.0), stripe
-leg_ang = np.where(leg_ang > 2.9, 3.0, smooth(np.clip(leg_ang, -1.2, 1.2), 4))   # steady stripe line
+leg_ang = np.where(np.abs(leg_ang) > 1.3, 3.0, np.abs(smooth(np.clip(leg_ang, -1.2, 1.2), 4)))   # |angle|: no false stripe where +pi wraps to -pi   # steady stripe line
 joggers = piece("joggers", legs_region, 0.014, cloth_mat("joggers", BLACK, COPPER, pants_cut, 0.8), extra={"lang": leg_ang})
 # trainers: a rounded shell (convex hull) around each foot, moving rigidly with the foot bone
 shoes_me = bpy.data.meshes.new("shoes"); bmS = bmesh.new()
@@ -480,6 +480,7 @@ for c, _ in centres.values():
     brow[body & (sg > -0.016) & (sg < 0.03) & (ny_ < -0.4) & (z > c[2] + 0.017 - 0.12 * dx * dx / 0.03) & (z < c[2] + 0.034 - 0.2 * dx * dx / 0.03)] = 1
 brow = smooth(brow, 1)
 soft["brow"] = brow
+soft["face"] = smooth((head & (co[:, 1] < eye_y + 0.05) & (co[:, 2] < eye_z + 0.07)).astype(float), 3)
 for k in range(4):
     arr = np.zeros((N, 4), dtype=np.float32)
     for c, (an, j) in PACK.items():
@@ -608,10 +609,10 @@ if not BUILD_ONLY:   # check renders (skipped when another script builds the cha
     shoot("musclemap_front", 0); shoot("musclemap_back", 180)
     human.data.materials[0] = skin
     shoot("face", 15, z_target=eye_z - 0.03, dist=0.9, height=eye_z)
-    hz = float(co[np.array([d_.startswith("hand") or d_.startswith("f_") for d_ in dom]), 2].mean())
-    shoot("hands", 25, z_target=hz, dist=1.6, height=hz + 0.1)
     human.data.materials[0] = skin
     for o in dressed: o.hide_render = False
+    hz = float(co[np.array([d_.startswith("hand") or d_.startswith("f_") for d_ in dom]), 2].mean())
+    shoot("hands", 25, z_target=hz, dist=1.6, height=hz + 0.1)
     lap("musclemap")
 
     # glow + xray demo: quads and glutes active, joggers see-through
