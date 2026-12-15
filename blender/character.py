@@ -240,10 +240,11 @@ def ink_mat(name, cut=None):
     L.new(sh, nt.nodes["Material Output"].inputs["Surface"])
     m.use_backface_culling = True
     return m
-def add_ink(ob, thick, material):
+def add_ink(ob, thick, material, vgroup=None):
     ob.data.materials.append(material)
     s = ob.modifiers.new("ink", "SOLIDIFY"); s.thickness = -thick; s.offset = -1.0; s.use_flip_normals = True
-    s.use_rim = False; s.material_offset = len(ob.data.materials) - 1; s.use_even_offset = True
+    s.use_rim = False; s.material_offset = len(ob.data.materials) - 1; s.use_even_offset = False; s.use_quality_normals = True
+    if vgroup: s.vertex_group = vgroup; s.thickness_vertex_group = 0.0
     return s
 # colours picked from the 2D reference art (sRGB -> linear), shown 1:1 with the Standard view transform
 SKIN = (0.50, 0.195, 0.08)
@@ -269,12 +270,14 @@ for k, g in enumerate(GROUPS):
     else:
         ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "MAXIMUM"; ad.location = (-500, y0 - 80 * k)
         L.new(acc.outputs[0], ad.inputs[0]); L.new(mul.outputs[0], ad.inputs[1]); acc = ad
-glow = nt.nodes.new("ShaderNodeValue"); glow.name = glow.label = "glow_strength"; glow.outputs[0].default_value = 4.0
+glow = nt.nodes.new("ShaderNodeValue"); glow.name = glow.label = "glow_strength"; glow.outputs[0].default_value = 0.6
+acc_soft = acc
+acc = nt.nodes.new("ShaderNodeMath"); acc.operation = "GREATER_THAN"; L.new(acc_soft.outputs[0], acc.inputs[0]); acc.inputs[1].default_value = 0.35
 gm = nt.nodes.new("ShaderNodeMath"); gm.operation = "MULTIPLY"; L.new(acc.outputs[0], gm.inputs[0]); L.new(glow.outputs[0], gm.inputs[1])
 mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
 bmx = nt.nodes.new("ShaderNodeMix"); bmx.data_type = "RGBA"
 sock(bmx.inputs, "A").default_value = (*SKIN, 1); sock(bmx.inputs, "B").default_value = (0.03, 0.014, 0.008, 1)
-L.new(chan(nt, "brow", cache), sock(bmx.inputs, "Factor", "VALUE")); L.new(sock(bmx.outputs, "Result"), sock(mix.inputs, "A")); sock(mix.inputs, "B").default_value = (0.95, 0.12, 0.05, 1)
+L.new(node_math(nt, "GREATER_THAN", chan(nt, "brow", cache), 0.45), sock(bmx.inputs, "Factor", "VALUE")); L.new(sock(bmx.outputs, "Result"), sock(mix.inputs, "A")); sock(mix.inputs, "B").default_value = (1.0, 0.2, 0.04, 1)
 L.new(acc.outputs[0], sock(mix.inputs, "Factor", "VALUE"))
 gem = nt.nodes.new("ShaderNodeEmission"); gem.inputs["Color"].default_value = (1.0, 0.22, 0.06, 1)
 L.new(gm.outputs[0], gem.inputs["Strength"])
@@ -295,7 +298,7 @@ def cloth_mat(name, base, accent, cut, rough=0.65):
     keep, acc_ = cut(nt, sp.outputs[0], sp.outputs[1], sp.outputs[2])
     shade = toon(nt, mixc(nt, "MIX", base, accent, acc_), hi=1.06 if rough > 0.6 else 1.15)
     xv = nt.nodes.new("ShaderNodeValue"); xv.name = xv.label = "xray"; xv.outputs[0].default_value = 0.0
-    solid = node_math(nt, "MULTIPLY", keep, node_math(nt, "MULTIPLY_ADD", xv.outputs[0], -0.85, 1.0))
+    solid = node_math(nt, "MULTIPLY", keep, node_math(nt, "MULTIPLY_ADD", xv.outputs[0], -1.0, 1.0))
     tr = nt.nodes.new("ShaderNodeBsdfTransparent"); ms = nt.nodes.new("ShaderNodeMixShader")
     L.new(solid, ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(shade, ms.inputs[2])
     L.new(ms.outputs[0], out_n.inputs["Surface"])
@@ -432,14 +435,14 @@ if hair_keep.sum() > 50:
         fr = float(np.clip((eye_y + 0.075 - p[1]) / 0.05, 0, 1))                       # front hairline -> quiff
         side = float(np.clip((abs(p[0]) - 0.05) / 0.03, 0, 1) * np.clip((eye_z + 0.07 - p[2]) / 0.04, 0, 1))
         backw = float(np.clip((p[1] - (eye_y + 0.13)) / 0.04, 0, 1) * np.clip((eye_z + 0.08 - p[2]) / 0.05, 0, 1))
-        flow = np.array([0.3, 1.0, 0.1]) * (1 - fr) + np.array([0.25, 0.5, 1.0]) * fr
+        flow = np.array([0.3, 1.0, -0.1]) * (1 - fr) + np.array([0.25, 1.0, 0.6]) * fr
         low = max(side, backw)
         flow = flow * (1 - low) + np.array([0.0, 0.35, -1.0]) * low
         d = flow - n * np.dot(flow, n); d /= np.linalg.norm(d) + 1e-9
-        Lh = 0.055 + 0.03 * fr - 0.025 * low
-        lift = 0.014 + 0.03 * fr - 0.008 * low
-        r0 = 0.015 + 0.006 * fr
-        P0 = p - n * 0.004; P1 = p + n * lift + d * Lh * 0.45; P2 = p + n * lift * (0.5 + 0.7 * fr) + d * Lh
+        Lh = 0.07 + 0.02 * fr - 0.035 * low
+        lift = 0.008 + 0.022 * fr - 0.005 * low
+        r0 = 0.02 + 0.006 * fr
+        P0 = p - n * 0.004; P1 = p + n * lift + d * Lh * 0.45; P2 = p + n * lift * (0.2 + 0.6 * fr) + d * Lh
         b = np.cross(d, n); b /= np.linalg.norm(b) + 1e-9
         rings = []
         for k in range(K):
@@ -449,7 +452,7 @@ if hair_keep.sum() > 50:
             tan = 2 * (1 - t) * (P1 - P0) + 2 * t * (P2 - P1); tan /= np.linalg.norm(tan)
             m_ = np.cross(b, tan); m_ /= np.linalg.norm(m_) + 1e-9
             r = r0 * (1 - t) ** 0.8
-            rings.append([bmH.verts.new(Vector(pos + b * r * math.cos(a) + m_ * r * 0.5 * math.sin(a)))
+            rings.append([bmH.verts.new(Vector(pos + b * r * math.cos(a) + m_ * r * 0.4 * math.sin(a)))
                           for a in np.linspace(0, 2 * math.pi, R, endpoint=False)])
         for k in range(K - 2):
             A_, B_ = rings[k], rings[k + 1]
@@ -469,8 +472,8 @@ if hair_keep.sum() > 50:
 # eyebrows painted into the skin (attribute "brow")
 brow = np.zeros(N)
 for c, _ in centres.values():
-    dx = x - c[0]
-    brow[body & (ny_ < -0.4) & (z > c[2] + 0.017 - 0.12 * dx * dx / 0.03) & (z < c[2] + 0.036 - 0.2 * dx * dx / 0.03) & (np.abs(dx) < 0.03)] = 1
+    dx = x - c[0]; sg = np.sign(c[0]) * dx
+    brow[body & (sg > -0.016) & (sg < 0.03) & (ny_ < -0.4) & (z > c[2] + 0.017 - 0.12 * dx * dx / 0.03) & (z < c[2] + 0.034 - 0.2 * dx * dx / 0.03)] = 1
 brow = smooth(brow, 1)
 soft["brow"] = brow
 for k in range(4):
@@ -503,11 +506,13 @@ if eyes.sum() > 20:
     eye_ob = piece("eyes", eyes, 0.0, em, eye_col, subsurf=0)
 body_sub = human.modifiers.new("smooth", "SUBSURF"); body_sub.levels = 0; body_sub.render_levels = 1
 # ink outlines (inverted hull): one Solidify "ink" per object, the last modifier; motion scripts may scale thickness per shot
-add_ink(human, 0.008, ink_mat("ink"))
+iw = human.vertex_groups.new(name="ink_w")
+facey = head & face
+iw.add([int(i) for i in np.nonzero(~facey)[0]], 1.0, "REPLACE"); iw.add([int(i) for i in np.nonzero(facey)[0]], 0.12, "REPLACE")
+add_ink(human, 0.008, ink_mat("ink"), "ink_w")
 add_ink(vest, 0.008, ink_mat("vest.ink", vest_cut)); add_ink(joggers, 0.008, ink_mat("joggers.ink", pants_cut))
 add_ink(shoes, 0.007, bpy.data.materials["ink"]); add_ink(bands, 0.004, bpy.data.materials["ink"])
 for hp in hair_parts: add_ink(hp, 0.005 if hp.name == "hair" else 0.0035, bpy.data.materials["ink"])
-if eyes.sum() > 20: add_ink(eye_ob, 0.0015, bpy.data.materials["ink"])
 log["outfit_vertices"] = {"vest": int(vest_region.sum()), "joggers": int(legs_region.sum()), "shoes": len(shoes_me.vertices),
                           "hair": int(hair_keep.sum()), "bands": int(band_keep.sum()), "eyes": int(eyes.sum())}
 lap("outfit")
