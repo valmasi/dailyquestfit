@@ -148,7 +148,7 @@ for g in GROUPS:
     a = smooth(mask[g]) * body
     at = me.attributes.new("m_" + g, "FLOAT", "POINT"); at.data.foreach_set("value", a.astype(np.float32))
 log["muscle_vertices"] = counts
-lap("muscles")
+lap("muscles"); print(json.dumps({k: log[k] for k in ("rig", "landmarks", "muscle_vertices")}), flush=True)
 
 # ---------------------------------------------------------------- materials
 def sock(socks, name, typ="RGBA"):
@@ -260,8 +260,8 @@ bands = piece("wristbands", band_keep, 0.009, bm_)
 eyes = in_group("helper-l-eye", "helper-r-eye")
 if eyes.sum() > 20:
     em, eb = mat("eyes", (0.9, 0.9, 0.88), 0.15)
-    ca = eb.id_data.node_tree.nodes.new("ShaderNodeVertexColor"); ca.layer_name = "col"
-    eb.id_data.node_tree.links.new(ca.outputs["Color"], eb.inputs["Base Color"])
+    ca = em.node_tree.nodes.new("ShaderNodeVertexColor"); ca.layer_name = "col"
+    em.node_tree.links.new(ca.outputs["Color"], eb.inputs["Base Color"])
     centres = {}
     for s, gname_ in (("l", "helper-l-eye"), ("r", "helper-r-eye")):
         sel = in_group(gname_); centres[s] = (co[sel].mean(axis=0), sel)
