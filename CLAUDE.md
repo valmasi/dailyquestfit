@@ -28,3 +28,10 @@ Read docs/ARCHITECTURE.md first. Run everything with `.venv\Scripts\python` (Win
   adds 5 engagement ideas a day to state/ideas.json / docs/IDEAS.md for the daily improvement task to build.
 - Boss HP bar (2026-12-06): the quest tracker is a boss fight (dqf/spec.py BOSSES, or quest.boss in the episode,
   max 14 chars). Bosses are lazy-habit villains only: never body parts, fat or body-shaming.
+
+## OVERHAUL IN PROGRESS (owner 2026-12-15): "fundamentally change the Shorts, aggressive and creative"
+The single-exercise push-up format is being replaced by multi-move ROUTINE Shorts modelled on @Workout4D's structure
+(before/after hook, 3-4 different moves in ~18 s, move labels with time/sets, settings like bed/chair/wall, series
+badge, muscle highlight), honest and gamer-flavoured. Until this section is removed, the daily improvement tasks must
+NOT edit engine/dqf.js, dqf/make.py, dqf/spec.py, dqf/writer.py, dqf/main.py, dqf/sprites.py, dqf/library.py or
+data/exercises.yml: limit yourselves to docs, insights, SEO and tests, or skip the day.
