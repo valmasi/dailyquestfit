@@ -295,7 +295,8 @@ for s_, sgn in (("L", 1), ("R", -1)):
     pts = co[body & (zrel < ank + 0.02) & (np.sign(co[:, 0]) == sgn)]
     vs = [bmS.verts.new(Vector(p)) for p in pts]
     res = bmesh.ops.convex_hull(bmS, input=vs)
-    bmesh.ops.delete(bmS, geom=[g for g in res["geom_interior"] + res["geom_unused"] if isinstance(g, bmesh.types.BMVert)], context="VERTS")
+    gone = {g for g in res["geom_interior"] + res["geom_unused"] if isinstance(g, bmesh.types.BMVert)}
+    bmesh.ops.delete(bmS, geom=list(gone), context="VERTS")
 bmS.to_mesh(shoes_me); bmS.free()
 shoes = bpy.data.objects.new("shoes", shoes_me); bpy.context.scene.collection.objects.link(shoes)
 shoes.parent = rig; shoes.matrix_parent_inverse = rig.matrix_world.inverted()
