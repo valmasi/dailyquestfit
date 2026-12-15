@@ -18,7 +18,7 @@ import numpy as np
 from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["/tmp/char"]
-out = ARGS[0]; QUICK = "--quick" in ARGS
+out = ARGS[0]; QUICK = "--quick" in ARGS; BUILD_ONLY = "--build-only" in ARGS
 os.makedirs(out, exist_ok=True)
 log = {"blender": bpy.app.version_string, "t": {}}
 T0 = time.time()
@@ -34,11 +34,18 @@ RS = importlib.import_module(MP + ".services.rigservice").RigService
 
 # ---------------------------------------------------------------- body
 macro = TS.get_default_macro_info_dict()
-macro.update({"gender": 1.0, "age": 0.5, "muscle": 0.9, "weight": 0.42, "height": 0.5, "proportions": 0.8})
+macro.update({"gender": 1.0, "age": 0.5, "muscle": 1.0, "weight": 0.55, "height": 0.5, "proportions": 0.8})
 if "race" in macro: macro["race"] = {"african": 0.35, "asian": 0.2, "caucasian": 0.45}
 log["macro"] = macro
 human = HS.create_human(macro_detail_dict=macro)
 TS.bake_targets(human)
+# LV.1 body as a shape key on the same mesh: the character can morph from slim beginner to the LV.99 build on camera
+lv1_macro = dict(macro); lv1_macro.update({"muscle": 0.3, "weight": 0.35})
+lv1 = HS.create_human(macro_detail_dict=lv1_macro); TS.bake_targets(lv1)
+lv1_co = [v.co.copy() for v in lv1.data.vertices]
+bpy.data.objects.remove(lv1, do_unlink=True)
+human.shape_key_add(name="Basis"); kb = human.shape_key_add(name="LV1", from_mix=False)
+for i, c in enumerate(lv1_co): kb.data[i].co = c
 for p in human.data.polygons: p.use_smooth = True
 lap("body")
 
@@ -288,6 +295,7 @@ def pants_cut(nt, x, y, z):
     f = node_math(nt, "MINIMUM", node_math(nt, "SUBTRACT", z, CUFF), node_math(nt, "SUBTRACT", PANTS_TOP, z))
     stripe = node_math(nt, "LESS_THAN", node_math(nt, "ABSOLUTE", la.outputs["Fac"]), 0.075)
     return node_math(nt, "GREATER_THAN", f, 0.0), stripe
+leg_ang = np.where(leg_ang > 2.9, 3.0, smooth(np.clip(leg_ang, -1.2, 1.2), 4))   # steady stripe line
 joggers = piece("joggers", legs_region, 0.014, cloth_mat("joggers", BLACK, COPPER, pants_cut, 0.8), extra={"lang": leg_ang})
 # trainers: a rounded shell (convex hull) around each foot, moving rigidly with the foot bone
 shoes_me = bpy.data.meshes.new("shoes"); bmS = bmesh.new()
@@ -310,8 +318,7 @@ sh_d = shoes.modifiers.new("puff", "DISPLACE"); sh_d.strength = 0.006; sh_d.mid_
 for p_ in shoes_me.polygons: p_.use_smooth = True
 def shoe_cut(nt, x, y, z):
     sole = node_math(nt, "LESS_THAN", z, 0.024)
-    band = node_math(nt, "MULTIPLY", node_math(nt, "GREATER_THAN", z, 0.045), node_math(nt, "LESS_THAN", z, 0.052))
-    return node_math(nt, "ADD", 1.0, 0.0), node_math(nt, "MAXIMUM", sole, band)
+    return node_math(nt, "ADD", 1.0, 0.0), sole
 shoes.data.materials.append(cloth_mat("shoes", TEAL, COPPER, shoe_cut, 0.5))
 feet_keep = body & (zrel < ank + 0.02)
 hm_ = next((m for m in human.modifiers if m.type == "MASK"), None)   # hide the bare feet inside the trainers
@@ -432,50 +439,57 @@ for s in "LR":   # arms in FK for posing
         p = pb.get(f"{k}.{s}")
         if p and "IK_FK" in p and k.startswith("upper_arm"): p["IK_FK"] = 1.0
 set_fk_arms(38)
-for tag, yaw in (("turn_front", 0), ("turn_34", 35), ("turn_side", 90), ("turn_back", 180)):
-    shoot(tag, yaw)
-    if QUICK and tag == "turn_34": break
-lap("turnaround")
+if not BUILD_ONLY:   # check renders (skipped when another script builds the character to animate it)
+    for tag, yaw in (("turn_front", 0), ("turn_34", 35), ("turn_side", 90), ("turn_back", 180)):
+        shoot(tag, yaw)
+        if QUICK and tag == "turn_34": break
+    lap("turnaround")
+    human.data.shape_keys.key_blocks["LV1"].value = 1.0
+    for o in sc.objects:
+        if o.data and getattr(o.data, "shape_keys", None) and "LV1" in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks["LV1"].value = 1.0
+    shoot("lv1_front", 0)
+    for o in sc.objects:
+        if o.data and getattr(o.data, "shape_keys", None) and "LV1" in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks["LV1"].value = 0.0
 
-# muscle map: every group a distinct colour, outfit hidden
-cols = [(1, .15, .1), (1, .75, .1), (.9, .45, .1), (.2, .6, 1), (.1, .3, .9), (.5, .2, .9), (1, .3, .6), (.2, .9, .3),
-        (.1, .7, .5), (.7, .9, .2), (.9, .1, .5), (1, .5, .2), (.3, .2, 1), (.2, .9, .9)]
-mm = bpy.data.materials.new("musclemap"); mm.use_nodes = True; mnt = mm.node_tree
-mb = mnt.nodes["Principled BSDF"]; mb.inputs["Base Color"].default_value = (0.35, 0.33, 0.32, 1)
-prev = None; mcache = {}
-for g, c in zip(GROUPS, cols):
-    mx = mnt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; sock(mx.inputs, "B").default_value = (*c, 1)
-    if prev is None: sock(mx.inputs, "A").default_value = (0.35, 0.33, 0.32, 1)
-    else: mnt.links.new(sock(prev.outputs, "Result"), sock(mx.inputs, "A"))
-    mnt.links.new(chan(mnt, g, mcache), sock(mx.inputs, "Factor", "VALUE")); prev = mx
-mnt.links.new(sock(prev.outputs, "Result"), mb.inputs["Base Color"])
-human.data.materials[0] = mm
-dressed = [o for o in sc.objects if o.type == "MESH" and o is not human and o.name in ("vest", "joggers", "shoes", "wristbands")]
-for o in dressed: o.hide_render = True
-shoot("musclemap_front", 0); shoot("musclemap_back", 180)
-human.data.materials[0] = skin
-shoot("face", 15, z_target=eye_z - 0.03, dist=0.9, height=eye_z)
-human.data.materials[0] = skin
-for o in dressed: o.hide_render = False
-lap("musclemap")
+    # muscle map: every group a distinct colour, outfit hidden
+    cols = [(1, .15, .1), (1, .75, .1), (.9, .45, .1), (.2, .6, 1), (.1, .3, .9), (.5, .2, .9), (1, .3, .6), (.2, .9, .3),
+            (.1, .7, .5), (.7, .9, .2), (.9, .1, .5), (1, .5, .2), (.3, .2, 1), (.2, .9, .9)]
+    mm = bpy.data.materials.new("musclemap"); mm.use_nodes = True; mnt = mm.node_tree
+    mb = mnt.nodes["Principled BSDF"]; mb.inputs["Base Color"].default_value = (0.35, 0.33, 0.32, 1)
+    prev = None; mcache = {}
+    for g, c in zip(GROUPS, cols):
+        mx = mnt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; sock(mx.inputs, "B").default_value = (*c, 1)
+        if prev is None: sock(mx.inputs, "A").default_value = (0.35, 0.33, 0.32, 1)
+        else: mnt.links.new(sock(prev.outputs, "Result"), sock(mx.inputs, "A"))
+        mnt.links.new(chan(mnt, g, mcache), sock(mx.inputs, "Factor", "VALUE")); prev = mx
+    mnt.links.new(sock(prev.outputs, "Result"), mb.inputs["Base Color"])
+    human.data.materials[0] = mm
+    dressed = [o for o in sc.objects if o.type == "MESH" and o is not human and o.name in ("vest", "joggers", "shoes", "wristbands")]
+    for o in dressed: o.hide_render = True
+    shoot("musclemap_front", 0); shoot("musclemap_back", 180)
+    human.data.materials[0] = skin
+    shoot("face", 15, z_target=eye_z - 0.03, dist=0.9, height=eye_z)
+    human.data.materials[0] = skin
+    for o in dressed: o.hide_render = False
+    lap("musclemap")
 
-# glow + xray demo: quads and glutes active, joggers see-through
-for g, v in (("quads", 1.0), ("glutes", 0.7)):
-    skin.node_tree.nodes["act_" + g].outputs[0].default_value = v
-bpy.data.materials["joggers"].node_tree.nodes["xray"].outputs[0].default_value = 1.0
-# deep squat: lower the torso (IK feet stay planted), lean the chest forward a little
-base = pb["torso"].matrix.copy(); m = base.copy(); m.translation.z -= 0.42; pb["torso"].matrix = m
-if pb.get("chest"): pb["chest"].rotation_mode = "XYZ"; pb["chest"].rotation_euler = (math.radians(22), 0, 0)
-set_fk_arms(-55)
-bpy.context.view_layer.update()
-shoot("squat_34", 40, z_target=H * 0.38, dist=4.0)
-if not QUICK: shoot("squat_side", 90, z_target=H * 0.38, dist=4.0)
-# reset to rest for the saved file
-pb["torso"].matrix = base
-if pb.get("chest"): pb["chest"].rotation_euler = (0, 0, 0)
-for g in GROUPS: skin.node_tree.nodes["act_" + g].outputs[0].default_value = 0.0
-bpy.data.materials["joggers"].node_tree.nodes["xray"].outputs[0].default_value = 0.0
-lap("squat")
+    # glow + xray demo: quads and glutes active, joggers see-through
+    for g, v in (("quads", 1.0), ("glutes", 0.7)):
+        skin.node_tree.nodes["act_" + g].outputs[0].default_value = v
+    bpy.data.materials["joggers"].node_tree.nodes["xray"].outputs[0].default_value = 1.0
+    # deep squat: lower the torso (IK feet stay planted), lean the chest forward a little
+    base = pb["torso"].matrix.copy(); m = base.copy(); m.translation.z -= 0.42; pb["torso"].matrix = m
+    if pb.get("chest"): pb["chest"].rotation_mode = "XYZ"; pb["chest"].rotation_euler = (math.radians(22), 0, 0)
+    set_fk_arms(-55)
+    bpy.context.view_layer.update()
+    shoot("squat_34", 40, z_target=H * 0.38, dist=4.0)
+    if not QUICK: shoot("squat_side", 90, z_target=H * 0.38, dist=4.0)
+    # reset to rest for the saved file
+    pb["torso"].matrix = base
+    if pb.get("chest"): pb["chest"].rotation_euler = (0, 0, 0)
+    for g in GROUPS: skin.node_tree.nodes["act_" + g].outputs[0].default_value = 0.0
+    bpy.data.materials["joggers"].node_tree.nodes["xray"].outputs[0].default_value = 0.0
+    lap("squat")
 
 human.name = "DQF.body"
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "character.blend"), compress=True)
