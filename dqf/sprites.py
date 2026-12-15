@@ -20,6 +20,8 @@ def exercises():
     if EX is None:
         import yaml
         EX = yaml.safe_load((core.ROOT / "data/exercises.yml").read_text(encoding="utf8"))
+        mv = core.ROOT / "data/moves.yml"          # routine moves (2026-12-15 overhaul): same keys, merged in
+        if mv.exists(): EX.update({k: {**v, "routine": True} for k, v in (yaml.safe_load(mv.read_text(encoding="utf8")) or {}).items()})
     return EX
 
 

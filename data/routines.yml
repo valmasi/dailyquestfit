@@ -1,0 +1,38 @@
+# Routine themes (2026-12-15 overhaul). A Short = one theme: 3-4 moves of its setting(s), shown one after another
+# (move name, time and sets, muscles glowing), then a 2x2 "full quest" grid to screenshot/save.
+# hook/benefit lines must stay honest: strength, posture, mobility, energy. Never fat loss or a body change by a date.
+floor_core:
+  search_seeds: ['core workout at home', 'ab workout no equipment', 'core exercises for beginners']
+  progress: {start: 2, goal: 5, unit: ROUNDS, days: 30, minutes: 6}
+  title_seed: No-Equipment Core Quest
+  setting_line: ON THE FLOOR · NO EQUIPMENT
+  settings: [floor, bed]
+  benefit: a stronger core
+bed_wakeup:
+  search_seeds: ['bed workout', 'morning workout in bed', 'exercises in bed']
+  progress: {start: 2, goal: 5, unit: ROUNDS, days: 30, minutes: 6}
+  title_seed: Too Cold To Leave Bed? Wake-Up Quest
+  setting_line: IN BED OR ON THE FLOOR
+  settings: [bed, floor]
+  benefit: waking your body up before the day starts
+desk_reset:
+  search_seeds: ['posture exercises', 'desk posture fix', 'exercises for gamers']
+  progress: {start: 2, goal: 5, unit: ROUNDS, days: 30, minutes: 6}
+  title_seed: Gamer Posture Reset
+  setting_line: AT THE WALL · NEXT TO YOUR DESK
+  settings: [wall, standing, chair]
+  benefit: undoing hours hunched at a desk
+queue_burst:
+  search_seeds: ['quick workout at home', '2 minute workout', 'workout for gamers']
+  progress: {start: 2, goal: 5, unit: ROUNDS, days: 30, minutes: 6}
+  title_seed: Do This While The Queue Pops
+  setting_line: STANDING · 2 MIN
+  settings: [standing, wall]
+  benefit: a quick energy and blood-flow boost between matches
+chair_quest:
+  search_seeds: ['chair workout', 'arm workout at home', 'workout for gamers']
+  progress: {start: 2, goal: 5, unit: ROUNDS, days: 30, minutes: 6}
+  title_seed: Gaming Chair Arm Quest
+  setting_line: WITH YOUR CHAIR
+  settings: [chair, wall, floor]
+  benefit: stronger arms and shoulders

@@ -10,6 +10,7 @@ A file called PAUSE in the repo root stops everything.
 import argparse, datetime as dt, json, random, re
 from . import core, writer, make, qa, learn, looks, seo, poll, mains
 from . import youtube as YT
+from .sprites import exercises
 
 H = core.HISTORY
 
@@ -22,7 +23,7 @@ def record(e):
 def ready_exercises():
     ex = []
     for p in sorted((core.ROOT / "assets/sprites").glob("*/lv99/strip/web")):
-        if any(p.glob("pose_*.webp")) and not p.parts[-4].startswith("_"): ex.append(p.parts[-4])
+        if any(p.glob("pose_*.webp")) and not p.parts[-4].startswith("_") and not exercises().get(p.parts[-4], {}).get("routine"): ex.append(p.parts[-4])
     return ex
 
 
@@ -59,9 +60,52 @@ def next_library(ready, state, today=None):
     if any(v.get("last") == today for v in state.values()): return None
     for ex in exercises():
         if ex in ready: continue
+        if exercises()[ex].get("routine"): continue      # routine moves wait for the new animation route (owner 2026-12-15)
         if state.get(ex, {}).get("tries", 0) >= LIBRARY_TRIES: continue
         return ex
     return None
+
+
+def routine_on():
+    return core.CFG["publish"].get("format", "single") == "routine"
+
+
+def routine_slot(slot, at, hist, n, up):
+    """Make, test and schedule one ROUTINE Short (dqf/routine.py). Returns False to fall back to the single format
+    (not enough moves ready yet), True when the slot was handled (scheduled or held)."""
+    if not routine_on(): return False
+    from . import routine, rwriter
+    try: tid, moves = routine.plan(hist)
+    except core.Hold as h: core.log(f"  routine not possible yet ({h}): single-exercise Short instead"); return False
+    LOOK_BUILD["tried"] = True                 # routines only use a look's thumbnail figures: never build one here
+    look = pick_look(hist, "pushup")
+    ep_id = f"{slot:%Y%m%d}-{slot:%H}-routine"
+    recent = [e.get("title", "") for e in hist if e.get("title")]
+    try:
+        ep = rwriter.write(ep_id, tid, moves, n, recent, look=look)
+        routine.make(ep_id)
+        rep = qa.run(ep_id)
+        if not rep["passed"] and only_viewer_failed(rep):
+            core.log("  AI viewer failed the routine: asking it once more"); rep = qa.run(ep_id)
+        if not rep["passed"]:
+            raise core.Hold("QA failed: " + "; ".join(c["name"] for c in rep["checks"] if c["block"] and not c["ok"]))
+    except core.Hold as h:
+        record({"status": "held", "id": ep_id, "format": "routine", "theme": tid, "moves": moves, "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+        core.log(f"HELD {ep_id}: {h}"); return True
+    entry = {"status": "made", "id": ep_id, "format": "routine", "theme": tid, "moves": moves, "exercise": moves[0], "look": look and look["id"],
+             "title": ep["title"], "publish_at": at, "number": n, "usd": round(core.spent["usd"], 3),
+             "viewer": next((c["detail"][:300] for c in rep["checks"] if "AI viewer" in c["name"]), "")}
+    if up:
+        d = core.ROOT / "episodes" / ep_id
+        desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(core.CFG["publish"]["hashtags"]))
+        vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
+        thumb = YT.thumbnail(vid, d / "thumb.jpg")
+        voice = core.load(d / "voice.json", {}) or {}
+        cap = YT.captions(vid, seo.srt(voice["words"])) if voice.get("words") else None
+        entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=ep["first_comment"])
+        core.log(f"scheduled routine https://youtube.com/shorts/{vid} for {at}")
+    record(entry); hist.append(entry)
+    return True
 
 
 def grow_library(hist, ready):
@@ -276,6 +320,8 @@ def run(dry=False):
     for slot in open_slots(taken):
         at = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
         if at in taken: core.log(f"slot {at} already filled"); continue
+        if routine_slot(slot, at, hist, n, up):           # the routine format (2026-12-15 overhaul) when it can run
+            n += 1; continue
         vote, vote_video = poll.forced(hist, ready)
         ex, angle = pick(hist, ready, vote)
         hook = learn.choose_hook(hist)

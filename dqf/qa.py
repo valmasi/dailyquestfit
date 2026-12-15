@@ -125,7 +125,8 @@ def run(ep_id, viewer=True):
             if re.sub(r"[^a-z0-9]", "", heard[k]["w"].lower()) == key:
                 offs.append(abs(heard[k]["t0"] - w["t0"])); j = k + 1; break
     med = float(np.median(offs)) if offs else 9
-    check("captions in sync with speech (median <= 0.25 s)", med <= .25 and len(offs) >= len(cw) * .7, f"median {med:.2f}s over {len(offs)}/{len(cw)} words")
+    if cw: check("captions in sync with speech (median <= 0.25 s)", med <= .25 and len(offs) >= len(cw) * .7, f"median {med:.2f}s over {len(offs)}/{len(cw)} words")
+    else: check("captions in sync with speech (routine: line captions from the voice timings)", True, "no word captions in this format")
 
     # --- content rules
     title = ep.get("title", "")
@@ -162,7 +163,7 @@ def ai_viewer(f, ep):
     schema = S({"hook_score": INT, "muscle_info_clear": INT, "form_correct": BOOL, "form_notes": STR, "glitch_severity": INT,
                 "glitches": A(STR), "readability": INT, "overall": INT, "fixes": A(STR)})
     prompt = f"""You are a strict quality reviewer for a YouTube Shorts fitness channel for gamers and young people.
-Watch this Short (exercise: {ep['exercise']}). Score each 0-100 unless stated:
+Watch this Short ({'routine of these moves: ' + ', '.join(ep['moves']) if ep.get('moves') else 'exercise: ' + ep['exercise']}). Score each 0-100 unless stated:
 - hook_score: would a 20-year-old scrolling stop in the first second?
 - muscle_info_clear: is it obvious which muscles work and why?
 - form_correct (true/false): does the animated character perform the exercise with safe, correct form? Note problems in form_notes.

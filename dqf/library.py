@@ -10,9 +10,43 @@ import json
 from . import core, sprites, tween, spec
 
 
+def key_ok(path, ex, pose):
+    """AI check of ONE keyframe against its pose text (2026-12-15: asked for the top of a glute bridge, the model drew
+    a push-up plank; the old checks only ran after the paid scan pass). ~$0.002."""
+    import base64, io
+    from PIL import Image
+    im = Image.open(path).convert("RGB"); im.thumbnail((900, 900))
+    buf = io.BytesIO(); im.save(buf, "JPEG", quality=85)
+    S, STR, BOOL = core.S, core.STR, core.BOOL
+    r, _ = core.ask(core.CFG["models"]["viewer"], [{"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
+        {"text": f"""Exercise: {ex['name']}. Camera: {ex['view']}.
+Expected pose: {pose}
+Does the image show ONE character in exactly this pose (body position, which body parts touch the floor, joint angles roughly
+right), seen from this camera, with the whole body visible and not cropped? Answer matches and problem (empty if none). {core.UNTRUSTED}"""}],
+        schema=S({"matches": BOOL, "problem": STR}))
+    return bool(r["matches"]), r.get("problem", "")
+
+
+def check_keys(ex_id, build_name="lv99", tries=2):
+    """Redraw keyframes that do not match their pose text, before anything is spent on the scan pass."""
+    ex = sprites.exercises()[ex_id]; d = core.ROOT / "assets/sprites" / ex_id / build_name / "keys"
+    for attempt in range(tries + 1):
+        bad = []
+        for i, pose in enumerate(ex["poses"]):
+            ok, why = key_ok(d / f"key_{i:02d}.png", ex, pose)
+            if not ok: bad.append(i); core.log(f"  key {i} does not match its pose: {why[:160]}")
+        if not bad: return
+        if attempt == tries: raise core.Hold(f"{ex_id}: keys {bad} still wrong after {tries} redraws")
+        for i in bad:
+            p = d / f"key_{i:02d}.png"
+            if p.exists(): p.rename(d / f"wrong_{i:02d}_{attempt}.png")
+        sprites.build_singles(ex_id, build_name, redo=bad)
+
+
 def build(ex_id, build_name="lv99"):
     ex = sprites.exercises()[ex_id]
     sprites.build_singles(ex_id, build_name)
+    check_keys(ex_id, build_name)
     sprites.cut_singles(ex_id, build_name)
     rep = tween.improve_keys(ex_id, build_name, tries=2, threshold=.04)
     sprites.build_scan(ex_id, build_name)

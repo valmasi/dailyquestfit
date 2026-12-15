@@ -1,0 +1,151 @@
+# Routine moves (2026-12-15 overhaul): many short, easy-to-copy moves, combined 3-4 per Short.
+# Same fields as data/exercises.yml. Keys: 2-4 explicit poses; the engine ping-pongs them.
+# setting: where it is done (floor, standing, wall, chair, bed) - routines are themed by setting.
+# Claims: muscles and cues only. Never fat loss, spot reduction or body-change timelines.
+
+glute_bridge:
+  name: Glute Bridge
+  setting: floor
+  stat: STR
+  equipment: none
+  view: side view, head on the left and feet on the right, camera at floor level
+  key_aspect: "16:9"
+  anchor: contacts
+  pingpong: true
+  poses:
+    - "lying on the back on the floor, knees bent at about 90 degrees, feet flat on the floor hip-width apart, arms straight on the floor by the sides, hips resting ON the floor"
+    - "the same position with the hips lifted halfway: hips about a hand's height off the floor, shoulders and feet still on the floor, arms on the floor"
+    - "the TOP of a glute bridge, still LYING ON HIS BACK face up: head, shoulders and upper back resting on the floor, knees bent with feet flat on the floor, hips pushed up high so knees, hips and shoulders form one straight diagonal line, arms flat on the floor by the sides (NOT a plank, NOT a push-up)"
+  primary: [gluteus maximus, hamstrings]
+  secondary: [erector spinae, rectus abdominis]
+  scan_glow: "gluteus maximus (buttocks) and hamstrings (back of the thighs)"
+  cues: [Feet flat, hip-width, Push through your heels, Squeeze at the top, Ribs down - don't arch your back]
+  label: {time: "30 SEC", sets: "x3"}
+
+dead_bug:
+  name: Dead Bug
+  setting: floor
+  stat: CORE
+  equipment: none
+  view: side view, head on the left and feet on the right, camera at floor level
+  key_aspect: "16:9"
+  anchor: contacts
+  pingpong: true
+  poses:
+    - "lying on the back, lower back pressed to the floor, the arm nearest the camera reaching straight back over the head close to the floor and the far leg extended straight just above the floor, the other arm pointing straight up at the ceiling and the other knee bent at 90 degrees above the hips"
+    - "lying on the back, lower back pressed to the floor, both arms pointing straight up at the ceiling, both knees bent at 90 degrees above the hips with shins parallel to the floor (tabletop)"
+    - "lying on the back, lower back pressed to the floor, the far arm reaching straight back over the head and the near leg extended straight just above the floor, the other arm pointing straight up and the other knee bent at 90 degrees above the hips"
+  primary: [rectus abdominis, transversus abdominis]
+  secondary: [obliques, hip flexors]
+  scan_glow: "rectus abdominis and the deep core (the whole front of the abdomen)"
+  cues: [Lower back stays on the floor, Opposite arm and leg, Move slowly, Breathe out as you reach]
+  label: {time: "40 SEC", sets: "x3"}
+
+reverse_crunch:
+  name: Knee Tuck
+  setting: bed
+  stat: CORE
+  equipment: none
+  view: side view, head on the left and feet on the right, camera at floor level
+  key_aspect: "16:9"
+  anchor: contacts
+  pingpong: true
+  poses:
+    - "lying on the back on the floor, arms flat by the sides, legs together extended out at about 45 degrees above the floor, knees almost straight"
+    - "lying on the back on the floor, arms flat by the sides, knees pulled in toward the chest with knees bent fully, hips slightly curled off the floor"
+  primary: [rectus abdominis]
+  secondary: [hip flexors, obliques]
+  scan_glow: "rectus abdominis, especially the lower abdomen"
+  cues: [Hands by your sides, Pull knees to chest, Lower slowly, Don't swing]
+  label: {time: "30 SEC", sets: "x3"}
+
+bird_dog:
+  name: Bird Dog
+  setting: floor
+  stat: CORE
+  equipment: none
+  view: side view, head on the left, camera at floor level
+  key_aspect: "16:9"
+  anchor: contacts
+  pingpong: true
+  poses:
+    - "on hands and knees (tabletop), the near arm reaching straight forward at shoulder height and the far leg reaching straight back at hip height, back flat like a table"
+    - "on hands and knees (tabletop): hands under the shoulders, knees under the hips, back flat, looking at the floor"
+    - "on hands and knees (tabletop), the far arm reaching straight forward at shoulder height and the near leg reaching straight back at hip height, back flat like a table"
+  primary: [erector spinae, gluteus maximus]
+  secondary: [rectus abdominis, deltoids]
+  scan_glow: "erector spinae (lower back), gluteus maximus and the back of the shoulder"
+  cues: [Back flat like a table, Opposite arm and leg, Reach long, Hips stay level]
+  label: {time: "40 SEC", sets: "x2"}
+
+wall_pushup:
+  name: Wall Push-Up
+  setting: wall
+  stat: STR
+  equipment: a wall
+  view: side view, the wall on the left, feet on the right, camera at chest height
+  key_aspect: "16:9"
+  anchor: feet_center
+  pingpong: true
+  poses:
+    - "standing leaning into a plain flat wall on the left: arms straight at shoulder height, palms flat on the wall, body one straight diagonal line from head to heels, feet a step back from the wall"
+    - "the same lean with elbows bent so the chest is close to the wall (a fist away), body still one straight diagonal line, heels down"
+  primary: [pectoralis major, triceps brachii]
+  secondary: [anterior deltoid, rectus abdominis]
+  scan_glow: "pectoralis major (chest) and triceps"
+  cues: [Hands at shoulder height, Body straight, Chest to the wall, Push it away]
+  label: {time: "30 SEC", sets: "x3"}
+
+chair_dip:
+  name: Chair Dip
+  setting: chair
+  stat: STR
+  equipment: a sturdy chair
+  view: side view, a plain sturdy wooden chair on the left, camera at seat height
+  key_aspect: "16:9"
+  anchor: feet_center
+  pingpong: true
+  poses:
+    - "hands on the front edge of a sturdy chair seat behind him, arms straight, hips just in front of the seat, knees bent at 90 degrees, feet flat on the floor"
+    - "the same position lowered: elbows bent to 90 degrees pointing straight back, hips lowered toward the floor in front of the chair, knees bent, feet flat"
+  primary: [triceps brachii]
+  secondary: [anterior deltoid, pectoralis major]
+  scan_glow: "triceps (back of the upper arms) and the front of the shoulders"
+  cues: [Elbows point back, Hips close to the chair, Lower to 90 degrees, Push up through your palms]
+  label: {time: "30 SEC", sets: "x3"}
+
+jumping_jack:
+  name: Jumping Jack
+  setting: standing
+  stat: AGI
+  equipment: none
+  view: front view, facing the camera, full body, camera at chest height
+  key_aspect: "3:4"
+  anchor: feet_center
+  pingpong: true
+  poses:
+    - "standing straight facing the camera, feet together, arms straight down by the sides"
+    - "mid jumping jack facing the camera: feet wide apart (wider than the shoulders), arms straight up overhead with hands nearly touching"
+  primary: [calves, deltoids]
+  secondary: [gluteus medius, quadriceps]
+  scan_glow: "calves, the shoulders (deltoids) and the outer hips"
+  cues: [Land soft, Arms all the way up, Keep a steady rhythm]
+  label: {time: "30 SEC", sets: "x2"}
+
+calf_raise:
+  name: Calf Raise
+  setting: standing
+  stat: AGI
+  equipment: none
+  view: side view, facing left, full body, camera at knee height
+  key_aspect: "3:4"
+  anchor: feet_center
+  pingpong: true
+  poses:
+    - "standing tall side-on, feet flat on the floor hip-width apart, hands on the hips"
+    - "standing tall side-on, risen high onto the balls of the feet, heels well off the floor, hands on the hips, body straight"
+  primary: [gastrocnemius, soleus]
+  secondary: [tibialis posterior]
+  scan_glow: "calves (gastrocnemius and soleus)"
+  cues: [Rise as high as you can, Pause at the top, Lower slowly]
+  label: {time: "30 SEC", sets: "x3"}
