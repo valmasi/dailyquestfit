@@ -1,0 +1,39 @@
+name: blender
+# Cloud-only 3D rendering (owner 2026-12-15): Blender runs on GitHub's runners, never on the owner's laptop.
+# Manual for now: Actions > blender > Run workflow (script = a file in blender/).
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "blender/<script>.py to run", default: "smoke", required: true}
+      series: {description: "Blender series on download.blender.org", default: "4.5", required: true}
+permissions: {contents: read}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender (cached)
+        id: bl
+        run: |
+          V=$(curl -s https://download.blender.org/release/Blender${{ inputs.series }}/ | grep -o "blender-${{ inputs.series }}\.[0-9]*-linux-x64\.tar\.xz" | sort -V | tail -1)
+          echo "file=$V" >> $GITHUB_OUTPUT; echo "Blender: $V"
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: "${{ steps.bl.outputs.file }}"}
+      - name: Install Blender + software OpenGL for EEVEE
+        run: |
+          if [ ! -x ~/blender/blender ]; then
+            curl -sL "https://download.blender.org/release/Blender${{ inputs.series }}/${{ steps.bl.outputs.file }}" -o /tmp/b.tar.xz
+            mkdir -p ~/blender && tar -xf /tmp/b.tar.xz -C ~/blender --strip-components=1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 mesa-utils ffmpeg > /dev/null
+          ~/blender/blender --version | head -1
+      - name: Render
+        run: |
+          mkdir -p out
+          xvfb-run -a -s "-screen 0 1920x1080x24" ~/blender/blender -b --factory-startup --python "blender/${{ inputs.script }}.py" -- "$PWD/out" 2>&1 | tail -60
+          ls -la out | head -40
+          if ls out/anim_*.png >/dev/null 2>&1; then ffmpeg -y -loglevel error -framerate 24 -pattern_type glob -i 'out/anim_*.png' -pix_fmt yuv420p out/preview.mp4; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "blender-${{ inputs.script }}", path: "out/timing.json\nout/*_001.png\nout/*_024.png\nout/preview.mp4\nout/*.blend", retention-days: 7, if-no-files-found: ignore}
