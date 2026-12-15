@@ -136,7 +136,7 @@ def squat_phase(t):
 S = H / 1.9                                     # moves are tuned on a 1.9 m figure, scaled to the real height
 def squat_pose(p, fault=None):
     k = 1.0
-    drop, back, lean = 0.40 * S * p, 0.05 * S * p, 34 * p
+    drop, back, lean = 0.40 * S * p, 0.09 * S * p, 42 * p          # hips back, trunk roughly parallel to the shins
     if fault == "back_round": lean = 18 * p
     move("torso", (0, back, -drop))
     rot("torso", Q(X, lean))
@@ -145,12 +145,12 @@ def squat_pose(p, fault=None):
     else:
         rot("chest", Q(X, -6 * p))                                     # proud chest: spine stays neutral
     arms(flex=88 * p, abd=4)
-    if fault == "knees_in":
-        for s, sg in (("L", 1), ("R", -1)): rot_local(f"thigh_ik.{s}", (0, 1, 0), VALGUS_SIGN * 26 * p * sg)
+    knees = 26 if fault == "knees_in" else -7                       # correct form: "knees out" over the toes
+    for s, sg in (("L", 1), ("R", -1)): rot_local(f"thigh_ik.{s}", (0, 1, 0), VALGUS_SIGN * knees * p * sg)
     if fault == "heels_up":
         for s in "LR": rot_local(f"foot_heel_ik.{s}", (1, 0, 0), HEEL_SIGN * 24 * p)
-    return {"quads": p, "glutes": 0.85 * p, "lower_back": (0.9 * p if fault == "back_round" else 0.0)}
-VALGUS_SIGN, HEEL_SIGN = float(opt("valgus_sign", "1")), float(opt("heel_sign", "-1"))
+    return {"quads": p, "glutes": 0.85 * p, "lower_back": (0.9 * p if fault == "back_round" else 0.0), "_xray": ease(p / 0.2)}
+VALGUS_SIGN, HEEL_SIGN = float(opt("valgus_sign", "1")), float(opt("heel_sign", "1"))
 
 def jj_pose(t):
     # two jacks per loop: out (feet wide, arms up) and back in, with a small hop on each switch
@@ -159,7 +159,7 @@ def jj_pose(t):
     hop = 0.06 * S * math.sin(math.pi * min(1, (u % 0.5) / 0.42)) if (u % 0.5) < 0.42 else 0.0
     move("torso", (0, 0, hop - 0.03 * S * p))
     for s, sg in (("L", 1), ("R", -1)): move(f"foot_ik.{s}", (0.17 * S * p * sg, 0, hop))
-    arms(abd=165 * p, elbow=10 * (1 - p))
+    arms(abd=172 * p)
     return {"delts": p, "calves": 0.6 + 0.4 * (hop > 0.005)}
 
 def calf_pose(t):
@@ -269,11 +269,11 @@ video = set((opt("video") or "").split(",")) - {""}
 for name in want:
     M = MOVES[name]; n = max(2, round(M["seconds"] * slow * FPS))
     acts = new_actions(name); touched.clear()
-    xray = 1.0 if name.startswith("squat") else 0.0                   # squats: see the quads + glutes working
     for f in range(1, n + 1):
         t = (f - 1) / n
         restore(); C["set_fists"](75)
         glow = M["fn"](t) or {}
+        xray = glow.pop("_xray", 0.0)
         # pull every touched control back to base where this frame does not use it (keys stay continuous)
         key_frame(f, glow, xray, M["yaw"], t, 4.7, H * 0.47)
     sc.frame_start, sc.frame_end = 1, n
