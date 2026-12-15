@@ -1,0 +1,78 @@
+# Daily Quest Fit: cloud 3D + AI-video pipeline (owner brief 2026-12-15)
+
+Status is kept honest here: **built + tested**, **in progress**, or **planned**. Nothing runs on the owner's laptop
+except light API calls and file edits; every render runs in the cloud.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Plan["Plan (GitHub Actions, daily)"]
+    I[insights.py<br/>retention + rival benchmark] --> W[rwriter.py<br/>routine script, SEO]
+    M[(data/moves.yml<br/>routines.yml)] --> W
+  end
+  subgraph Anim["Animation sources (routed per shot)"]
+    B["Blender job<br/>Rigify character + code-keyed motions<br/>EEVEE / Cycles"]:::bl
+    O["videogen.py<br/>Gemini Omni 1.2 Flash<br/>cinematic shots only"]:::ai
+    S[Static AI images<br/>thumbnail figures]:::ai
+  end
+  W -->|anatomy-critical moves| B
+  W -->|intro / transition shots| O
+  W -->|before / after figures| S
+  B --> C[(Cache: R2 bucket<br/>move clips by hash)]
+  O --> C
+  C --> E[engine/routine.js<br/>HUD, labels, muscles, subscribe]
+  E --> V[voice.py Kokoro + sound.py] --> Q[qa.py gate<br/>19+ checks + AI viewer]
+  Q -->|pass| U[youtube.py<br/>scheduled upload, thumbnail, captions]
+  Q -->|fail| H[held + second chance]
+  classDef bl fill:#0b3d4a,color:#fff
+  classDef ai fill:#4a2b0b,color:#fff
+```
+
+## Routing rules (Phase 4)
+| Shot type | Source | Why |
+|---|---|---|
+| Exercise movement, correct vs incorrect form, slow motion, muscle activation | **Blender** (Rigify, joint limits, keyed by code) | anatomy must be exact and repeatable; cached per move, re-used by every Short |
+| Cinematic intro/transition (character in a neon room, mood shots) | **Gemini Omni** (720p, 2-4 s) | no anatomy precision needed; ~$0.07/s |
+| Before/after thumbnail figures | **static AI image** (looks.py) | one per look, re-used |
+| HUD, labels, captions, subscribe | **canvas engine** | deterministic, free |
+
+## Provider independence
+`dqf/videogen.py`: production code calls `generate(Shot(...))`; providers sit behind `PROVIDERS`. Every result is
+cached by a hash of the request, costs go to the shared ledger under the daily cap, one bounded retry.
+Blender jobs follow the same rule: a move clip is keyed by (move, rig version, camera, look) and rendered once.
+
+## Status
+| Piece | Status | Evidence |
+|---|---|---|
+| Veo 3.1 on our key | gone (404) | `GET /v1beta/models/veo-3.1-generate-preview` -> 404, 2026-12-15 |
+| Gemini Omni 1.2 Flash video | **built + tested** | smoke clip 3 s 9:16 720p, 21.5 s, $0.22 (usage-billed), 24 fps 720x1280, character on-model |
+| Blender on GitHub runners | **built + tested** | run 49430817350: Blender 4.5.17 LTS, Rigify rig (706 bones), code-driven IK squat with feet planted, thigh emission keyed to depth; 1080x1920 frame: Cycles CPU 32 samples ~33 s, EEVEE (software GL) 36-56 s; 48-frame half-res EEVEE preview 20 min |
+| Render speed plan | planned | render only the character area (~900x900, transparent) once per move loop (~48 frames), split frames across parallel runner jobs (free on a public repo); RunPod GPU only if this is still too slow |
+| Anatomical character (MPFB2 base + Rigify + muscle-group masks) | planned | |
+| Exercise motion library (code-keyed, joint limits, correct vs incorrect) | planned | |
+| R2 cache for clips | planned (needs an R2 bucket + token from the owner's Cloudflare account) | |
+| Routine Short layout + writer | built (inert) | engine/routine.js, dqf/routine.py, dqf/rwriter.py; switched off until the 3D moves exist |
+| 3 pilot Shorts | planned | |
+
+## Licence register
+| Asset | Licence | Commercial use on YouTube | Obligations | Status |
+|---|---|---|---|---|
+| Blender, Rigify | GPL (software) | yes; renders are ours | none on the output | used |
+| MakeHuman / MPFB2 base mesh + assets | CC0 (assets) / GPL (add-on) | yes | none (CC0) | planned, verify asset pack licence on download |
+| Z-Anatomy muscle models (if used) | CC BY-SA 4.0 | yes | credit in descriptions; share-alike applies to modified MODELS | candidate, verify before use |
+| Mixamo | not used (owner chose code-keyed motions) | - | - | - |
+| Gemini Omni / Gemini image outputs | Google Gemini API terms | yes | SynthID watermark in Omni video; no realistic-people deception | used |
+| Character design | owner's own | yes | - | used |
+| Kokoro-82M voice | Apache-2.0 | yes | - | used |
+| Fonts (Anton, Montserrat, Orbitron, Rajdhani) | SIL OFL | yes | licence texts kept in engine/fonts | used |
+| Music + SFX | synthesised in code (dqf/sound.py) | yes | - | used |
+
+## Cost model (targets)
+| Item | Per Short | Notes |
+|---|---|---|
+| Blender renders (GitHub public-repo runners) | $0 | moves rendered once and cached; only new moves cost runner time |
+| Omni cinematic shot (optional, 3 s 720p) | ~$0.22 | skip on days the budget is tight |
+| Writer + AI viewer + insights | ~$0.03 | Gemini flash |
+| **Recurring total** | **~$0.03 - $0.25** | target < $1 |
+| Pilot budget (approved 2026-12-15) | $10 | spent so far: $0.22 (Omni smoke test) |
