@@ -34,7 +34,7 @@ RS = importlib.import_module(MP + ".services.rigservice").RigService
 
 # ---------------------------------------------------------------- body
 macro = TS.get_default_macro_info_dict()
-macro.update({"gender": 1.0, "age": 0.5, "muscle": 0.85, "weight": 0.42, "height": 0.62, "proportions": 0.8})
+macro.update({"gender": 1.0, "age": 0.5, "muscle": 0.9, "weight": 0.42, "height": 0.5, "proportions": 0.8})
 if "race" in macro: macro["race"] = {"african": 0.35, "asian": 0.2, "caucasian": 0.45}
 log["macro"] = macro
 human = HS.create_human(macro_detail_dict=macro)
@@ -160,7 +160,7 @@ def mat(name, color, rough=0.5, metal=0.0, sss=0.0):
     b.inputs["Metallic"].default_value = metal
     if sss: b.inputs["Subsurface Weight"].default_value = sss; b.inputs["Subsurface Radius"].default_value = (0.9, 0.45, 0.25)
     return m, b
-SKIN = (0.42, 0.24, 0.15)
+SKIN = (0.24, 0.13, 0.075)
 skin, sb = mat("skin", SKIN, 0.45, sss=0.12)
 nt = skin.node_tree; L = nt.links
 acc = None; y0 = 600
@@ -176,7 +176,10 @@ for k, g in enumerate(GROUPS):
 glow = nt.nodes.new("ShaderNodeValue"); glow.name = glow.label = "glow_strength"; glow.outputs[0].default_value = 4.0
 gm = nt.nodes.new("ShaderNodeMath"); gm.operation = "MULTIPLY"; L.new(acc.outputs[0], gm.inputs[0]); L.new(glow.outputs[0], gm.inputs[1])
 mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
-sock(mix.inputs, "A").default_value = (*SKIN, 1); sock(mix.inputs, "B").default_value = (0.95, 0.12, 0.05, 1)
+bra = nt.nodes.new("ShaderNodeAttribute"); bra.attribute_name = "brow"
+bmx = nt.nodes.new("ShaderNodeMix"); bmx.data_type = "RGBA"
+sock(bmx.inputs, "A").default_value = (*SKIN, 1); sock(bmx.inputs, "B").default_value = (0.012, 0.007, 0.004, 1)
+L.new(bra.outputs["Fac"], sock(bmx.inputs, "Factor", "VALUE")); L.new(sock(bmx.outputs, "Result"), sock(mix.inputs, "A")); sock(mix.inputs, "B").default_value = (0.95, 0.12, 0.05, 1)
 L.new(acc.outputs[0], sock(mix.inputs, "Factor", "VALUE")); L.new(sock(mix.outputs, "Result"), sb.inputs["Base Color"])
 sb.inputs["Emission Color"].default_value = (1.0, 0.22, 0.06, 1)
 L.new(gm.outputs[0], sb.inputs["Emission Strength"])
@@ -197,58 +200,92 @@ def xray_mat(name, base_attr_col):
     return m
 
 # ---------------------------------------------------------------- outfit pieces cut from the body / helper geometry
-def piece(name, keep, offset, material, colfn=None, subsurf=1):
+def piece(name, keep, offset, material, colfn=None, subsurf=1, trim=None, smooth_it=0):
+    """Cut the kept vertices out of a copy of the skinned body (it keeps the rig binding) and offset them outward.
+    trim=(colour, rings): colour the cut's open edges (hems, arm holes, collar) and `rings` vertex rings next to them."""
     ob = human.copy(); ob.data = human.data.copy(); ob.name = ob.data.name = name
     bpy.context.scene.collection.objects.link(ob)
     for m in list(ob.modifiers):
-        if m.type == "MASK": ob.modifiers.remove(m)
+        if m.type in ("MASK", "SUBSURF"): ob.modifiers.remove(m)
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep[v.index]], context="VERTS")
+    bm.verts.index_update(); edge_v = set()
+    if trim:
+        ring = {v.index for v in bm.verts if v.is_boundary}
+        for _ in range(trim[1]):
+            ring |= {o.index for v in bm.verts if v.index in ring for e in v.link_edges for o in e.verts}
+        edge_v = ring
     bm.to_mesh(ob.data); bm.free()
-    for a in [a.name for a in ob.data.attributes if a.name.startswith("m_")]: ob.data.attributes.remove(ob.data.attributes[a])
+    for a in [a.name for a in ob.data.attributes if a.name.startswith("m_") or a.name == "brow"]:
+        ob.data.attributes.remove(ob.data.attributes[a])
     if offset:
         d = ob.modifiers.new("offset", "DISPLACE"); d.direction = "NORMAL"; d.strength = offset; d.mid_level = 0
+    if smooth_it:
+        sm = ob.modifiers.new("round", "SMOOTH"); sm.factor = 1.0; sm.iterations = smooth_it
     if colfn:
-        # original vertex index of each kept vertex, for per-vertex colour rules
-        idx = np.nonzero(keep)[0]
+        idx = np.nonzero(keep)[0]           # original index of each kept vertex (bmesh keeps their order)
         cols = np.array([colfn(i) for i in idx], dtype=np.float32)
+        for j in edge_v: cols[j] = trim[0]
         ca = ob.data.color_attributes.new("col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", cols.ravel())
     ob.data.materials.clear(); ob.data.materials.append(material)
     if subsurf:
         s = ob.modifiers.new("smooth", "SUBSURF"); s.levels = 0; s.render_levels = subsurf
     return ob
-TEAL, COPPER, BLACK, HAIR = (0.02, 0.11, 0.13, 1), (0.62, 0.27, 0.09, 1), (0.018, 0.016, 0.016, 1), (0.03, 0.017, 0.01, 1)
+TEAL, COPPER, BLACK, HAIR = (0.010, 0.050, 0.058, 1), (0.50, 0.19, 0.055, 1), (0.012, 0.011, 0.011, 1), (0.022, 0.012, 0.007, 1)
 w_spine = in_group(*[n for n in deform if n.startswith("DEF-spine") or n.startswith("DEF-breast") or n.startswith("DEF-pelvis")], thr=0.55)
 w_sh = in_group(*[n for n in deform if n.startswith("DEF-shoulder")], thr=0.5)
 zrel = co[:, 2]
 vest_keep = body & (w_spine | (w_sh & (np.abs(co[:, 0]) < 0.16))) & (zrel > z_hip + 0.03) & (zrel < z_sh + 0.07)
 vest_keep &= ~(np.abs(co[:, 0]) > 0.19)
-# trim = vertices near the vest's open edges (bottom hem, arm holes, collar) + a centre zip on the front
-vk = vest_keep.astype(float); edge = np.zeros(N)
-np.add.at(edge, ed[:, 0], vk[ed[:, 1]] < 0.5); np.add.at(edge, ed[:, 1], vk[ed[:, 0]] < 0.5)
-trim = smooth((edge > 0).astype(float) * vk, 1) > 0.12
 def vest_col(i):
-    x, y, z = co[i]
-    if trim[i] or (abs(x) < 0.006 and nrm[i][1] < -0.3): return COPPER
-    return TEAL
-vest = piece("vest", vest_keep, 0.011, xray_mat("vest", True), vest_col)
+    x = co[i][0]
+    return COPPER if (abs(x) < 0.005 and nrm[i][1] < -0.3) else TEAL      # centre zip on the front
+vest = piece("vest", vest_keep, 0.011, xray_mat("vest", True), vest_col, trim=(COPPER, 1))
 tights = in_group("helper-tights")
 ank = bone("ORG-shin.L")[1][2]
 legs_keep = tights & (co[:, 2] > ank + 0.03) & (co[:, 2] < z_hip + 0.09)
-def leg_col(i):
-    nx = nrm[i][0]; x = co[i][0]
-    return COPPER if (x > 0 and nx > 0.93) or (x < 0 and nx < -0.93) else BLACK
-joggers = piece("joggers", legs_keep, 0.014, xray_mat("joggers", True), leg_col)
+# side stripe: angle around each leg's centre line (per 2 cm height slice) pointing straight outward
+leg_ang = np.zeros(N)
+for sgn in (1, -1):
+    sel = legs_keep & (np.sign(co[:, 0]) == sgn)
+    zb = np.floor(co[:, 2] / 0.02).astype(int)
+    for b in np.unique(zb[sel]):
+        k = sel & (zb == b); c = co[k][:, :2].mean(axis=0)
+        leg_ang[k] = np.arctan2(co[k][:, 1] - c[1], (co[k][:, 0] - c[0]) * sgn)
+def leg_col(i): return COPPER if abs(leg_ang[i]) < 0.11 else BLACK
+joggers = piece("joggers", legs_keep, 0.022, xray_mat("joggers", True), leg_col, trim=(BLACK, 0))
 feet_keep = body & (co[:, 2] < ank + 0.025)
-def shoe_col(i): return COPPER if co[i][2] < 0.022 else TEAL
-shoes = piece("shoes", feet_keep, 0.012, xray_mat("shoes", True), shoe_col)
-hair_keep = in_group("helper-hair")
+def shoe_col(i): return COPPER if co[i][2] < 0.024 else TEAL
+shoes = piece("shoes", feet_keep, 0.016, xray_mat("shoes", True), shoe_col, smooth_it=14)
+# head landmarks from the eye helpers
+centres = {}
+for s_, gname_ in (("l", "helper-l-eye"), ("r", "helper-r-eye")):
+    sel = in_group(gname_); centres[s_] = (co[sel].mean(axis=0), sel)
+eye_z = float(np.mean([c[2] for c, _ in centres.values()]))
+eye_y = float(np.mean([c[1] for c, _ in centres.values()]))
+head = body & (co[:, 2] > eye_z - 0.13) & (np.abs(co[:, 0]) < 0.13)
+x, y, z = co[:, 0], co[:, 1], co[:, 2]; ny_ = nrm[:, 1]
+face = (ny_ < -0.35) & (z < eye_z + 0.07)
+ears = (np.abs(nrm[:, 0]) > 0.55) & (z < eye_z + 0.02) & (y < eye_y + 0.11)
+hair_keep = head & ~face & ~ears & ((z > eye_z + 0.04) | ((y > eye_y + 0.075) & (z > eye_z - 0.075)))
+log["head"] = {"eye_z": round(eye_z, 3), "hair_verts": int(hair_keep.sum())}
 if hair_keep.sum() > 50:
-    hm, hb = mat("hair", HAIR[:3], 0.55); hb.inputs["Coat Weight"].default_value = 0.3
-    hair = piece("hair", hair_keep, 0.006, hm, subsurf=0)
-    tex = bpy.data.textures.new("tufts", "VORONOI"); tex.noise_scale = 0.035
-    d = hair.modifiers.new("tufts", "DISPLACE"); d.texture = tex; d.strength = 0.012; d.mid_level = 0.2
+    hm, hb = mat("hair", HAIR[:3], 0.5); hb.inputs["Coat Weight"].default_value = 0.25
+    hair = piece("hair", hair_keep, 0.010, hm, subsurf=0)
+    vg = hair.vertex_groups.new(name="volume")
+    for j, i in enumerate(np.nonzero(hair_keep)[0]):
+        vg.add([j], float(np.clip((co[i][2] - eye_z - 0.02) / 0.09, 0.15, 1.0)), "REPLACE")
+    v = hair.modifiers.new("volume", "DISPLACE"); v.direction = "NORMAL"; v.strength = 0.025; v.mid_level = 0; v.vertex_group = "volume"
+    tex = bpy.data.textures.new("tufts", "VORONOI"); tex.noise_scale = 0.028
+    d = hair.modifiers.new("tufts", "DISPLACE"); d.texture = tex; d.strength = 0.016; d.mid_level = 0.35; d.vertex_group = "volume"
+    sm = hair.modifiers.new("soften", "SMOOTH"); sm.factor = 0.6; sm.iterations = 2
     s_ = hair.modifiers.new("smooth", "SUBSURF"); s_.levels = 0; s_.render_levels = 1
+# eyebrows painted into the skin (attribute "brow")
+brow = np.zeros(N)
+for c, _ in centres.values():
+    brow[body & (ny_ < -0.45) & (z > c[2] + 0.02) & (z < c[2] + 0.032) & (np.abs(x - c[0]) < 0.026)] = 1
+brow = smooth(brow, 1)
+ba = me.attributes.new("brow", "FLOAT", "POINT"); ba.data.foreach_set("value", brow.astype(np.float32))
 fa = {s: bone(f"ORG-forearm.{s}") for s in "LR"}
 def band(i):
     for s, (h, t) in fa.items():
@@ -262,15 +299,12 @@ if eyes.sum() > 20:
     em, eb = mat("eyes", (0.9, 0.9, 0.88), 0.15)
     ca = em.node_tree.nodes.new("ShaderNodeVertexColor"); ca.layer_name = "col"
     em.node_tree.links.new(ca.outputs["Color"], eb.inputs["Base Color"])
-    centres = {}
-    for s, gname_ in (("l", "helper-l-eye"), ("r", "helper-r-eye")):
-        sel = in_group(gname_); centres[s] = (co[sel].mean(axis=0), sel)
     def eye_col(i):
         for c, sel in centres.values():
             if sel[i]:
                 d = co[i] - c; d /= np.linalg.norm(d) + 1e-9
                 ang = math.acos(max(-1, min(1, -d[1])))
-                return (0.01, 0.006, 0.004, 1) if ang < 0.16 else (0.16, 0.08, 0.035, 1) if ang < 0.38 else (0.92, 0.9, 0.87, 1)
+                return (0.01, 0.006, 0.004, 1) if ang < 0.16 else (0.09, 0.045, 0.02, 1) if ang < 0.38 else (0.8, 0.78, 0.75, 1)
         return (0.9, 0.9, 0.9, 1)
     piece("eyes", eyes, 0.0, em, eye_col, subsurf=0)
 body_sub = human.modifiers.new("smooth", "SUBSURF"); body_sub.levels = 0; body_sub.render_levels = 1
@@ -293,9 +327,9 @@ def light(name, kind, loc, energy, color=(1, 1, 1), size=1.0):
     if kind == "AREA": l.size = size
     o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
     d = Vector((0, 0, 1.0)) - Vector(loc); o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); return o
-light("key", "AREA", (-2.2, -2.8, 2.6), 900, (1, 0.93, 0.85), 2.0)
-light("fill", "AREA", (2.6, -2.2, 1.4), 250, (0.8, 0.88, 1), 3.0)
-light("rim", "AREA", (1.2, 2.8, 2.4), 700, (0.55, 0.85, 1), 1.5)
+light("key", "AREA", (-2.2, -2.8, 2.6), 380, (1, 0.93, 0.85), 2.0)
+light("fill", "AREA", (2.6, -2.2, 1.4), 110, (0.8, 0.88, 1), 3.0)
+light("rim", "AREA", (1.2, 2.8, 2.4), 380, (0.55, 0.85, 1), 1.5)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 50
 def shoot(tag, yaw_deg, z_target=None, dist=4.6, height=None):
@@ -348,6 +382,8 @@ human.data.materials[0] = mm
 dressed = [o for o in sc.objects if o.type == "MESH" and o is not human and o.name in ("vest", "joggers", "shoes", "wristbands")]
 for o in dressed: o.hide_render = True
 shoot("musclemap_front", 0); shoot("musclemap_back", 180)
+human.data.materials[0] = skin
+shoot("face", 15, z_target=eye_z - 0.03, dist=0.9, height=eye_z)
 human.data.materials[0] = skin
 for o in dressed: o.hide_render = False
 lap("musclemap")
