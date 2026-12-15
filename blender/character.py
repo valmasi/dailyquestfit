@@ -172,7 +172,7 @@ def chan(nt, c, cache):
         cache[an] = (a, sp)
     a, sp = cache[an]
     return a.outputs["Alpha"] if k == 3 else sp.outputs[k]
-skin, sb = mat("skin", SKIN, 0.45, sss=0.12)
+skin, sb = mat("skin", SKIN, 0.55, sss=0.12)
 nt = skin.node_tree; L = nt.links
 acc = None; y0 = 600; cache = {}
 for k, g in enumerate(GROUPS):
@@ -239,7 +239,8 @@ def piece(name, keep, offset, material, colfn=None, subsurf=1, trim=None, smooth
     if offset:
         d = ob.modifiers.new("offset", "DISPLACE"); d.direction = "NORMAL"; d.strength = offset; d.mid_level = 0
     if smooth_it:
-        sm = ob.modifiers.new("round", "SMOOTH"); sm.factor = 1.0; sm.iterations = smooth_it
+        sm = ob.modifiers.new("round", "LAPLACIANSMOOTH"); sm.lambda_factor = 1.5; sm.iterations = smooth_it
+        sm.use_volume_preserve = True
     if colfn:
         idx = np.nonzero(keep)[0]           # original index of each kept vertex (bmesh keeps their order)
         cols = np.array([colfn(i) for i in idx], dtype=np.float32)
@@ -255,28 +256,33 @@ w_sh = in_group(*[n for n in deform if n.startswith("DEF-shoulder")], thr=0.5)
 zrel = co[:, 2]
 torso_dom = np.array([d.startswith(("spine", "breast", "pelvis", "shoulder")) for d in dom])
 ax_ = np.abs(co[:, 0])
-vest_keep = body & torso_dom & (zrel > z_hip + 0.03) & (ax_ < 0.17) & (
+arm_hole = np.interp(zrel, [z_sh - 0.16, z_sh - 0.02, z_sh + 0.02], [0.17, 0.125, 0.10])   # tank-top straps narrow toward the shoulder
+vest_keep = body & torso_dom & (zrel > z_hip + 0.03) & (ax_ < arm_hole) & (
     (zrel < z_sh + 0.01) | ((ax_ < 0.075) & (zrel < z_sh + 0.06)))     # stand collar like the 2D design
 def vest_col(i):
     x = co[i][0]
     return COPPER if (abs(x) < 0.005 and nrm[i][1] < -0.3) else TEAL      # centre zip on the front
-vest = piece("vest", vest_keep, 0.011, xray_mat("vest", True), vest_col, trim=(COPPER, 1))
+vest = piece("vest", vest_keep, 0.011, xray_mat("vest", True), vest_col, trim=(COPPER, 0))
 ank = bone("ORG-shin.L")[1][2]
-fam_leg = np.array([d.startswith(("thigh", "shin")) for d in dom]); fam_hip = np.array([d.startswith(("pelvis", "spine")) for d in dom])
-legs_keep = body & (co[:, 2] > ank + 0.03) & ((fam_leg & (co[:, 2] < z_hip + 0.07)) | (fam_hip & (co[:, 2] < z_hip + 0.07)))
-# side stripe: angle around each leg's centre line (per 2 cm height slice) pointing straight outward
-leg_ang = np.zeros(N)
+arm_dom = np.array([d.startswith(("upper_arm", "forearm", "hand", "f_", "thumb", "palm")) for d in dom])
+legs_keep = body & ~arm_dom & (co[:, 2] > ank + 0.03) & (co[:, 2] < z_hip + 0.07)
+legs_keep &= ~(torso_dom & (co[:, 2] > z_hip + 0.05))
+# side stripe: the outermost column of each leg, per 1.5 cm height slice
+stripe = np.zeros(N, dtype=bool)
+zb = np.floor(co[:, 2] / 0.015).astype(int)
 for sgn in (1, -1):
     sel = legs_keep & (np.sign(co[:, 0]) == sgn)
-    zb = np.floor(co[:, 2] / 0.02).astype(int)
     for b in np.unique(zb[sel]):
-        k = sel & (zb == b); c = co[k][:, :2].mean(axis=0)
-        leg_ang[k] = np.arctan2(co[k][:, 1] - c[1], (co[k][:, 0] - c[0]) * sgn)
-def leg_col(i): return COPPER if abs(leg_ang[i]) < 0.11 else BLACK
+        k = sel & (zb == b); xo = (co[:, 0] * sgn)[k].max()
+        stripe[k & (co[:, 0] * sgn > xo - 0.011)] = True
+def leg_col(i): return COPPER if stripe[i] else BLACK
 joggers = piece("joggers", legs_keep, 0.022, xray_mat("joggers", True), leg_col, trim=(BLACK, 0))
 feet_keep = body & (co[:, 2] < ank + 0.025)
 def shoe_col(i): return COPPER if co[i][2] < 0.024 else TEAL
-shoes = piece("shoes", feet_keep, 0.016, xray_mat("shoes", True), shoe_col, smooth_it=14)
+shoes = piece("shoes", feet_keep, 0.02, xray_mat("shoes", True), shoe_col, smooth_it=30)
+hm_ = next((m for m in human.modifiers if m.type == "MASK"), None)   # hide the bare feet inside the trainers
+if hm_ and hm_.vertex_group and not hm_.invert_vertex_group:
+    human.vertex_groups[hm_.vertex_group].remove([int(i) for i in np.nonzero(feet_keep & (co[:, 2] < ank - 0.01))[0]])
 # head landmarks from the eye helpers
 centres = {}
 for s_, gname_ in (("l", "helper-l-eye"), ("r", "helper-r-eye")):
@@ -294,8 +300,9 @@ if hair_keep.sum() > 50:
     hair = piece("hair", hair_keep, 0.010, hm, subsurf=0)
     vg = hair.vertex_groups.new(name="volume")
     for j, i in enumerate(np.nonzero(hair_keep)[0]):
-        vg.add([j], float(np.clip((co[i][2] - eye_z - 0.02) / 0.09, 0.15, 1.0)), "REPLACE")
-    v = hair.modifiers.new("volume", "DISPLACE"); v.direction = "NORMAL"; v.strength = 0.025; v.mid_level = 0; v.vertex_group = "volume"
+        front = np.clip((eye_y + 0.06 - co[i][1]) / 0.08, 0, 1)        # extra lift at the front: a quiff like the 2D design
+        vg.add([j], float(np.clip((co[i][2] - eye_z - 0.02) / 0.09, 0.15, 1.0) * (0.7 + 0.6 * front)), "REPLACE")
+    v = hair.modifiers.new("volume", "DISPLACE"); v.direction = "NORMAL"; v.strength = 0.03; v.mid_level = 0; v.vertex_group = "volume"
     tex = bpy.data.textures.new("tufts", "VORONOI"); tex.noise_scale = 0.028
     d = hair.modifiers.new("tufts", "DISPLACE"); d.texture = tex; d.strength = 0.016; d.mid_level = 0.35; d.vertex_group = "volume"
     sm = hair.modifiers.new("soften", "SMOOTH"); sm.factor = 0.6; sm.iterations = 2
