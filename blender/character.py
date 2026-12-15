@@ -225,7 +225,6 @@ def piece(name, keep, offset, material, colfn=None, subsurf=1, trim=None, smooth
         for _ in range(trim[1]):
             ring |= {o.index for v in bm.verts if v.index in ring for e in v.link_edges for o in e.verts}
         edge_v = ring
-    bm.to_mesh(ob.data); bm.free()
     if trim:   # smooth the stair-stepped open edges of the cut (hems, arm holes, collar) along themselves
         bnd = [v for v in bm.verts if v.is_boundary]
         for _ in range(6):
