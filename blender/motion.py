@@ -49,7 +49,7 @@ FPS = 30
 sc.render.fps = FPS
 RES = int(opt("res", "720" if "--final" in FLAGS else "540"))
 sc.render.resolution_x, sc.render.resolution_y = RES, RES * 16 // 9
-sc.eevee.taa_render_samples = 16 if "--final" in FLAGS else 8
+sc.eevee.taa_render_samples = int(opt("taa", "16" if "--final" in FLAGS else "8"))
 sc.render.film_transparent = True
 sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
 
@@ -171,7 +171,7 @@ def calf_pose(t):
     for s in "LR": rot_local(f"foot_heel_ik.{s}", (1, 0, 0), HEEL_SIGN * 30 * p)
     move("torso", (0, 0, CALF_RISE * S * p))
     arms(abd=10)
-    return {"calves": p}
+    return {"calves": p, "_xray": ease(p / 0.3)}
 CALF_RISE = float(opt("calf_rise", "0.07"))
 
 MOVES = {
