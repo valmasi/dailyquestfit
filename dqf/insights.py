@@ -56,28 +56,85 @@ def _report(params):
     return [dict(zip(cols, r)) for r in d.get("rows", [])]
 
 
-def _scenes(ep):
-    """Scene boundaries (fractions of the video) from the episode's timing."""
-    T = ep.get("timing") or {}
-    if not T.get("duration"): return []
-    D = T["duration"]; reps_end = T["reps_start"] + ep["quest"]["reps"] * T["rep"]
-    marks = [("hook", 0), ("quest", T["hook_end"]), ("form", T["reps_start"])]
-    if T.get("scan"): marks.append(("scan", T["scan"][0]))
-    if T.get("fact"): marks.append(("fact", T["fact"][0]))
-    if T.get("fact"): marks.append(("reps", T["fact"][1]))
-    marks.append(("outro", reps_end))
-    return [(n, round(t / D, 3)) for n, t in sorted(marks, key=lambda m: m[1])]
+def scene_marks(sp):
+    """Where each scene starts (seconds), from a render spec of either format. dqf.qa saves this into qa.json, which is
+    committed (spec.json and the in-memory timing are not), so insights can pin retention drops to scenes later."""
+    D = sp.get("duration")
+    if not D: return None
+    m = [("hook", 0)]
+    if sp.get("moves"):                                              # routine format: 3-4 moves, then the finale
+        m += [(f"move{j + 1}", mv["t0"]) for j, mv in enumerate(sp["moves"]) if mv.get("t0") is not None]
+        if (sp.get("finale") or {}).get("t0") is not None: m.append(("finale", sp["finale"]["t0"]))
+    else:                                                            # single-exercise format
+        if (sp.get("quest") or {}).get("t0") is not None: m.append(("quest", sp["quest"]["t0"]))
+        if sp.get("reps"): m.append(("form", sp["reps"][0][0]))
+        if (sp.get("scan") or {}).get("t0") is not None: m.append(("scan", sp["scan"]["t0"]))
+        if (sp.get("fact") or {}).get("t0") is not None: m += [("fact", sp["fact"]["t0"]), ("reps", sp["fact"]["t1"])]
+        if (sp.get("outro") or {}).get("t0") is not None: m.append(("outro", sp["outro"]["t0"]))
+    m.sort(key=lambda x: x[1])
+    return {"duration": round(D, 2), "marks": [[n, round(t, 2)] for n, t in m]}
 
 
-def retention(vid, ep, start):
-    """Audience retention by scene: where people leave. Analytics only reports it once a video has some views."""
+# Fixed windows for Shorts rendered before qa.json carried scene marks: still shows WHEN people leave (the first 1.5-3 s
+# is the hook, the number that decides feed reach).
+WINDOWS = (("0-1.5 s", 0), ("1.5-3 s", 1.5), ("3-6 s", 3), ("6-10 s", 6), ("10-15 s", 10), ("15-20 s", 15), ("20 s-end", 20))
+
+
+def _qa_duration(qa):
+    for c in qa.get("checks", []):
+        m = re.search(r"'dur': ([\d.]+)", c.get("detail", "")) or re.match(r"([\d.]+)s vs", c.get("detail", ""))
+        if m: return float(m.group(1))
+    return None
+
+
+def _scenes(ep, qa=None):
+    """Scene boundaries as (name, fraction of the video). Sources, best first: scene marks saved by QA, the single
+    format's timing, fixed time windows over the QA-measured duration. Never raises (a routine episode's timing used to
+    crash the whole insights run)."""
+    qa = qa or {}
     try:
-        rows = _report(dict(startDate=start, endDate=str(dt.date.today()), metrics="audienceWatchRatio,relativeRetentionPerformance",
+        s = qa.get("scenes")
+        if s and s.get("duration"):
+            D = s["duration"]; return [(n, round(t / D, 3)) for n, t in s["marks"] if t < D]
+        T = ep.get("timing") or {}
+        if T.get("duration") and T.get("reps_start") is not None and (ep.get("quest") or {}).get("reps"):
+            D = T["duration"]; reps_end = T["reps_start"] + ep["quest"]["reps"] * T["rep"]
+            marks = [("hook", 0), ("quest", T["hook_end"]), ("form", T["reps_start"])]
+            if T.get("scan"): marks.append(("scan", T["scan"][0]))
+            if T.get("fact"): marks += [("fact", T["fact"][0]), ("reps", T["fact"][1])]
+            marks.append(("outro", reps_end))
+            return [(n, round(t / D, 3)) for n, t in sorted(marks, key=lambda m: m[1])]
+        D = (ep.get("timing") or {}).get("duration") or _qa_duration(qa)
+        if D: return [(n, round(t / D, 3)) for n, t in WINDOWS if t < D]
+    except (KeyError, TypeError, ValueError, ZeroDivisionError) as e:
+        core.log(f"  scenes {ep.get('id')}: {str(e)[:100]}")
+    return []
+
+
+def watch_at(rows, frac):
+    """Share of the audience still watching at a point of the video (audienceWatchRatio at the nearest sample)."""
+    if not rows: return None
+    r = min(rows, key=lambda r: abs(r["elapsedVideoTimeRatio"] - frac))
+    return round(r["audienceWatchRatio"], 3)
+
+
+def _curve(vid, start):
+    try:
+        return _report(dict(startDate=start, endDate=str(dt.date.today()), metrics="audienceWatchRatio,relativeRetentionPerformance",
                             dimensions="elapsedVideoTimeRatio", filters=f"video=={vid}"))
     except RuntimeError as e:
         core.log(f"  retention {vid}: {str(e)[:120]}"); return None
+
+
+def retention(vid, ep, start, qa=None, rows=None):
+    """Audience retention by scene: where people leave. Analytics only reports it once a video has some views."""
+    rows = rows if rows is not None else _curve(vid, start)
     if not rows: return None
-    sc = _scenes(ep); out = []
+    return by_scene(rows, _scenes(ep, qa))
+
+
+def by_scene(rows, sc):
+    out = []
     for i, (name, f0) in enumerate(sc):
         f1 = sc[i + 1][1] if i + 1 < len(sc) else 1.0
         seg = [r for r in rows if f0 <= r["elapsedVideoTimeRatio"] <= f1]
@@ -103,14 +160,22 @@ def ours(hist):
     for e in pub:
         v = e["video"]; s = st.get(v, {}); a = an.get(v, {}); views = s.get("viewCount", 0) or 0
         ep = core.load(core.ROOT / "episodes" / e["id"] / "episode.json", {}) or {}
+        qa = core.load(core.ROOT / "episodes" / e["id"] / "qa.json", {}) or {}
         k = lambda n: round(n / views * 1000, 1) if views else None
+        curve = _curve(v, e["publish_at"][:10]) if views >= 30 else None
+        D = (qa.get("scenes") or {}).get("duration") or (ep.get("timing") or {}).get("duration") or _qa_duration(qa)
+        srcs = {r["insightTrafficSourceType"]: r["views"] for r in src if r.get("video") == v}
         rows.append({"video": v, "id": e["id"], "title": e.get("title"), "angle": e.get("angle"), "look": e.get("look"), "exercise": e.get("exercise"),
+                     "format": e.get("format") or ep.get("format") or "single", "seconds": D,
                      "published": e["publish_at"], "views": views, "engaged_ratio": round(a["engagedViews"] / a["views"], 3) if a.get("engagedViews") and a.get("views") else None,
-                     "avg_pct": a.get("averageViewPercentage"), "avg_seconds": a.get("averageViewDuration"),
+                     "avg_pct": round(a["averageViewPercentage"], 1) if a.get("averageViewPercentage") is not None else None,
+                     "avg_seconds": a.get("averageViewDuration"),
+                     "kept_3s": watch_at(curve, 3 / D) if curve and D else None,
+                     "search_share": round(srcs.get("YT_SEARCH", 0) / sum(srcs.values()), 2) if sum(srcs.values()) else None,
                      "likes_per_1k": k(s.get("likeCount", 0)), "comments_per_1k": k(s.get("commentCount", 0)), "shares_per_1k": k(a.get("shares", 0)),
                      "subs": a.get("subscribersGained", 0), "hook": " / ".join(l["text"] for l in ep.get("hook", {}).get("lines", [])),
-                     "sources": {r["insightTrafficSourceType"]: r["views"] for r in src if r.get("video") == v},
-                     "retention": retention(v, ep, e["publish_at"][:10]) if views >= 50 else None})
+                     "sources": srcs,
+                     "retention": retention(v, ep, None, qa=qa, rows=curve) if curve else None})
     return rows
 
 
@@ -125,8 +190,9 @@ def analyse(our, riv, hist):
     schema = S({"summary": STR, "verdict_vs_rival": STR, "writer_notes": A(STR), "scene_fixes": A(STR),
                 "title_patterns": A(STR), "best_hour_utc": NUM, "lean_into": A(STR), "stop_doing": A(STR), "confidence": STR})
     prompt = f"""Our Shorts so far (newest last; engaged_ratio = share of views that did not swipe away at once;
-retention = audience watch ratio per scene, 'lost' = share of viewers who left during that scene, vs_similar > 0.5 = better
-than similar Shorts):
+retention = audience watch ratio per scene (or per time window like '0-1.5 s' for older Shorts), 'lost' = share of viewers
+who left during that scene, vs_similar > 0.5 = better than similar Shorts; kept_3s = audience watch ratio at 3 s;
+search_share = share of views from YouTube search; format = single (one exercise) or routine (3-4 moves)):
 {json.dumps(our[-30:], ensure_ascii=False)}
 
 Rival {RIVAL} (public data, their Shorts among the last 50 uploads, top 10 shown; they use fat-loss claims we must NOT copy):
@@ -208,15 +274,31 @@ def run(hist=None):
     return out
 
 
+def _worst(ret):
+    ret = [r for r in ret or [] if r.get("lost") is not None]
+    if not ret: return "-"
+    w = max(ret, key=lambda r: r["lost"])
+    return f"{w['scene']} (-{round(w['lost'] * 100)}%)"
+
+
+def _row(x):
+    f = lambda v, pct=False: "-" if v is None else (f"{round(v * 100)}%" if pct else f"{v:g}" if isinstance(v, (int, float)) else str(v))
+    return (f"| {(x.get('title') or '').replace('|', '/')} | {x.get('format') or 'single'} | {f(x.get('seconds'))} | {x.get('views', 0)} | "
+            f"{f(x.get('engaged_ratio'))} | {f(x.get('kept_3s'), True)} | {f(x.get('avg_pct'))} | {f(x.get('search_share'), True)} | "
+            f"{f(x.get('likes_per_1k'))} | {f(x.get('comments_per_1k'))} | {x.get('subs', 0)} | {_worst(x.get('retention'))} |")
+
+
 def _write_docs(o):
     riv = o.get("rival") or {}
     L = [f"# Insights ({o['at'][:16]} UTC)", "", "Written by `python -m dqf.insights` (daily run). The writer reads `writer_notes`.", "",
          f"**Summary:** {o.get('summary', '')}", "", f"**Vs {RIVAL}:** {o.get('verdict_vs_rival', '-')}  (confidence: {o.get('confidence')})", ""]
     if o.get("ours"):
-        L += ["## Our Shorts", "", "| Short | Views | Engaged | Avg % | Likes/1k | Subs | Worst scene |", "|---|---|---|---|---|---|---|"]
+        L += ["## Our Shorts", "", "Kept 3 s = audience watch ratio at 3 s (over 100% = viewers looping back); Search = share of views from YouTube search; Worst = the scene "
+              "(or time window) that lost the most viewers.", "",
+              "| Short | Format | s | Views | Engaged | Kept 3 s | Avg % | Search | Likes/1k | Comments/1k | Subs | Worst |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for x in o["ours"][-15:]:
-            worst = max(x["retention"] or [{}], key=lambda s: s.get("lost", -1)).get("scene", "-")
-            L.append(f"| {(x['title'] or '').replace('|', '/')} | {x['views']} | {x['engaged_ratio'] or '-'} | {x['avg_pct'] or '-'} | {x['likes_per_1k'] or '-'} | {x['subs']} | {worst} |")
+            L.append(_row(x))
         L.append("")
     if riv:
         L += [f"## {RIVAL} benchmark", "", f"{riv.get('subscribers'):,} subscribers, {riv.get('videos_total')} videos. Median of their Shorts among the last 50 uploads ({riv.get('shorts_in_last')}): "

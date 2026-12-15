@@ -555,3 +555,30 @@ def test_series_playlist_is_found_by_title_before_creating(monkeypatch):
     monkeypatch.setattr(YT, "call", call)
     assert YT.series_playlist("Series") == "PLs" and calls == [("GET", "playlists")]
     assert YT.series_playlist("New one") == "PLnew" and calls[-1] == ("POST", "playlists")
+
+
+def test_insights_scenes_from_qa_marks_routine_and_time_windows():
+    from dqf import insights as I
+    single = {"duration": 24.83, "hook": {"t1": 2.65}, "quest": {"t0": 2.7, "t1": 5.26}, "reps": [[5.36, 6.8]] * 10,
+              "scan": {"t0": 11.12, "t1": 14.97}, "fact": {"t0": 15.12, "t1": 19.95}, "outro": {"t0": 20.05}}
+    m = I.scene_marks(single)
+    assert [n for n, _ in m["marks"]] == ["hook", "quest", "form", "scan", "fact", "reps", "outro"]
+    routine = {"format": "routine", "duration": 18.4, "moves": [{"t0": 2.1}, {"t0": 6.0}, {"t0": 10.2}], "finale": {"t0": 14.5}}
+    r = I.scene_marks(routine)
+    assert [n for n, _ in r["marks"]] == ["hook", "move1", "move2", "move3", "finale"]
+    sc = I._scenes({}, {"scenes": r})                          # QA-saved marks come first
+    assert sc[0] == ("hook", 0) and sc[-1] == ("finale", round(14.5 / 18.4, 3))
+    # a routine episode's own timing has no reps_start: must not crash, falls back to time windows over its duration
+    ep = {"id": "x", "timing": {"duration": 18.4, "moves": [[2.1, 6.0]], "finale": 14.5}}
+    assert [n for n, _ in I._scenes(ep)][:2] == ["0-1.5 s", "1.5-3 s"]
+    # older Shorts: only the QA probe knows the length
+    qa = {"checks": [{"name": "duration", "detail": "25.77s vs 25.78"}]}
+    w = I._scenes({}, qa)
+    assert w[1] == ("1.5-3 s", round(1.5 / 25.77, 3)) and w[-1][0] == "20 s-end"
+    rows = [{"elapsedVideoTimeRatio": f / 100, "audienceWatchRatio": 1 - f / 100, "relativeRetentionPerformance": .4} for f in range(0, 101)]
+    by = I.by_scene(rows, w)
+    assert by[0]["scene"] == "0-1.5 s" and by[0]["lost"] > 0
+    assert I.watch_at(rows, 3 / 25.77) == round(1 - .12, 3)
+    row = I._row({"title": "T", "views": 85, "engaged_ratio": .247, "avg_pct": 48.2, "kept_3s": .61, "search_share": .25,
+                  "seconds": 25.77, "retention": by, "subs": 0})
+    assert "61%" in row and "25%" in row and "(-" in row and row.count("|") == 13

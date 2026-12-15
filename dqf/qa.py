@@ -145,6 +145,10 @@ def run(ep_id, viewer=True):
         check("AI viewer: overall >= 75, correct form, no bad glitches", ok, json.dumps(v)[:600])
     passed = all(c["ok"] for c in checks if c["block"])
     rep = {"episode": ep_id, "passed": passed, "checks": checks}
+    try:                                  # scene starts for dqf.insights (qa.json is committed; spec.json is not)
+        from .insights import scene_marks
+        rep["scenes"] = scene_marks(sp)
+    except Exception as e: core.log(f"  scene marks skipped: {str(e)[:120]}")
     core.save(d / "qa.json", rep)
     for c in checks: print(("PASS " if c["ok"] else "FAIL ") + c["name"] + (f"  [{c['detail']}]" if not c["ok"] or "AI" in c["name"] else ""))
     print("QA", "PASSED" if passed else "FAILED")

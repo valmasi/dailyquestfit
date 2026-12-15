@@ -600,6 +600,17 @@
    "status": "done",
    "done": "2026-12-15",
    "note": "Claude improvement task (cloud, own idea; overhaul freeze allows SEO/tests only). pytest 39 passed incl. a new test with stubbed suggestions. No render needed (no video change)."
+  },
+  {
+   "idea": "Retention you can read: per-scene retention never worked for published Shorts (scene timing lived only in memory and the gitignored spec.json), so 'Worst scene' was always '-' and the analyst got no scene data; a routine-format episode would also have crashed the whole insights run. QA now saves scene marks (single or routine) into the committed qa.json; insights maps retention onto them, else onto fixed time windows (0-1.5 s, 1.5-3 s, 3-6 s...), and the table adds format, length, kept-at-3 s, search share and comments/1k.",
+   "where": "insights (dqf/insights.py scene_marks/_scenes/watch_at, dqf/qa.py saves qa.json 'scenes')",
+   "why": "Every other idea is judged on where viewers leave; without it the daily analysis was guessing. First real read: on #1 and #4 the biggest drop is at 3-6 s (-57% and -29% of the audience), right after the hook, not in the first 1.5 s.",
+   "effort": "S",
+   "test": "docs/INSIGHTS.md shows a Worst scene/window and Kept 3 s for every Short with 30+ views; the first routine Short appears with move1..finale scenes and the insights run does not fail.",
+   "day": "2026-12-15",
+   "status": "done",
+   "done": "2026-12-15",
+   "note": "Claude improvement task (own idea; overhaul freeze allows insights/tests only). pytest 40 passed incl. a new test; live read-only check against YouTube Analytics OK; test render QA in the growth log."
   }
  ]
 }
