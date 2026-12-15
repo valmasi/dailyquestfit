@@ -293,16 +293,32 @@ human.data.materials.clear(); human.data.materials.append(skin)
 # ---------------------------------------------------------------- clothing shaders
 # Clothes are generous regions of the skinned body; the exact hems, collar, arm holes, zip and stripe are drawn
 # in the shader from each point's REST position (attribute "rest"), so every line is smooth whatever the mesh density.
-def cloth_mat(name, base, accent, cut, rough=0.65):
-    """cut(nt, x, y, z, attr) -> (keep_socket, accent_socket); keep>0 is cloth, accent>0 uses the accent colour."""
+def cloth_mat(name, base, accent, cut, rough=0.65, wipe=None):
+    """cut(nt, x, y, z, attr) -> (keep_socket, accent_socket); keep>0 is cloth, accent>0 uses the accent colour.
+    wipe=(z_low, z_high): the "xray" value (0..1) scans the cloth away from the top down (rest-pose height, so the
+    scan follows the body in any pose) behind a glowing copper scan line - no dithered half-transparency."""
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links
     out_n = nt.nodes["Material Output"]; nt.nodes.remove(nt.nodes["Principled BSDF"])
     ra = nt.nodes.new("ShaderNodeAttribute"); ra.attribute_name = "rest"
     sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(ra.outputs["Vector"], sp.inputs[0])
     keep, acc_ = cut(nt, sp.outputs[0], sp.outputs[1], sp.outputs[2])
-    shade = toon(nt, mixc(nt, "MIX", base, accent, acc_), hi=1.06 if rough > 0.6 else 1.15)
     xv = nt.nodes.new("ShaderNodeValue"); xv.name = xv.label = "xray"; xv.outputs[0].default_value = 0.0
-    solid = node_math(nt, "MULTIPLY", keep, node_math(nt, "MULTIPLY_ADD", xv.outputs[0], -1.0, 1.0))
+    edge = None
+    if wipe:
+        zw = map_range(nt, xv.outputs[0], 0.0, 1.0, wipe[1], wipe[0])            # scan height
+        d = node_math(nt, "SUBTRACT", zw, sp.outputs[2])                         # > 0 below the scan line
+        vis = node_math(nt, "GREATER_THAN", d, 0.0)
+        live = node_math(nt, "MULTIPLY", node_math(nt, "GREATER_THAN", xv.outputs[0], 0.001), node_math(nt, "LESS_THAN", xv.outputs[0], 0.999))
+        edge = node_math(nt, "MULTIPLY", node_math(nt, "LESS_THAN", d, 0.018), live)
+        acc_ = node_math(nt, "MAXIMUM", acc_, edge)
+        solid = node_math(nt, "MULTIPLY", keep, vis)
+    else:
+        solid = node_math(nt, "MULTIPLY", keep, node_math(nt, "MULTIPLY_ADD", xv.outputs[0], -1.0, 1.0))
+    shade = toon(nt, mixc(nt, "MIX", base, accent, acc_), hi=1.06 if rough > 0.6 else 1.15)
+    if edge is not None:
+        ge = nt.nodes.new("ShaderNodeEmission"); ge.inputs["Color"].default_value = (1.0, 0.45, 0.12, 1)
+        L.new(node_math(nt, "MULTIPLY", edge, 2.5), ge.inputs["Strength"])
+        ad = nt.nodes.new("ShaderNodeAddShader"); L.new(shade, ad.inputs[0]); L.new(ge.outputs[0], ad.inputs[1]); shade = ad.outputs[0]
     tr = nt.nodes.new("ShaderNodeBsdfTransparent"); ms = nt.nodes.new("ShaderNodeMixShader")
     L.new(solid, ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(shade, ms.inputs[2])
     L.new(ms.outputs[0], out_n.inputs["Surface"])
@@ -353,7 +369,7 @@ def vest_cut(nt, x, y, z):
     zip_ = node_math(nt, "MULTIPLY", node_math(nt, "LESS_THAN", ax, 0.0035), node_math(nt, "LESS_THAN", y, y_mid))
     return node_math(nt, "GREATER_THAN", f, 0.0), node_math(nt, "MAXIMUM", trim, zip_)
 vest_region = body & (zrel > z_hip - 0.01) & (zrel < z_sh + 0.09) & (ax_ < 0.2) & ~(arm_dom & (ax_ > 0.155))
-vest = piece("vest", vest_region, 0.018, cloth_mat("vest", TEAL, COPPER, vest_cut))
+vest = piece("vest", vest_region, 0.018, cloth_mat("vest", TEAL, COPPER, vest_cut, wipe=(z_hip - 0.03, z_sh + 0.12)))
 # joggers: continuous angle around each leg's centre line (per 1.5 cm slice) -> the copper side stripe is drawn at angle 0
 legs_region = body & ~arm_dom & (zrel > ank - 0.005) & (zrel < z_hip + 0.09)
 leg_ang = np.full(N, 3.0)
@@ -376,7 +392,7 @@ def pants_cut(nt, x, y, z):
 # inner seam where the angle wraps from +pi to -pi (cos < 0 there)
 lcos = np.cos(leg_ang)
 leg_ang = np.sin(smooth(np.clip(leg_ang, -1.2, 1.2), 4))   # steady stripe line
-joggers = piece("joggers", legs_region, 0.014, cloth_mat("joggers", BLACK, COPPER, pants_cut, 0.8), extra={"lang": leg_ang, "lcos": lcos})
+joggers = piece("joggers", legs_region, 0.014, cloth_mat("joggers", BLACK, COPPER, pants_cut, 0.8, wipe=(ank - 0.04, z_hip + 0.12)), extra={"lang": leg_ang, "lcos": lcos})
 # trainers: a rounded shell (convex hull) around each foot, moving rigidly with the foot bone
 shoes_me = bpy.data.meshes.new("shoes"); bmS = bmesh.new()
 for s_, sgn in (("L", 1), ("R", -1)):

@@ -149,7 +149,7 @@ def squat_pose(p, fault=None):
     for s, sg in (("L", 1), ("R", -1)): rot_local(f"thigh_ik.{s}", (0, 1, 0), VALGUS_SIGN * knees * p * sg)
     if fault == "heels_up":
         for s in "LR": rot_local(f"foot_heel_ik.{s}", (1, 0, 0), HEEL_SIGN * 24 * p)
-    return {"quads": p, "glutes": 0.85 * p, "lower_back": (0.9 * p if fault == "back_round" else 0.0), "_xray": ease(p / 0.2)}
+    return {"quads": p, "glutes": 0.85 * p, "lower_back": (0.9 * p if fault == "back_round" else 0.0), "_xray": ease(p / 0.45)}
 VALGUS_SIGN, HEEL_SIGN = float(opt("valgus_sign", "1")), float(opt("heel_sign", "1"))
 
 def jj_pose(t):
@@ -171,7 +171,7 @@ def calf_pose(t):
     for s in "LR": rot_local(f"foot_heel_ik.{s}", (1, 0, 0), HEEL_SIGN * 30 * p)
     move("torso", (0, 0, CALF_RISE * S * p))
     arms(abd=10)
-    return {"calves": p, "_xray": ease(p / 0.3)}
+    return {"calves": p, "_xray": ease(p / 0.45)}
 CALF_RISE = float(opt("calf_rise", "0.07"))
 
 MOVES = {
