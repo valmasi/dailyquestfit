@@ -194,95 +194,128 @@ sb.inputs["Emission Color"].default_value = (1.0, 0.22, 0.06, 1)
 L.new(gm.outputs[0], sb.inputs["Emission Strength"])
 human.data.materials.clear(); human.data.materials.append(skin)
 
-def xray_mat(name, base_attr_col):
-    """Clothing material: attribute-driven trim colours + an 'xray' value (0 solid .. 1 see-through)."""
+# ---------------------------------------------------------------- clothing shaders
+# Clothes are generous regions of the skinned body; the exact hems, collar, arm holes, zip and stripe are drawn
+# in the shader from each point's REST position (attribute "rest"), so every line is smooth whatever the mesh density.
+def node_math(nt, op, a, b=None, c=None):
+    n = nt.nodes.new("ShaderNodeMath"); n.operation = op
+    for k, v in enumerate((a, b, c)):
+        if v is None: continue
+        if isinstance(v, (int, float)): n.inputs[k].default_value = v
+        else: nt.links.new(v, n.inputs[k])
+    return n.outputs[0]
+def map_range(nt, v, a0, a1, b0, b1):
+    n = nt.nodes.new("ShaderNodeMapRange"); n.clamp = True; nt.links.new(v, n.inputs["Value"])
+    n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = a0, a1
+    n.inputs["To Min"].default_value, n.inputs["To Max"].default_value = b0, b1
+    return n.outputs["Result"]
+def cloth_mat(name, base, accent, cut, rough=0.65):
+    """cut(nt, x, y, z, attr) -> (keep_socket, accent_socket); keep>0 is cloth, accent>0 uses the accent colour."""
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links
-    out_n = nt.nodes["Material Output"]; b = nt.nodes["Principled BSDF"]
-    b.inputs["Roughness"].default_value = 0.6
-    ca = nt.nodes.new("ShaderNodeVertexColor"); ca.layer_name = "col"; L.new(ca.outputs["Color"], b.inputs["Base Color"])
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); ms = nt.nodes.new("ShaderNodeMixShader")
+    out_n = nt.nodes["Material Output"]; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = rough
+    ra = nt.nodes.new("ShaderNodeAttribute"); ra.attribute_name = "rest"
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(ra.outputs["Vector"], sp.inputs[0])
+    keep, acc_ = cut(nt, sp.outputs[0], sp.outputs[1], sp.outputs[2])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    sock(mx.inputs, "A").default_value = base; sock(mx.inputs, "B").default_value = accent
+    L.new(acc_, sock(mx.inputs, "Factor", "VALUE")); L.new(sock(mx.outputs, "Result"), b.inputs["Base Color"])
     xv = nt.nodes.new("ShaderNodeValue"); xv.name = xv.label = "xray"; xv.outputs[0].default_value = 0.0
-    xm = nt.nodes.new("ShaderNodeMath"); xm.operation = "MULTIPLY"; xm.inputs[1].default_value = 0.85
-    L.new(xv.outputs[0], xm.inputs[0]); L.new(xm.outputs[0], ms.inputs[0])
-    L.new(b.outputs[0], ms.inputs[1]); L.new(tr.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], out_n.inputs["Surface"])
+    solid = node_math(nt, "MULTIPLY", keep, node_math(nt, "MULTIPLY_ADD", xv.outputs[0], -0.85, 1.0))
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); ms = nt.nodes.new("ShaderNodeMixShader")
+    L.new(solid, ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(b.outputs[0], ms.inputs[2])
+    L.new(ms.outputs[0], out_n.inputs["Surface"])
     if hasattr(m, "surface_render_method"): m.surface_render_method = "DITHERED"
     m.use_backface_culling = True
     return m
 
 # ---------------------------------------------------------------- outfit pieces cut from the body / helper geometry
-def piece(name, keep, offset, material, colfn=None, subsurf=1, trim=None, smooth_it=0):
-    """Cut the kept vertices out of a copy of the skinned body (it keeps the rig binding) and offset them outward.
-    trim=(colour, rings): colour the cut's open edges (hems, arm holes, collar) and `rings` vertex rings next to them."""
+def piece(name, keep, offset, material, colfn=None, subsurf=1, extra=None):
+    """A copy of the skinned body (keeps the rig binding) reduced to the kept vertices and offset outward.
+    Stores the rest-pose position of every vertex as attribute "rest" (+ any `extra` per-vertex float attributes)."""
     ob = human.copy(); ob.data = human.data.copy(); ob.name = ob.data.name = name
     bpy.context.scene.collection.objects.link(ob)
     for m in list(ob.modifiers):
         if m.type in ("MASK", "SUBSURF"): ob.modifiers.remove(m)
     bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep[v.index]], context="VERTS")
-    bm.verts.index_update(); edge_v = set()
-    if trim:
-        ring = {v.index for v in bm.verts if v.is_boundary}
-        for _ in range(trim[1]):
-            ring |= {o.index for v in bm.verts if v.index in ring for e in v.link_edges for o in e.verts}
-        edge_v = ring
-    if trim:   # smooth the stair-stepped open edges of the cut (hems, arm holes, collar) along themselves
-        bnd = [v for v in bm.verts if v.is_boundary]
-        for _ in range(6):
-            new = {}
-            for v in bnd:
-                nb = [o for e in v.link_edges if e.is_boundary for o in e.verts if o is not v]
-                if len(nb) == 2: new[v] = (v.co * 0.5 + (nb[0].co + nb[1].co) * 0.25)
-            for v, c in new.items(): v.co = c
     bm.to_mesh(ob.data); bm.free()
     for a in [a.name for a in ob.data.attributes if a.name in ("mA", "mB", "mC", "mD")]:
         ob.data.attributes.remove(ob.data.attributes[a])
+    idx = np.nonzero(keep)[0]               # original index of each kept vertex (bmesh keeps their order)
+    ra = ob.data.attributes.new("rest", "FLOAT_VECTOR", "POINT"); ra.data.foreach_set("vector", co[idx].astype(np.float32).ravel())
+    for k, arr in (extra or {}).items():
+        a = ob.data.attributes.new(k, "FLOAT", "POINT"); a.data.foreach_set("value", arr[idx].astype(np.float32))
     if offset:
         d = ob.modifiers.new("offset", "DISPLACE"); d.direction = "NORMAL"; d.strength = offset; d.mid_level = 0
-    if smooth_it:
-        sm = ob.modifiers.new("round", "LAPLACIANSMOOTH"); sm.lambda_factor = 1.5; sm.iterations = smooth_it
-        sm.use_volume_preserve = True
     if colfn:
-        idx = np.nonzero(keep)[0]           # original index of each kept vertex (bmesh keeps their order)
         cols = np.array([colfn(i) for i in idx], dtype=np.float32)
-        for j in edge_v: cols[j] = trim[0]
         ca = ob.data.color_attributes.new("col", "FLOAT_COLOR", "POINT"); ca.data.foreach_set("color", cols.ravel())
     ob.data.materials.clear(); ob.data.materials.append(material)
     if subsurf:
         s = ob.modifiers.new("smooth", "SUBSURF"); s.levels = 0; s.render_levels = subsurf
     return ob
 TEAL, COPPER, BLACK, HAIR = (0.010, 0.050, 0.058, 1), (0.50, 0.19, 0.055, 1), (0.012, 0.011, 0.011, 1), (0.04, 0.022, 0.012, 1)
-w_spine = in_group(*[n for n in deform if n.startswith("DEF-spine") or n.startswith("DEF-breast") or n.startswith("DEF-pelvis")], thr=0.55)
-w_sh = in_group(*[n for n in deform if n.startswith("DEF-shoulder")], thr=0.5)
-zrel = co[:, 2]
+zrel = co[:, 2]; ax_ = np.abs(co[:, 0])
 torso_dom = np.array([d.startswith(("spine", "breast", "pelvis", "shoulder")) for d in dom])
-ax_ = np.abs(co[:, 0])
-arm_hole = np.interp(zrel, [z_sh - 0.16, z_sh - 0.02, z_sh + 0.02], [0.17, 0.125, 0.10])   # tank-top straps narrow toward the shoulder
-vest_keep = body & torso_dom & (zrel > z_hip + 0.03) & (ax_ < arm_hole) & (
-    (zrel < z_sh + 0.01) | ((ax_ < 0.075) & (zrel < z_sh + 0.06)))     # stand collar like the 2D design
-def vest_col(i):
-    x = co[i][0]
-    return COPPER if (abs(x) < 0.005 and nrm[i][1] < -0.3) else TEAL      # centre zip on the front
-vest = piece("vest", vest_keep, 0.011, xray_mat("vest", True), vest_col, trim=(COPPER, 0))
-ank = bone("ORG-shin.L")[1][2]
 arm_dom = np.array([d.startswith(("upper_arm", "forearm", "hand", "f_", "thumb", "palm")) for d in dom])
-legs_keep = body & ~arm_dom & (co[:, 2] > ank + 0.03) & (co[:, 2] < z_hip + 0.07)
-legs_keep &= ~(torso_dom & (co[:, 2] > z_hip + 0.05))
-# side stripe: the outermost column of each leg, per 1.5 cm height slice
-stripe = np.zeros(N, dtype=bool)
-zb = np.floor(co[:, 2] / 0.015).astype(int)
+ank = bone("ORG-shin.L")[1][2]
+y_mid = float(co[body & torso_dom & (zrel > z_hip + 0.1) & (zrel < z_sh - 0.05), 1].mean())
+VEST_BOT, PANTS_TOP, CUFF = z_hip + 0.02, z_hip + 0.05, ank + 0.025
+def vest_cut(nt, x, y, z):
+    ax = node_math(nt, "ABSOLUTE", x)
+    f_bot = node_math(nt, "SUBTRACT", z, VEST_BOT)
+    f_arm = node_math(nt, "SUBTRACT", map_range(nt, z, z_sh - 0.16, z_sh + 0.02, 0.17, 0.10), ax)   # tank-top arm holes
+    f_top = node_math(nt, "SUBTRACT", map_range(nt, ax, 0.065, 0.085, z_sh + 0.06, z_sh + 0.012), z)  # stand collar
+    f = node_math(nt, "MINIMUM", node_math(nt, "MINIMUM", f_bot, f_arm), f_top)
+    trim = node_math(nt, "LESS_THAN", f, 0.010)
+    zip_ = node_math(nt, "MULTIPLY", node_math(nt, "LESS_THAN", ax, 0.0035), node_math(nt, "LESS_THAN", y, y_mid))
+    return node_math(nt, "GREATER_THAN", f, 0.0), node_math(nt, "MAXIMUM", trim, zip_)
+vest_region = body & (zrel > z_hip - 0.01) & (zrel < z_sh + 0.09) & (ax_ < 0.2) & ~(arm_dom & (ax_ > 0.155))
+vest = piece("vest", vest_region, 0.018, cloth_mat("vest", TEAL, COPPER, vest_cut))
+# joggers: continuous angle around each leg's centre line (per 1.5 cm slice) -> the copper side stripe is drawn at angle 0
+legs_region = body & ~arm_dom & (zrel > ank - 0.005) & (zrel < z_hip + 0.09)
+leg_ang = np.full(N, 3.0)
+zb = np.floor(zrel / 0.015).astype(int)
 for sgn in (1, -1):
-    sel = legs_keep & (np.sign(co[:, 0]) == sgn)
+    sel = legs_region & (np.sign(co[:, 0]) == sgn) & (zrel < z_hip - 0.02)
     for b in np.unique(zb[sel]):
-        k = sel & (zb == b); xo = (co[:, 0] * sgn)[k].max()
-        stripe[k & (co[:, 0] * sgn > xo - 0.011)] = True
-def leg_col(i): return COPPER if stripe[i] else BLACK
-joggers = piece("joggers", legs_keep, 0.022, xray_mat("joggers", True), leg_col, trim=(BLACK, 0))
-feet_keep = body & (co[:, 2] < ank + 0.025)
-def shoe_col(i): return COPPER if co[i][2] < 0.024 else TEAL
-shoes = piece("shoes", feet_keep, 0.02, xray_mat("shoes", True), shoe_col, smooth_it=30)
+        k = sel & (zb == b); c = co[k][:, :2].mean(axis=0)
+        leg_ang[k] = np.arctan2(co[k][:, 1] - c[1], (co[k][:, 0] - c[0]) * sgn)
+    top = legs_region & (np.sign(co[:, 0]) == sgn) & (zrel >= z_hip - 0.02)      # hips: stripe runs up the outer side
+    leg_ang[top] = np.arctan2(co[top, 1] - y_mid, ax_[top])
+def pants_cut(nt, x, y, z):
+    la = nt.nodes.new("ShaderNodeAttribute"); la.attribute_name = "lang"
+    f = node_math(nt, "MINIMUM", node_math(nt, "SUBTRACT", z, CUFF), node_math(nt, "SUBTRACT", PANTS_TOP, z))
+    stripe = node_math(nt, "LESS_THAN", node_math(nt, "ABSOLUTE", la.outputs["Fac"]), 0.075)
+    return node_math(nt, "GREATER_THAN", f, 0.0), stripe
+joggers = piece("joggers", legs_region, 0.014, cloth_mat("joggers", BLACK, COPPER, pants_cut, 0.8), extra={"lang": leg_ang})
+# trainers: a rounded shell (convex hull) around each foot, moving rigidly with the foot bone
+shoes_me = bpy.data.meshes.new("shoes"); bmS = bmesh.new()
+for s_, sgn in (("L", 1), ("R", -1)):
+    pts = co[body & (zrel < ank + 0.02) & (np.sign(co[:, 0]) == sgn)]
+    vs = [bmS.verts.new(Vector(p)) for p in pts]
+    res = bmesh.ops.convex_hull(bmS, input=vs)
+    bmesh.ops.delete(bmS, geom=[g for g in res["geom_interior"] + res["geom_unused"] if isinstance(g, bmesh.types.BMVert)], context="VERTS")
+bmS.to_mesh(shoes_me); bmS.free()
+shoes = bpy.data.objects.new("shoes", shoes_me); bpy.context.scene.collection.objects.link(shoes)
+shoes.parent = rig; shoes.matrix_parent_inverse = rig.matrix_world.inverted()
+sco = np.array([v.co[:] for v in shoes_me.vertices])
+for s_, sgn in (("L", 1), ("R", -1)):
+    g = shoes.vertex_groups.new(name=f"DEF-foot.{s_}"); g.add([int(i) for i in np.nonzero(np.sign(sco[:, 0]) == sgn)[0]], 1.0, "REPLACE")
+ra = shoes_me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); ra.data.foreach_set("vector", sco.astype(np.float32).ravel())
+am = shoes.modifiers.new("rig", "ARMATURE"); am.object = rig
+sh_s = shoes.modifiers.new("smooth", "SUBSURF"); sh_s.levels = 1; sh_s.render_levels = 3
+sh_d = shoes.modifiers.new("puff", "DISPLACE"); sh_d.strength = 0.006; sh_d.mid_level = 0
+for p_ in shoes_me.polygons: p_.use_smooth = True
+def shoe_cut(nt, x, y, z):
+    sole = node_math(nt, "LESS_THAN", z, 0.024)
+    band = node_math(nt, "MULTIPLY", node_math(nt, "GREATER_THAN", z, 0.045), node_math(nt, "LESS_THAN", z, 0.052))
+    return node_math(nt, "ADD", 1.0, 0.0), node_math(nt, "MAXIMUM", sole, band)
+shoes.data.materials.append(cloth_mat("shoes", TEAL, COPPER, shoe_cut, 0.5))
+feet_keep = body & (zrel < ank + 0.02)
 hm_ = next((m for m in human.modifiers if m.type == "MASK"), None)   # hide the bare feet inside the trainers
 if hm_ and hm_.vertex_group and not hm_.invert_vertex_group:
-    human.vertex_groups[hm_.vertex_group].remove([int(i) for i in np.nonzero(feet_keep & (co[:, 2] < ank - 0.01))[0]])
+    human.vertex_groups[hm_.vertex_group].remove([int(i) for i in np.nonzero(feet_keep & (co[:, 2] < ank - 0.005))[0]])
 # head landmarks from the eye helpers
 centres = {}
 for s_, gname_ in (("l", "helper-l-eye"), ("r", "helper-r-eye")):
@@ -297,6 +330,12 @@ hair_keep = head & ~face & ~ears & ((z > eye_z + 0.04) | ((y > eye_y + 0.075) & 
 log["head"] = {"eye_z": round(eye_z, 3), "hair_verts": int(hair_keep.sum())}
 if hair_keep.sum() > 50:
     hm, hb = mat("hair", HAIR[:3], 0.72)
+    hn = hm.node_tree; ra_ = hn.nodes.new("ShaderNodeAttribute"); ra_.attribute_name = "rest"   # strand-like bump that sticks to the head
+    nz = hn.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 140; nz.inputs["Detail"].default_value = 6
+    mp = hn.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.0, 1.0, 0.25)
+    bp = hn.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.5
+    hn.links.new(ra_.outputs["Vector"], mp.inputs["Vector"]); hn.links.new(mp.outputs[0], nz.inputs["Vector"])
+    hn.links.new(nz.outputs["Fac"], bp.inputs["Height"]); hn.links.new(bp.outputs["Normal"], hb.inputs["Normal"])
     hair = piece("hair", hair_keep, 0.010, hm, subsurf=0)
     vg = hair.vertex_groups.new(name="volume")
     for j, i in enumerate(np.nonzero(hair_keep)[0]):
@@ -340,7 +379,7 @@ if eyes.sum() > 20:
         return (0.9, 0.9, 0.9, 1)
     piece("eyes", eyes, 0.0, em, eye_col, subsurf=0)
 body_sub = human.modifiers.new("smooth", "SUBSURF"); body_sub.levels = 0; body_sub.render_levels = 1
-log["outfit_vertices"] = {"vest": int(vest_keep.sum()), "joggers": int(legs_keep.sum()), "shoes": int(feet_keep.sum()),
+log["outfit_vertices"] = {"vest": int(vest_region.sum()), "joggers": int(legs_region.sum()), "shoes": len(shoes_me.vertices),
                           "hair": int(hair_keep.sum()), "bands": int(band_keep.sum()), "eyes": int(eyes.sum())}
 lap("outfit")
 
