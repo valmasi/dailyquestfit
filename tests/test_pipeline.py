@@ -82,6 +82,26 @@ def test_captions_srt_never_overlaps():
     assert "00:00:07,170" in s and s.count("-->") == 2                 # first cue ends before the next starts
 
 
+def test_search_phrases_drop_claims_and_wrong_audience(monkeypatch, tmp_path):
+    """Routine themes seed 'bed workout', 'chair workout'...: their suggestions are full of fat-loss and seniors phrases.
+    Those must never reach a writer (rwriter.check rejects fat/weight words anywhere, so copying one would hold the Short)."""
+    from dqf import seo, rwriter
+    sugg = {"bed workout": ["bed workout", "bed workout for belly fat", "bed workout to lose weight", "bed workout for seniors"],
+            "chair workout": ["chair workout for seniors", "chair workout", "chair workout for pregnant women", "chair workout to tone arms"],
+            "workout for gamers": ["workout for gamers", "bed workout", "slim legs workout"]}
+    monkeypatch.setattr(seo, "suggest", lambda q: sugg.get(q, []))
+    monkeypatch.setattr(rwriter, "KW", tmp_path / "kw.json")
+    kw = rwriter.keywords("t", {"search_seeds": list(sugg)})
+    assert kw[0] == "bed workout" and set(kw) == {"bed workout", "chair workout", "workout for gamers"}
+    import re
+    assert not any(re.search(r"\b(fat|belly fat|slim|weight loss|lose weight|tone up|burn)\b", k) for k in kw)   # rwriter.check's ban
+    assert not any(seo.usable(p) for p in ["arm workout to burn calories", "flat stomach in bed", "workout over 50"])
+    assert all(seo.usable(p) for p in ["push-ups for beginners", "posture exercises", "core workout at home", "2 minute workout"])
+    # a stale cache written before the filter is cleaned on read
+    core.save(rwriter.KW, {str(core.today()): {"routine:t": ["chair workout for seniors", "chair workout"]}})
+    assert rwriter.keywords("t", {"search_seeds": []}) == ["chair workout"]
+
+
 def test_writer_seo_rules():
     from dqf.sprites import exercises
     ex = exercises()["pushup"]

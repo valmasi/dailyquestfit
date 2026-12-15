@@ -15,16 +15,10 @@ KW = core.STATE / "keywords.json"
 
 def keywords(tid, t):
     """YouTube search phrases for the theme (cached per day like seo.keywords)."""
-    from .seo import suggest, OFF_TOPIC
+    from .seo import rank, usable          # drops off-topic, wrong-audience and fat/weight-loss phrases (check() rejects them)
     cache = core.load(KW, {}) or {}; day = str(core.today()); key = f"routine:{tid}"
-    if cache.get(day, {}).get(key): return cache[day][key]
-    score = {}
-    for seed in t.get("search_seeds", []):
-        for i, s in enumerate(suggest(seed)):
-            s = s.strip().lower()
-            if re.search(OFF_TOPIC, s) or any(re.search(b, s) for b in BANNED): continue
-            score[s] = score.get(s, 0) + (10 - i)
-    ranked = [k for k, _ in sorted(score.items(), key=lambda kv: -kv[1])][:24]
+    if cache.get(day, {}).get(key): return [k for k in cache[day][key] if usable(k)]
+    ranked = rank(t.get("search_seeds", []))[:24]
     if ranked:
         cache = {d: v for d, v in cache.items() if d >= day}; cache.setdefault(day, {})[key] = ranked; core.save(KW, cache)
     return ranked

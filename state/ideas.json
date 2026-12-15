@@ -589,6 +589,17 @@
    "test": "Evaluate whether Average Percentage Viewed exceeds our current 45-59% ceiling and verify an increase in comments_per_1k discussing quiz answers.",
    "day": "2026-12-15",
    "status": "new"
+  },
+  {
+   "idea": "Clean search phrases: drop YouTube search suggestions that carry fat-loss/slimming/weight claims (belly fat, lose weight, tone, burn...) or target another audience (seniors, elderly, over 50, pregnancy) before they reach the writers, for both the single and the new routine format; stale cached lists are filtered on read.",
+   "where": "seo (dqf/seo.py usable/rank, used by seo.keywords and rwriter.keywords)",
+   "why": "The routine themes seed 'bed workout', 'chair workout', 'ab workout no equipment': their top suggestions are 'for belly fat', 'to lose weight', 'for seniors'. The routine writer must copy one phrase into the description and then rejects fat/weight words, so a claim phrase would break its rules twice and HOLD the Short; a seniors phrase would rank us for the wrong audience, who swipe away.",
+   "effort": "S",
+   "test": "No 'routine writer broke rules' holds once publish.format is routine; YouTube search traffic share and engaged share on the first routine Shorts.",
+   "day": "2026-12-15",
+   "status": "done",
+   "done": "2026-12-15",
+   "note": "Claude improvement task (cloud, own idea; overhaul freeze allows SEO/tests only). pytest 39 passed incl. a new test with stubbed suggestions. No render needed (no video change)."
   }
  ]
 }

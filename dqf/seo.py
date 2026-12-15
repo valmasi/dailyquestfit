@@ -14,6 +14,32 @@ KW = core.STATE / "keywords.json"
 SEEDS = ("{n}", "{n}s", "{n}s every day", "{n}s for beginners", "{n} form", "how to do {n}s", "{n}s a day", "{n} challenge",
          "{n}s at home", "{n}s workout", "{n} mistakes")
 OFF_TOPIC = r"\b(drake|song|lyrics|reaction|meme|fitnessgram|pacer|tiktok|asmr|girl|girls|woman|women|kid|kids|cat|dog)\b"
+# Not our audience (gamers under 30): search phrases for other groups pull the Short to the wrong viewers, who swipe away.
+# "chair workout" / "bed workout" suggestions are full of these (2026-12-15, routine overhaul).
+WRONG_AUDIENCE = r"\b(seniors?|elderly|older (adults?|people)|over (40|50|60|65|70)|grandma|grandpa|pregnan\w*|postpartum|prenatal|menopaus\w*)\b"
+# Claims we never make: the routine writer rejects these words anywhere (rwriter.check), and the single writer/QA ban
+# body-change promises, so a phrase like "bed workout for belly fat" must never reach a writer as a search phrase:
+# copying it would break the rules and hold the Short.
+CLAIMS = (r"\b(fat|belly|cellulite|slim\w*|weight|lose|losing|burn\w*|tone|toned|toning|shred\w*|flat stomach|love handles|"
+          r"thigh gap|double chin|calories?|diet|detox)\b")
+
+
+def usable(phrase):
+    """A search phrase we may rank for: on-topic, for our audience, and free of claims we never make."""
+    from .qa import BANNED
+    s = phrase.strip().lower()
+    if not s or re.search(OFF_TOPIC, s) or re.search(WRONG_AUDIENCE, s) or re.search(CLAIMS, s): return False
+    return not any(re.search(b, s) for b in BANNED)
+
+
+def rank(seeds):
+    """Phrases suggested for several seeds rank first; unusable phrases are dropped."""
+    score = {}
+    for seed in seeds:
+        for i, s in enumerate(suggest(seed)):
+            s = s.strip().lower()
+            if usable(s): score[s] = score.get(s, 0) + (10 - i)
+    return [k for k, _ in sorted(score.items(), key=lambda kv: -kv[1])]
 
 
 def suggest(q):
@@ -26,18 +52,11 @@ def suggest(q):
 
 def keywords(ex_id, n=24):
     """Ranked search phrases for an exercise: phrases suggested for several seeds rank first. Cached per day."""
-    from .qa import BANNED
     cache = core.load(KW, {}) or {}
     day = str(core.today())
-    if cache.get(day, {}).get(ex_id): return cache[day][ex_id]
+    if cache.get(day, {}).get(ex_id): return [k for k in cache[day][ex_id] if usable(k)]
     name = exercises()[ex_id]["name"].lower()
-    score = {}
-    for seed in SEEDS:
-        for i, s in enumerate(suggest(seed.format(n=name))):
-            s = s.strip().lower()
-            if re.search(OFF_TOPIC, s) or any(re.search(b, s) for b in BANNED): continue
-            score[s] = score.get(s, 0) + (10 - i)
-    ranked = [k for k, _ in sorted(score.items(), key=lambda kv: -kv[1])][:n]
+    ranked = rank(seed.format(n=name) for seed in SEEDS)[:n]
     if ranked:
         cache = {d: v for d, v in cache.items() if d >= day}       # keep only today
         cache.setdefault(day, {})[ex_id] = ranked; core.save(KW, cache)
