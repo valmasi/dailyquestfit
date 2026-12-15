@@ -6,11 +6,12 @@ on:
     inputs:
       script: {description: "blender/<script>.py to run", default: "smoke", required: true}
       series: {description: "Blender series on download.blender.org", default: "4.5", required: true}
+      args: {description: "extra arguments for the script (e.g. --moves=squat,jumping_jack --video=squat)", default: "", required: false}
 permissions: {contents: read}
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Blender (cached)
@@ -35,11 +36,12 @@ jobs:
           echo "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad  /tmp/mpfb.zip" | sha256sum -c -
           ~/blender/blender -b --command extension install-file -r user_default --enable /tmp/mpfb.zip 2>&1 | tail -3
       - name: Render
+        env: {SCRIPT_ARGS: "${{ inputs.args }}"}
         run: |
           mkdir -p out
-          xvfb-run -a -s "-screen 0 1920x1080x24" ~/blender/blender -b --factory-startup --python "blender/${{ inputs.script }}.py" -- "$PWD/out" 2>&1 | tail -60
+          xvfb-run -a -s "-screen 0 1920x1080x24" ~/blender/blender -b --factory-startup --python "blender/${{ inputs.script }}.py" -- "$PWD/out" $SCRIPT_ARGS 2>&1 | tail -80
           ls -la out | head -40
           if ls out/anim_*.png >/dev/null 2>&1; then ffmpeg -y -loglevel error -framerate 24 -pattern_type glob -i 'out/anim_*.png' -pix_fmt yuv420p out/preview.mp4; fi
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "blender-${{ inputs.script }}", path: "out/timing.json\nout/*.txt\nout/*.png\n!out/anim_*.png\nout/*_001.png\nout/*_024.png\nout/preview.mp4\nout/*.blend\nout/*.mp4", retention-days: 7, if-no-files-found: ignore}
+        with: {name: "blender-${{ inputs.script }}", path: "out/timing.json\nout/*.txt\nout/*.png\n!out/anim_*.png\nout/*_001.png\nout/*_024.png\nout/preview.mp4\nout/*.blend\nout/*.mp4\nout/*.json", retention-days: 7, if-no-files-found: ignore}
