@@ -8,6 +8,9 @@ Builds the reusable character everything else animates:
   * outfit matching the 2D character: teal vest with copper trim + zip, black joggers with copper side stripe,
            teal trainers with copper soles, copper wristbands, dark brown hair. Vest and joggers have an "xray"
            value node (0 = solid, 1 = see-through) for the transparent anatomy layer.
+  * look (owner 2026-12-15: cartoon): every material is cel-shaded (flat colour, 3 light bands + a highlight, a rim)
+           and every object has an inverted-hull ink outline (Solidify modifier "ink", thickness is animatable);
+           chunky cartoon hair clumps with a swept-up quiff; one sun key light so the bands are predictable.
   * checks: turnaround renders, a muscle-map render (front/back) and a deep-squat pose render to check skinning.
 Writes character.blend + character.json (groups, vertex counts, bones) to the out dir.
 
@@ -167,7 +170,83 @@ def mat(name, color, rough=0.5, metal=0.0, sss=0.0):
     b.inputs["Metallic"].default_value = metal
     if sss: b.inputs["Subsurface Weight"].default_value = sss; b.inputs["Subsurface Radius"].default_value = (0.9, 0.45, 0.25)
     return m, b
-SKIN = (0.24, 0.13, 0.075)
+def node_math(nt, op, a, b=None, c=None):
+    n = nt.nodes.new("ShaderNodeMath"); n.operation = op
+    for k, v in enumerate((a, b, c)):
+        if v is None: continue
+        if isinstance(v, (int, float)): n.inputs[k].default_value = v
+        else: nt.links.new(v, n.inputs[k])
+    return n.outputs[0]
+def map_range(nt, v, a0, a1, b0, b1):
+    n = nt.nodes.new("ShaderNodeMapRange"); n.clamp = True; nt.links.new(v, n.inputs["Value"])
+    n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = a0, a1
+    n.inputs["To Min"].default_value, n.inputs["To Max"].default_value = b0, b1
+    return n.outputs["Result"]
+def cval(nt, col):
+    if isinstance(col, (tuple, list)):
+        n = nt.nodes.new("ShaderNodeRGB"); n.outputs[0].default_value = (*col[:3], 1); return n.outputs[0]
+    return col
+def mixc(nt, blend, a, b, fac=1.0):
+    m = nt.nodes.new("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = blend
+    fs = sock(m.inputs, "Factor", "VALUE")
+    if isinstance(fac, (int, float)): fs.default_value = fac
+    else: nt.links.new(fac, fs)
+    for k, v in (("A", a), ("B", b)):
+        t = sock(m.inputs, k)
+        if isinstance(v, (tuple, list)): t.default_value = (*v[:3], 1)
+        else: nt.links.new(v, t)
+    return sock(m.outputs, "Result")
+def toon(nt, col, shadow=0.6, mid=0.82, hi=1.1, rim=0.12):
+    """Cel shading: the diffuse light (one sun of strength 1 -> 0..1) is cut into flat bands
+    shadow / mid / lit / highlight, times the base colour, plus a thin cool rim on lit edges. Returns a shader socket."""
+    L = nt.links; col = cval(nt, col)
+    d = nt.nodes.new("ShaderNodeBsdfDiffuse"); d.inputs["Color"].default_value = (1, 1, 1, 1)
+    s2 = nt.nodes.new("ShaderNodeShaderToRGB"); L.new(d.outputs[0], s2.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW"); L.new(s2.outputs["Color"], bw.inputs[0])
+    r = nt.nodes.new("ShaderNodeValToRGB"); cr = r.color_ramp; cr.interpolation = "CONSTANT"
+    cr.elements[0].position = 0.0; cr.elements[0].color = (shadow / hi,) * 3 + (1,)
+    cr.elements[1].position = 0.06; cr.elements[1].color = (mid / hi,) * 3 + (1,)
+    cr.elements.new(0.5).color = (1 / hi,) * 3 + (1,)
+    cr.elements.new(0.95).color = (1, 1, 1, 1)
+    L.new(bw.outputs[0], r.inputs[0])
+    c = mixc(nt, "MULTIPLY", col, r.outputs["Color"])
+    sc_ = nt.nodes.new("ShaderNodeVectorMath"); sc_.operation = "SCALE"; sc_.inputs["Scale"].default_value = hi
+    L.new(c, sc_.inputs[0])
+    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    rm = node_math(nt, "MULTIPLY", node_math(nt, "GREATER_THAN", lw.outputs["Facing"], 0.72), node_math(nt, "GREATER_THAN", bw.outputs[0], 0.06))
+    c = mixc(nt, "ADD", sc_.outputs[0], (0.55, 0.85, 1.0), node_math(nt, "MULTIPLY", rm, rim))
+    em = nt.nodes.new("ShaderNodeEmission"); L.new(c, em.inputs["Color"])
+    return em.outputs[0]
+def toon_mat(name, col, **kw):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    nt.nodes.remove(nt.nodes["Principled BSDF"])
+    nt.links.new(toon(nt, col, **kw), nt.nodes["Material Output"].inputs["Surface"])
+    return m, nt
+INK = (0.025, 0.012, 0.008)
+def ink_mat(name, cut=None):
+    """Outline material for the inverted hull: dark brown, back faces only. Clothes reuse their cut so
+    cut-away parts of a piece get no outline either."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links
+    nt.nodes.remove(nt.nodes["Principled BSDF"])
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (*INK, 1)
+    sh = em.outputs[0]
+    if cut:
+        ra = nt.nodes.new("ShaderNodeAttribute"); ra.attribute_name = "rest"
+        sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(ra.outputs["Vector"], sp.inputs[0])
+        keep, _ = cut(nt, sp.outputs[0], sp.outputs[1], sp.outputs[2])
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent"); ms = nt.nodes.new("ShaderNodeMixShader")
+        L.new(keep, ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(sh, ms.inputs[2]); sh = ms.outputs[0]
+        if hasattr(m, "surface_render_method"): m.surface_render_method = "DITHERED"
+    L.new(sh, nt.nodes["Material Output"].inputs["Surface"])
+    m.use_backface_culling = True
+    return m
+def add_ink(ob, thick, material):
+    ob.data.materials.append(material)
+    s = ob.modifiers.new("ink", "SOLIDIFY"); s.thickness = -thick; s.offset = -1.0; s.use_flip_normals = True
+    s.use_rim = False; s.material_offset = len(ob.data.materials) - 1; s.use_even_offset = True
+    return s
+# colours picked from the 2D reference art (sRGB -> linear), shown 1:1 with the Standard view transform
+SKIN = (0.50, 0.195, 0.08)
 # EEVEE allows only ~16 vertex attributes per shader, so the 14 muscle masks + brows are packed 4 to a colour attribute
 CHANNELS = GROUPS + ["brow"]
 PACK = {c: ("m" + "ABCD"[k // 4], k % 4) for k, c in enumerate(CHANNELS)}
@@ -179,8 +258,8 @@ def chan(nt, c, cache):
         cache[an] = (a, sp)
     a, sp = cache[an]
     return a.outputs["Alpha"] if k == 3 else sp.outputs[k]
-skin, sb = mat("skin", SKIN, 0.55, sss=0.12)
-nt = skin.node_tree; L = nt.links
+skin = bpy.data.materials.new("skin"); skin.use_nodes = True
+nt = skin.node_tree; L = nt.links; nt.nodes.remove(nt.nodes["Principled BSDF"])
 acc = None; y0 = 600; cache = {}
 for k, g in enumerate(GROUPS):
     v = nt.nodes.new("ShaderNodeValue"); v.name = v.label = "act_" + g; v.outputs[0].default_value = 0.0; v.location = (-1100, y0 - 80 * k)
@@ -194,42 +273,31 @@ glow = nt.nodes.new("ShaderNodeValue"); glow.name = glow.label = "glow_strength"
 gm = nt.nodes.new("ShaderNodeMath"); gm.operation = "MULTIPLY"; L.new(acc.outputs[0], gm.inputs[0]); L.new(glow.outputs[0], gm.inputs[1])
 mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
 bmx = nt.nodes.new("ShaderNodeMix"); bmx.data_type = "RGBA"
-sock(bmx.inputs, "A").default_value = (*SKIN, 1); sock(bmx.inputs, "B").default_value = (0.012, 0.007, 0.004, 1)
+sock(bmx.inputs, "A").default_value = (*SKIN, 1); sock(bmx.inputs, "B").default_value = (0.03, 0.014, 0.008, 1)
 L.new(chan(nt, "brow", cache), sock(bmx.inputs, "Factor", "VALUE")); L.new(sock(bmx.outputs, "Result"), sock(mix.inputs, "A")); sock(mix.inputs, "B").default_value = (0.95, 0.12, 0.05, 1)
-L.new(acc.outputs[0], sock(mix.inputs, "Factor", "VALUE")); L.new(sock(mix.outputs, "Result"), sb.inputs["Base Color"])
-sb.inputs["Emission Color"].default_value = (1.0, 0.22, 0.06, 1)
-L.new(gm.outputs[0], sb.inputs["Emission Strength"])
+L.new(acc.outputs[0], sock(mix.inputs, "Factor", "VALUE"))
+gem = nt.nodes.new("ShaderNodeEmission"); gem.inputs["Color"].default_value = (1.0, 0.22, 0.06, 1)
+L.new(gm.outputs[0], gem.inputs["Strength"])
+add_ = nt.nodes.new("ShaderNodeAddShader")
+L.new(toon(nt, sock(mix.outputs, "Result"), hi=1.12), add_.inputs[0]); L.new(gem.outputs[0], add_.inputs[1])
+L.new(add_.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
 human.data.materials.clear(); human.data.materials.append(skin)
 
 # ---------------------------------------------------------------- clothing shaders
 # Clothes are generous regions of the skinned body; the exact hems, collar, arm holes, zip and stripe are drawn
 # in the shader from each point's REST position (attribute "rest"), so every line is smooth whatever the mesh density.
-def node_math(nt, op, a, b=None, c=None):
-    n = nt.nodes.new("ShaderNodeMath"); n.operation = op
-    for k, v in enumerate((a, b, c)):
-        if v is None: continue
-        if isinstance(v, (int, float)): n.inputs[k].default_value = v
-        else: nt.links.new(v, n.inputs[k])
-    return n.outputs[0]
-def map_range(nt, v, a0, a1, b0, b1):
-    n = nt.nodes.new("ShaderNodeMapRange"); n.clamp = True; nt.links.new(v, n.inputs["Value"])
-    n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = a0, a1
-    n.inputs["To Min"].default_value, n.inputs["To Max"].default_value = b0, b1
-    return n.outputs["Result"]
 def cloth_mat(name, base, accent, cut, rough=0.65):
     """cut(nt, x, y, z, attr) -> (keep_socket, accent_socket); keep>0 is cloth, accent>0 uses the accent colour."""
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; L = nt.links
-    out_n = nt.nodes["Material Output"]; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = rough
+    out_n = nt.nodes["Material Output"]; nt.nodes.remove(nt.nodes["Principled BSDF"])
     ra = nt.nodes.new("ShaderNodeAttribute"); ra.attribute_name = "rest"
     sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(ra.outputs["Vector"], sp.inputs[0])
     keep, acc_ = cut(nt, sp.outputs[0], sp.outputs[1], sp.outputs[2])
-    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
-    sock(mx.inputs, "A").default_value = base; sock(mx.inputs, "B").default_value = accent
-    L.new(acc_, sock(mx.inputs, "Factor", "VALUE")); L.new(sock(mx.outputs, "Result"), b.inputs["Base Color"])
+    shade = toon(nt, mixc(nt, "MIX", base, accent, acc_), hi=1.06 if rough > 0.6 else 1.15)
     xv = nt.nodes.new("ShaderNodeValue"); xv.name = xv.label = "xray"; xv.outputs[0].default_value = 0.0
     solid = node_math(nt, "MULTIPLY", keep, node_math(nt, "MULTIPLY_ADD", xv.outputs[0], -0.85, 1.0))
     tr = nt.nodes.new("ShaderNodeBsdfTransparent"); ms = nt.nodes.new("ShaderNodeMixShader")
-    L.new(solid, ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(b.outputs[0], ms.inputs[2])
+    L.new(solid, ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(shade, ms.inputs[2])
     L.new(ms.outputs[0], out_n.inputs["Surface"])
     if hasattr(m, "surface_render_method"): m.surface_render_method = "DITHERED"
     m.use_backface_culling = True
@@ -261,7 +329,7 @@ def piece(name, keep, offset, material, colfn=None, subsurf=1, extra=None):
     if subsurf:
         s = ob.modifiers.new("smooth", "SUBSURF"); s.levels = 0; s.render_levels = subsurf
     return ob
-TEAL, COPPER, BLACK, HAIR = (0.010, 0.050, 0.058, 1), (0.50, 0.19, 0.055, 1), (0.012, 0.011, 0.011, 1), (0.04, 0.022, 0.012, 1)
+TEAL, COPPER, BLACK, HAIR = (0.024, 0.068, 0.074, 1), (0.50, 0.19, 0.055, 1), (0.026, 0.019, 0.017, 1), (0.022, 0.011, 0.007, 1)
 zrel = co[:, 2]; ax_ = np.abs(co[:, 0])
 torso_dom = np.array([d.startswith(("spine", "breast", "pelvis", "shoulder")) for d in dom])
 arm_dom = np.array([d.startswith(("upper_arm", "forearm", "hand", "f_", "thumb", "palm")) for d in dom])
@@ -336,28 +404,73 @@ face = (ny_ < -0.35) & (z < eye_z + 0.07)
 ears = (np.abs(nrm[:, 0]) > 0.55) & (z < eye_z + 0.02) & (y < eye_y + 0.11)
 hair_keep = head & ~face & ~ears & ((z > eye_z + 0.04) | ((y > eye_y + 0.075) & (z > eye_z - 0.075)))
 log["head"] = {"eye_z": round(eye_z, 3), "hair_verts": int(hair_keep.sum())}
+hair_parts = []
 if hair_keep.sum() > 50:
-    hm, hb = mat("hair", HAIR[:3], 0.72)
-    hn = hm.node_tree; ra_ = hn.nodes.new("ShaderNodeAttribute"); ra_.attribute_name = "rest"   # strand-like bump that sticks to the head
-    nz = hn.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 140; nz.inputs["Detail"].default_value = 6
-    mp = hn.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.0, 1.0, 0.25)
-    bp = hn.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.5
-    hn.links.new(ra_.outputs["Vector"], mp.inputs["Vector"]); hn.links.new(mp.outputs[0], nz.inputs["Vector"])
-    hn.links.new(nz.outputs["Fac"], bp.inputs["Height"]); hn.links.new(bp.outputs["Normal"], hb.inputs["Normal"])
-    hair = piece("hair", hair_keep, 0.010, hm, subsurf=0)
+    hm, _ = toon_mat("hair", HAIR[:3], shadow=0.55, hi=1.6)
+    hair = piece("hair", hair_keep, 0.008, hm, subsurf=0)           # a thin cap under the clumps, so no scalp shows
     vg = hair.vertex_groups.new(name="volume")
     for j, i in enumerate(np.nonzero(hair_keep)[0]):
-        front = np.clip((eye_y + 0.06 - co[i][1]) / 0.08, 0, 1)        # extra lift at the front: a quiff like the 2D design
-        vg.add([j], float(np.clip((co[i][2] - eye_z - 0.02) / 0.09, 0.15, 1.0) * (0.7 + 0.6 * front)), "REPLACE")
-    v = hair.modifiers.new("volume", "DISPLACE"); v.direction = "NORMAL"; v.strength = 0.03; v.mid_level = 0; v.vertex_group = "volume"
-    tex = bpy.data.textures.new("tufts", "VORONOI"); tex.noise_scale = 0.028
-    d = hair.modifiers.new("tufts", "DISPLACE"); d.texture = tex; d.strength = 0.016; d.mid_level = 0.35; d.vertex_group = "volume"
+        vg.add([j], float(np.clip((co[i][2] - eye_z - 0.02) / 0.09, 0.15, 1.0)), "REPLACE")
+    v = hair.modifiers.new("volume", "DISPLACE"); v.direction = "NORMAL"; v.strength = 0.012; v.mid_level = 0; v.vertex_group = "volume"
     sm = hair.modifiers.new("soften", "SMOOTH"); sm.factor = 0.6; sm.iterations = 2
     s_ = hair.modifiers.new("smooth", "SUBSURF"); s_.levels = 0; s_.render_levels = 1
+    hair_parts.append(hair)
+    # cartoon hair: chunky tapered clumps that flow back over the head, a swept-up quiff at the front,
+    # short clumps down the sides and back. Each clump is a tube along a curved path, rigid on the head bone.
+    hs = {}
+    for i in np.nonzero(hair_keep)[0]:
+        for nm, w_ in wts[i].items():
+            if nm in deform: hs[nm] = hs.get(nm, 0) + w_
+    head_bone = max(hs, key=hs.get)
+    rng = np.random.default_rng(7); roots = []
+    for i in rng.permutation(np.nonzero(hair_keep)[0]):
+        if all(np.linalg.norm(co[i] - q) > 0.02 for q in roots): roots.append(co[i])
+    hc = np.array([0.0, eye_y + 0.085, eye_z + 0.02])               # rough head centre
+    bmH = bmesh.new(); K, R = 9, 6
+    for p in roots:
+        n = p - hc; n /= np.linalg.norm(n)
+        fr = float(np.clip((eye_y + 0.075 - p[1]) / 0.05, 0, 1))                       # front hairline -> quiff
+        side = float(np.clip((abs(p[0]) - 0.05) / 0.03, 0, 1) * np.clip((eye_z + 0.07 - p[2]) / 0.04, 0, 1))
+        backw = float(np.clip((p[1] - (eye_y + 0.13)) / 0.04, 0, 1) * np.clip((eye_z + 0.08 - p[2]) / 0.05, 0, 1))
+        flow = np.array([0.3, 1.0, 0.1]) * (1 - fr) + np.array([0.25, 0.5, 1.0]) * fr
+        low = max(side, backw)
+        flow = flow * (1 - low) + np.array([0.0, 0.35, -1.0]) * low
+        d = flow - n * np.dot(flow, n); d /= np.linalg.norm(d) + 1e-9
+        Lh = 0.055 + 0.03 * fr - 0.025 * low
+        lift = 0.014 + 0.03 * fr - 0.008 * low
+        r0 = 0.015 + 0.006 * fr
+        P0 = p - n * 0.004; P1 = p + n * lift + d * Lh * 0.45; P2 = p + n * lift * (0.5 + 0.7 * fr) + d * Lh
+        b = np.cross(d, n); b /= np.linalg.norm(b) + 1e-9
+        rings = []
+        for k in range(K):
+            t = k / (K - 1)
+            pos = (1 - t) ** 2 * P0 + 2 * (1 - t) * t * P1 + t * t * P2
+            if k == K - 1: rings.append([bmH.verts.new(Vector(pos))]); break
+            tan = 2 * (1 - t) * (P1 - P0) + 2 * t * (P2 - P1); tan /= np.linalg.norm(tan)
+            m_ = np.cross(b, tan); m_ /= np.linalg.norm(m_) + 1e-9
+            r = r0 * (1 - t) ** 0.8
+            rings.append([bmH.verts.new(Vector(pos + b * r * math.cos(a) + m_ * r * 0.5 * math.sin(a)))
+                          for a in np.linspace(0, 2 * math.pi, R, endpoint=False)])
+        for k in range(K - 2):
+            A_, B_ = rings[k], rings[k + 1]
+            for j in range(R): bmH.faces.new((A_[j], A_[(j + 1) % R], B_[(j + 1) % R], B_[j]))
+        for j in range(R): bmH.faces.new((rings[K - 2][j], rings[K - 2][(j + 1) % R], rings[-1][0]))
+        bmH.faces.new(list(reversed(rings[0])))
+    bmesh.ops.recalc_face_normals(bmH, faces=bmH.faces)
+    cl_me = bpy.data.meshes.new("hair_clumps"); bmH.to_mesh(cl_me); bmH.free()
+    for p_ in cl_me.polygons: p_.use_smooth = True
+    clumps = bpy.data.objects.new("hair_clumps", cl_me); bpy.context.scene.collection.objects.link(clumps)
+    clumps.parent = rig; clumps.matrix_parent_inverse = rig.matrix_world.inverted()
+    clumps.vertex_groups.new(name=head_bone).add(list(range(len(cl_me.vertices))), 1.0, "REPLACE")
+    clumps.modifiers.new("rig", "ARMATURE").object = rig
+    cs = clumps.modifiers.new("smooth", "SUBSURF"); cs.levels = 0; cs.render_levels = 1
+    cl_me.materials.append(hm); hair_parts.append(clumps)
+    log["head"]["hair_clumps"] = len(roots); log["head"]["head_bone"] = head_bone
 # eyebrows painted into the skin (attribute "brow")
 brow = np.zeros(N)
 for c, _ in centres.values():
-    brow[body & (ny_ < -0.45) & (z > c[2] + 0.02) & (z < c[2] + 0.032) & (np.abs(x - c[0]) < 0.026)] = 1
+    dx = x - c[0]
+    brow[body & (ny_ < -0.4) & (z > c[2] + 0.017 - 0.12 * dx * dx / 0.03) & (z < c[2] + 0.036 - 0.2 * dx * dx / 0.03) & (np.abs(dx) < 0.03)] = 1
 brow = smooth(brow, 1)
 soft["brow"] = brow
 for k in range(4):
@@ -371,22 +484,30 @@ def band(i):
         if dom[i].startswith("forearm") and 0.84 < along(i, h, t) < 0.93: return True
     return False
 band_keep = body & np.array([band(i) if dom[i].startswith("forearm") else False for i in range(N)])
-bm_, _ = mat("copper", COPPER[:3], 0.3, metal=0.85)
+bm_, _ = toon_mat("copper", COPPER[:3], hi=1.35)
 bands = piece("wristbands", band_keep, 0.009, bm_)
 eyes = in_group("helper-l-eye", "helper-r-eye")
 if eyes.sum() > 20:
-    em, eb = mat("eyes", (0.9, 0.9, 0.88), 0.15)
-    ca = em.node_tree.nodes.new("ShaderNodeVertexColor"); ca.layer_name = "col"
-    em.node_tree.links.new(ca.outputs["Color"], eb.inputs["Base Color"])
+    em = bpy.data.materials.new("eyes"); em.use_nodes = True; ent = em.node_tree; ent.nodes.remove(ent.nodes["Principled BSDF"])
+    ca = ent.nodes.new("ShaderNodeVertexColor"); ca.layer_name = "col"
+    ent.links.new(toon(ent, ca.outputs["Color"], shadow=0.8, mid=0.9, hi=1.0, rim=0.0), ent.nodes["Material Output"].inputs["Surface"])
+    hl = np.array([-0.3, -1.0, 0.35]); hl /= np.linalg.norm(hl)          # cartoon catch-light direction
     def eye_col(i):
         for c, sel in centres.values():
             if sel[i]:
                 d = co[i] - c; d /= np.linalg.norm(d) + 1e-9
                 ang = math.acos(max(-1, min(1, -d[1])))
-                return (0.01, 0.006, 0.004, 1) if ang < 0.16 else (0.09, 0.045, 0.02, 1) if ang < 0.38 else (0.8, 0.78, 0.75, 1)
+                if math.acos(max(-1, min(1, float(np.dot(d, hl))))) < 0.13: return (1, 1, 1, 1)
+                return (0.008, 0.005, 0.004, 1) if ang < 0.22 else (0.07, 0.03, 0.012, 1) if ang < 0.5 else (0.85, 0.83, 0.8, 1)
         return (0.9, 0.9, 0.9, 1)
-    piece("eyes", eyes, 0.0, em, eye_col, subsurf=0)
+    eye_ob = piece("eyes", eyes, 0.0, em, eye_col, subsurf=0)
 body_sub = human.modifiers.new("smooth", "SUBSURF"); body_sub.levels = 0; body_sub.render_levels = 1
+# ink outlines (inverted hull): one Solidify "ink" per object, the last modifier; motion scripts may scale thickness per shot
+add_ink(human, 0.008, ink_mat("ink"))
+add_ink(vest, 0.008, ink_mat("vest.ink", vest_cut)); add_ink(joggers, 0.008, ink_mat("joggers.ink", pants_cut))
+add_ink(shoes, 0.007, bpy.data.materials["ink"]); add_ink(bands, 0.004, bpy.data.materials["ink"])
+for hp in hair_parts: add_ink(hp, 0.005 if hp.name == "hair" else 0.0035, bpy.data.materials["ink"])
+if eyes.sum() > 20: add_ink(eye_ob, 0.0015, bpy.data.materials["ink"])
 log["outfit_vertices"] = {"vest": int(vest_region.sum()), "joggers": int(legs_region.sum()), "shoes": len(shoes_me.vertices),
                           "hair": int(hair_keep.sum()), "bands": int(band_keep.sum()), "eyes": int(eyes.sum())}
 lap("outfit")
@@ -396,9 +517,7 @@ sc = bpy.context.scene
 sc.render.engine = "BLENDER_EEVEE_NEXT"
 sc.render.resolution_x, sc.render.resolution_y = (540, 960) if QUICK else (720, 1280)
 sc.eevee.taa_render_samples = 16
-sc.view_settings.view_transform = "AgX"
-try: sc.view_settings.look = "AgX - Punchy"
-except Exception: pass
+sc.view_settings.view_transform = "Standard"     # flat cartoon colours shown exactly as picked
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.03, 0.035, 0.05, 1)
 def light(name, kind, loc, energy, color=(1, 1, 1), size=1.0):
@@ -406,9 +525,8 @@ def light(name, kind, loc, energy, color=(1, 1, 1), size=1.0):
     if kind == "AREA": l.size = size
     o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.location = loc
     d = Vector((0, 0, 1.0)) - Vector(loc); o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); return o
-light("key", "AREA", (-2.2, -2.8, 2.6), 380, (1, 0.93, 0.85), 2.0)
-light("fill", "AREA", (2.6, -2.2, 1.4), 110, (0.8, 0.88, 1), 3.0)
-light("rim", "AREA", (1.2, 2.8, 2.4), 380, (0.55, 0.85, 1), 1.5)
+# one sun of strength 1: the cel shader's bands are cut on its 0..1 light level (rim light is drawn in the shader)
+key = light("key", "SUN", (-2.2, -2.8, 2.6), 1.0, (1, 1, 1)); key.data.angle = math.radians(2)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.lens = 50
 def shoot(tag, yaw_deg, z_target=None, dist=4.6, height=None):
@@ -439,6 +557,7 @@ for s in "LR":   # arms in FK for posing
         p = pb.get(f"{k}.{s}")
         if p and "IK_FK" in p and k.startswith("upper_arm"): p["IK_FK"] = 1.0
 set_fk_arms(38)
+if pb.get("head"): pb["head"].scale = (1.08, 1.08, 1.08)      # slightly bigger head: cartoon proportions (keep when posing)
 if not BUILD_ONLY:   # check renders (skipped when another script builds the character to animate it)
     for tag, yaw in (("turn_front", 0), ("turn_34", 35), ("turn_side", 90), ("turn_back", 180)):
         shoot(tag, yaw)
