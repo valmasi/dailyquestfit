@@ -49,7 +49,8 @@ Blender jobs follow the same rule: a move clip is keyed by (move, rig version, c
 | Gemini Omni 1.2 Flash video | **built + tested** | smoke clip 3 s 9:16 720p, 21.5 s, $0.22 (usage-billed), 24 fps 720x1280, character on-model |
 | Blender on GitHub runners | **built + tested** | run 49430817350: Blender 4.5.17 LTS, Rigify rig (706 bones), code-driven IK squat with feet planted, thigh emission keyed to depth; 1080x1920 frame: Cycles CPU 32 samples ~33 s, EEVEE (software GL) 36-56 s; 48-frame half-res EEVEE preview 20 min |
 | Render speed plan | planned | render only the character area (~900x900, transparent) once per move loop (~48 frames), split frames across parallel runner jobs (free on a public repo); RunPod GPU only if this is still too slow |
-| Anatomical character (MPFB2 base + Rigify + muscle-group masks) | planned | |
+| Anatomical character (MPFB2 base + Rigify + muscle-group masks) | **built + tested** (v6, look still being polished) | `blender/character.py`, run 49462813578 (~3 min incl. 12 check renders, build alone ~3 s): MakeHuman CC0 body (young adult male, LV.99 macros) with an **LV1 shape key** (slim beginner body, morphable on camera); MPFB Rigify metarig -> generated rig (930 bones, 181 deform), skin bound to DEF bones; **14 muscle groups** (pecs, abs, obliques, traps, lats, lower back, delts, biceps, triceps, forearms, glutes, quads, hamstrings, calves) as smooth masks packed in 4 colour attributes (EEVEE attribute limit), each glowing by a keyable `act_<group>` value; outfit from the 2D design (teal vest, copper trim + zip + stand collar, black joggers with copper stripe, teal trainers with copper soles, copper wristbands, hair) cut in the shader from rest positions so every line stays clean; vest/joggers/shoes have an `xray` value (transparent anatomy layer); deep IK squat keeps the feet planted. Known gaps: hair is a sculpted cap (no strands yet), face is realistic rather than cartoon, no joint limits yet (motion step) |
+| Character build mode | built | `--build-only`: builds the rigged character in ~3 s with no renders, so every motion script builds it fresh (no binary .blend in git) |
 | Exercise motion library (code-keyed, joint limits, correct vs incorrect) | planned | |
 | R2 cache for clips | planned (needs an R2 bucket + token from the owner's Cloudflare account) | |
 | Routine Short layout + writer | built (inert) | engine/routine.js, dqf/routine.py, dqf/rwriter.py; switched off until the 3D moves exist |
@@ -59,7 +60,8 @@ Blender jobs follow the same rule: a move clip is keyed by (move, rig version, c
 | Asset | Licence | Commercial use on YouTube | Obligations | Status |
 |---|---|---|---|---|
 | Blender, Rigify | GPL (software) | yes; renders are ours | none on the output | used |
-| MakeHuman / MPFB2 base mesh + assets | CC0 (assets) / GPL (add-on) | yes | none (CC0) | planned, verify asset pack licence on download |
+| MPFB2 add-on code | GPL-3 (software, installed on the runner only) | yes | none on the output | used (v2.0.18, sha256-checked) |
+| MakeHuman base mesh + targets + Rigify metarig shipped in MPFB2 | CC0 | yes | none | used: the hero body |
 | Z-Anatomy muscle models (if used) | CC BY-SA 4.0 | yes | credit in descriptions; share-alike applies to modified MODELS | candidate, verify before use |
 | Mixamo | not used (owner chose code-keyed motions) | - | - | - |
 | Gemini Omni / Gemini image outputs | Google Gemini API terms | yes | SynthID watermark in Omni video; no realistic-people deception | used |
