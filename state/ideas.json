@@ -544,6 +544,51 @@
    "status": "done",
    "done": "2026-12-14",
    "note": "Claude improvement task (own idea from the AI viewer's repeat findings). Test Short (copy of #7): QA PASSED, AI viewer 86 (first pass 87 found a 0.3 s crossfade overlap, fixed). pytest 38 passed incl. a new engine test (reward first, no XP text with the button, button above the comment prompt, no overlapping end-screen text)."
+  },
+  {
+   "idea": "Render a transparent arcade gamepad and fightstick input visualizer HUD in the lower screen corner that lights up directional arrows and action buttons in real-time cadence with rep descent and lockout.",
+   "where": "canvas engine",
+   "why": "Gamers intuitively recognize controller overlays from fighting game and speedrun streams, which visually reinforces movement tempo and exercise cadence without adding text clutter.",
+   "effort": "M",
+   "test": "A/B test across 10 consecutive uploads to measure whether Average Percentage Viewed and engaged ratio improve over the baseline ~48% retention.",
+   "day": "2026-12-15",
+   "status": "new"
+  },
+  {
+   "idea": "Link each quest directly to a complementary movement quest using YouTube Shorts native Related Video metadata, supported by an end-card verbal bridge: Tap below to start Phase 2.",
+   "where": "upload/seo",
+   "why": "Harnesses the native one-click Shorts deep link to convert single-video viewers into multi-quest binge sessions, driving cumulative channel watch time and subscriber acquisition.",
+   "effort": "S",
+   "test": "Track click-through rate on the Related Video link within YouTube Studio Analytics and measure if subs_per_1k and total channel session duration increase.",
+   "day": "2026-12-15",
+   "status": "new"
+  },
+  {
+   "idea": "Display an on-screen Guild Hall of Fame leaderboard banner during the outro rendering the top three most helpful gamer handles from yesterday quest comments.",
+   "where": "comments",
+   "why": "Triggers gamer competitive status and leaderboard psychology, creating a powerful incentive for viewers to leave thoughtful, high-effort comments rather than passively swiping.",
+   "effort": "M",
+   "test": "Measure comments_per_1k and comment velocity during the first 2 hours of publishing compared to the current 11-27 comments per 1k baseline.",
+   "day": "2026-12-15",
+   "status": "new"
+  },
+  {
+   "idea": "Transform the mid-set muscle scan into a tactical RPG VATS-style target lock-on featuring animated crosshairs, acquisition sound beeps, and a prime-mover percentage lock readout.",
+   "where": "canvas engine",
+   "why": "Creates an abrupt visual and acoustic pattern interrupt precisely at the 11 to 13 second mark where current data shows viewers dropping off, recovering cognitive engagement.",
+   "effort": "M",
+   "test": "Analyze second-by-second retention curves at the 11 to 14 second timestamp to verify whether the mid-video retention drop-off slope flattens out.",
+   "day": "2026-12-15",
+   "status": "new"
+  },
+  {
+   "idea": "Flash a 3-choice biomechanics quiz card (Option A, B, or C) across reps 9 and 10 with on-screen copy directing viewers to inspect the pinned comment for the verified answer key.",
+   "where": "script writer",
+   "why": "Generates an immediate curiosity loop that prompts viewers to open the comment section, causing the Short to loop silently in the background and pushing retention past 100 percent.",
+   "effort": "S",
+   "test": "Evaluate whether Average Percentage Viewed exceeds our current 45-59% ceiling and verify an increase in comments_per_1k discussing quiz answers.",
+   "day": "2026-12-15",
+   "status": "new"
   }
  ]
 }

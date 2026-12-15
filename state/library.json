@@ -1,8 +1,8 @@
 {
  "squat": {
-  "tries": 1,
-  "last": "2026-12-14",
+  "tries": 2,
+  "last": "2026-12-15",
   "ok": false,
-  "error": "squat sprite set failed library QA (range of motion 0.0019, vision {'start_ok': False, 'end_ok': True, 'same_view': True, 'form_ok': True, 'order_ok': True, 'notes': 'The first frame does not show the character standing tall at the top of the squat; it begins already in a partial squat.', 'pass': Fa"
+  "error": "squat: keys [0, 1, 3] still wrong after 2 redraws"
  }
 }

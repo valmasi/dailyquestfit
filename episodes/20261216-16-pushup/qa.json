@@ -1,0 +1,120 @@
+{
+ "episode": "20261216-16-pushup",
+ "passed": true,
+ "checks": [
+  {
+   "name": "format 1080x1920 h264 yuv420p",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 23.23}",
+   "block": true
+  },
+  {
+   "name": "30 fps",
+   "ok": true,
+   "detail": "30.0",
+   "block": true
+  },
+  {
+   "name": "duration 12-60 s and matches spec",
+   "ok": true,
+   "detail": "23.23s vs 23.23",
+   "block": true
+  },
+  {
+   "name": "audio aac 48 kHz stereo",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 23.23}",
+   "block": true
+  },
+  {
+   "name": "file under 60 MB",
+   "ok": true,
+   "detail": "14.0 MB",
+   "block": true
+  },
+  {
+   "name": "loudness -14 LUFS +/-1.5",
+   "ok": true,
+   "detail": "-14.0 LUFS",
+   "block": true
+  },
+  {
+   "name": "peak under -0.5 dBFS",
+   "ok": true,
+   "detail": "-1.00 dBFS",
+   "block": true
+  },
+  {
+   "name": "no silence over 1 s",
+   "ok": true,
+   "detail": "longest 0.0s",
+   "block": true
+  },
+  {
+   "name": "no black frames",
+   "ok": true,
+   "detail": "min mean luminance 20.0",
+   "block": true
+  },
+  {
+   "name": "no frozen stretch over 2 s",
+   "ok": true,
+   "detail": "longest still 0.25s",
+   "block": true
+  },
+  {
+   "name": "frame 0 is the thumbnail (busy, bright)",
+   "ok": true,
+   "detail": "std 50, mean 77",
+   "block": true
+  },
+  {
+   "name": "thumbnail 1080x1920 under 2 MB",
+   "ok": true,
+   "detail": "(1080, 1920), 324 kB",
+   "block": true
+  },
+  {
+   "name": "text inside Shorts safe area",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "speech matches script (WER <= 12%)",
+   "ok": true,
+   "detail": "WER 2%: heard 'can you hit 10 without flaring elbows daily quest hit 10 clean push-ups body  straight tuck elbows 45 degrees chest down scan  powering chest and triceps at the top of a push-up you hold up about  two'",
+   "block": true
+  },
+  {
+   "name": "captions in sync with speech (median <= 0.25 s)",
+   "ok": true,
+   "detail": "median 0.06s over 36/47 words",
+   "block": true
+  },
+  {
+   "name": "title 20-70 chars",
+   "ok": true,
+   "detail": "43: Push-Up Form Patch 1.08: Hitbox Fix → LV.99",
+   "block": true
+  },
+  {
+   "name": "no banned or misleading claims",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "fact comes from the verified fact bank",
+   "ok": true,
+   "detail": "fact id pushup_load",
+   "block": true
+  },
+  {
+   "name": "AI viewer: overall >= 75, correct form, no bad glitches",
+   "ok": true,
+   "detail": "{\"hook_score\": 85, \"muscle_info_clear\": 90, \"form_correct\": true, \"form_notes\": \"Character maintains a rigid plank, neutral spine, full range of motion, and elbows angled correctly at 45 degrees.\", \"glitch_severity\": 1, \"glitches\": [\"00:10 - The vertical blue scan line abruptly clips across the character frame during the transition.\", \"00:19-00:21 - End screen graphic elements ('Quest Complete', 'Achievement Unlocked', and 'Subscribe') feel slightly crowded vertically.\"], \"readability\": 90, \"overall\": 87, \"fixes\": [\"Add a brief top-down or three-quarter camera angle to visibly demonstrate the ",
+   "block": true
+  }
+ ]
+}

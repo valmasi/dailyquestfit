@@ -1,37 +1,37 @@
-# Insights (2026-12-14T01:09 UTC)
+# Insights (2026-12-15T06:51 UTC)
 
 Written by `python -m dqf.insights` (daily run). The writer reads `writer_notes`.
 
-**Summary:** Our early sample is small (5 Shorts, 6-170 views) with low retention and high swipe-away rates (75-86% swipe rate on wide distribution), pointing to weak hook conversion. The gamer-specific posture angle ('Desk Slouch') achieved our highest engaged ratio (50%), suggesting niche resonance even though search-heavy discovery kept view volume minimal. We lack granular scene retention data because YouTube analytics has not populated the scene-by-scene retention breakdown for these early uploads.
+**Summary:** We are in the cold-start phase with total views capped under 200 per video, primarily held back by low feed swipe-stay rates below 50%. The highest retention occurred on gaming/desk posture angles (56-59% completion), whereas generic tier ranking hooks suffered high early swipe-aways. Algorithm distribution is currently throttling our reach because the initial 2-second hook fails to stop the scroll.
 
-**Vs @Workout4D:** @Workout4D dominates reach via high-volume low-barrier habit hooks and optimal 19-second pacing, but their reliance on bogus spot-reduction claims means we must beat them on authentic gamer ergonomics and mechanical form mastery instead.  (confidence: low)
+**Vs @Workout4D:** @Workout4D outperforms us on sheer volume and reach through high-intent problem titles, while our gamer-niche framing is still establishing its core audience and algorithmic footprint.  (confidence: low)
 
 ## Our Shorts
 
 | Short | Views | Engaged | Avg % | Likes/1k | Subs | Worst scene |
 |---|---|---|---|---|---|---|
-| LV.1 Push-Up → LV.99 Armor Chest | 85 | 0.25 | 48.24 | - | 0 | - |
-| 10 Push-Ups: LV.1 Rookie → LV.99 Boss | 35 | 0.229 | 45.8 | - | 0 | - |
-| Push-Ups: LV.1 Desk Slouch → LV.99 Posture | 6 | 0.5 | 56.64 | - | 0 | - |
-| 10 Push-Ups: Bronze Tier → Diamond Strength | 170 | 0.135 | 31.04 | 5.9 | 0 | - |
-| 10 Push Ups a Day: LV.1 Novice → LV.99 Elite | 32 | - | - | - | 0 | - |
+| LV.1 Push-Up → LV.99 Armor Chest | 85 | 0.247 | 48.24 | - | 0 | - |
+| 10 Push-Ups: LV.1 Rookie → LV.99 Boss | 36 | 0.229 | 45.8 | - | 0 | - |
+| Push-Ups: LV.1 Desk Slouch → LV.99 Posture | 7 | 0.5 | 56.64 | - | 0 | - |
+| 10 Push-Ups: Bronze Tier → Diamond Strength | 170 | 0.162 | 46.09 | 5.9 | 0 | - |
+| 10 Push Ups a Day: LV.1 Novice → LV.99 Elite | 40 | 0.471 | 59.43000000000001 | - | 0 | - |
 
 ## @Workout4D benchmark
 
-4,880,000 subscribers, 3869 videos. Median of their Shorts among the last 50 uploads (34 of 50): 5,052.0 views, 24.8 likes/1k, 19.0 s long.
+4,880,000 subscribers, 3872 videos. Median of their Shorts among the last 50 uploads (34 of 50): 4,731.5 views, 24.6 likes/1k, 19.0 s long.
 
 | Top titles | Views | Likes/1k | s |
 |---|---|---|---|
-| This Bed Workout Destroys Hanging Belly Fat - Waist Snatch | 15,982 | 12.5 | 13 |
-| Armpit Fat Shrinks While You Lie Down | 14,374 | 21.8 | 19 |
-| Flatter Belly Under Your Sweater | 12,719 | 22.6 | 19 |
-| Back Rolls Smooth Out Before You Get Up | 10,520 | 22.7 | 19 |
-| Saggy Upper Arms Tighten With Bottles | 10,205 | 19.9 | 19 |
-| The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck | 9,501 | 15.2 | 13 |
-| Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags | 9,360 | 40.9 | 62 |
-| Too Cold To Leave Bed Full Body | 8,724 | 19.6 | 19 |
-| Heavy Thighs Slim Down Lying Flat | 8,700 | 20.3 | 19 |
-| Face Fat Melts Into A V Shape | 8,443 | 14.7 | 19 |
+| This Bed Workout Destroys Hanging Belly Fat - Waist Snatch | 16,151 | 12.7 | 13 |
+| Flatter Belly Under Your Sweater | 12,758 | 22.6 | 19 |
+| Back Rolls Smooth Out Before You Get Up | 10,536 | 22.9 | 19 |
+| Saggy Upper Arms Tighten With Bottles | 10,223 | 19.9 | 19 |
+| The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck | 9,532 | 15.3 | 13 |
+| Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags | 9,395 | 41.1 | 62 |
+| Too Cold To Leave Bed Full Body | 8,727 | 19.6 | 19 |
+| Heavy Thighs Slim Down Lying Flat | 8,705 | 20.3 | 19 |
+| Face Fat Melts Into A V Shape | 8,479 | 14.7 | 19 |
+| Flatten Cortisol Belly & Melt Stress 12-Min Yoga Reset For Women | 7,952 | 18.5 | 13 |
 
 ## Hook experiments (engaged share = viewed vs swiped away)
 
@@ -45,36 +45,36 @@ Written by `python -m dqf.insights` (daily run). The writer reads `writer_notes`
 
 ## Writer notes (applied automatically)
 
-- Hook within 1.0 second by opening mid-action or showing the incorrect movement immediately rather than presenting a title slide.
-- Target 18-20 seconds total length (matching rival median of 19s); our sub-12s clips give insufficient screen time to retain algorithmic momentum.
-- Anchor angles in relatable gamer pain points (posture, wrist stiffness, shoulder impingement from desk sitting) which showed our strongest initial engagement.
-- Formulate CTAs around game interaction (e.g., 'Comment your current push-up level') to build on our high comment engagement rate.
-- Avoid abstract tier terms ('Diamond Strength') unless instantly tethered to concrete mechanical cues (e.g., 'elbow tuck').
+- Open the spoken hook with an immediate gamer pain point (e.g., 'Gamer posture check' or 'Sitting at your desk for 6 hours?') within the first 1.0 second.
+- Eliminate abstract rank names like 'Bronze Tier' in voiceover; use relatable gamer benchmarks like 'Couch Potato LV.1' or 'Desk Slouch LV.1'.
+- Replace generic CTAs in the outro with a specific quest prompt: 'Drop a comment to claim your XP and lock in today's daily streak.'
+- Script quest setup instructions to be under 3 seconds total so viewers reach exercise movement before second 5.
+- Keep total duration targeted at 15 to 19 seconds, matching the rival's median sweet spot without adding fluff.
 
 ## Scene fixes (for the weekly improvement pass)
 
-- hook: Cut freeze-frame title cards; immediately display the physical error side-by-side with HUD text in the first frame to arrest swipe-away.
-- quest: Compress the quest card overlay to under 1.0 second over active setup motion rather than pausing movement.
-- fact: Remove standalone lore scene; overlay lore/fact UI stats directly onto the reps scene to eliminate dead pacing.
-- scan: Integrate the muscle highlight scanner dynamically during rep execution instead of breaking physical cadence.
+- Hook scene: Display on-screen high-contrast gaming UI text and trigger an immediate audible 8-bit sound effect to cut scroll-away rate.
+- Quest scene: Reduce card display time from ~2.5 seconds to 1.0 second max so reps start before viewer drop-off.
+- Scan scene: Overlay clear visual target zones (highlighting chest/triceps in neon green) simultaneously with rep execution instead of pausing the movement.
+- Outro scene: Cut outro hold to under 1.5 seconds, closing on an instant loop back to the opening rep for continuous play retention.
 
 ## Title patterns
 
-- Push-Ups: LV.1 [Desk Habit] → LV.99 [Mechanical Cue]
-- [Rep Count] Push-Ups: Fix The LV.1 [Form Error]
-- Push-Up Patch Notes: 3 Glitches Lowering Your Power
-- LV.1 [Gamer Archetype] vs LV.99 [Movement Goal]
+- [Exercise]: LV.1 [Relatable Bad Habit] → LV.99 [Strength Goal]
+- 10 [Exercise] Daily: LV.1 [Novice Title] → LV.99 [Boss Title]
+- Fix Your [Exercise] Form: The LV.99 [Gamer Archetype] Guide
+- XP Daily Quest: Can You Do [Number] [Exercise] With Clean Form?
 
 ## Lean into
 
-- Gamer ergonomic issues (desk slouch, wrist health, neck tension)
-- Headset/desk setup visual framing
-- Patch notes and mechanical bug-fix angles
-- Testing 18-20 second duration targets
+- Desk slouch / gaming chair posture correction angles
+- Direct RPG leveling hooks (LV.1 to LV.99)
+- Headset / gamer aesthetic visual cues
+- 14-16 second fast-paced pacing
 
 ## Stop doing
 
-- Publishing exclusively at 16:00 UTC without testing other windows
-- Vague rank titles without concrete form mechanics
-- Static scenes that pause workout movement
-- Repeating only standard push-ups without movement progression
+- Publishing only push-up variations without exercise variety
+- Abstract competitive ranking hooks (Bronze to Diamond) that lack visual relevance
+- Slow quest intro cards that delay exercise movement past second 3
+- Uploading exclusively at 16:00 UTC without A/B testing alternative peak slots

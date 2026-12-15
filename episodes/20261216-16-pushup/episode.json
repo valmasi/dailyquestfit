@@ -1,0 +1,83 @@
+{
+ "id": "20261216-16-pushup",
+ "exercise": "pushup",
+ "number": 8,
+ "angle": "patch",
+ "hook_pattern": "question",
+ "title": "Push-Up Form Patch 1.08: Hitbox Fix → LV.99",
+ "hook": {
+  "lines": [
+   {
+    "text": "PATCH 1.08 UPDATE",
+    "size": 92,
+    "color": "white"
+   },
+   {
+    "text": "ELBOW HITBOX FIX",
+    "size": 128,
+    "color": "gold"
+   }
+  ]
+ },
+ "quest": {
+  "objective": "PUSH-UPS x10",
+  "short": "PUSH-UPS",
+  "reps": 10,
+  "detail": "10 clean reps with 45-degree elbows",
+  "reward": "+3 STR",
+  "penalty": "Headset wire tangles around your chair",
+  "rep_seconds": 1.4
+ },
+ "scan": {
+  "primary": "CHEST + TRICEPS",
+  "secondary": "anterior deltoid, serratus anterior, rectus abdominis"
+ },
+ "outro": {
+  "xp": 50,
+  "stat": "STR +3",
+  "cta": "Comment DONE to claim your XP"
+ },
+ "narration": {
+  "hook": "Can you hit ten without flaring elbows?",
+  "quest": "Daily quest: hit ten clean push-ups.",
+  "form": "Body straight. Tuck elbows forty-five degrees. Chest down.",
+  "scan": "Scan: powering chest and triceps.",
+  "outro": "Quest complete. Subscribe for tomorrow's quest.",
+  "fact": "At the top of a push-up you hold up about two-thirds of your body weight."
+ },
+ "highlight": [
+  "flaring",
+  "clean",
+  "forty-five",
+  "powering"
+ ],
+ "description": "Master your push-up form with Patch 1.08 to fix flared elbow hitboxes. Build from 5 reps up toward a 25-rep goal with just 2 minutes a day. Stop if anything hurts; ask a pro if you have an injury. #shorts #pushupform #homeworkout #gamerworkout\nDaily Quest #8: a new quest every day. Subscribe so you don't miss #9.",
+ "tags": [
+  "push-up form",
+  "push-up mistakes",
+  "how to do push-ups",
+  "push-ups for beginners",
+  "push-ups at home",
+  "home workout",
+  "no equipment",
+  "gamer workout",
+  "daily quest fit"
+ ],
+ "first_comment": "Patch 1.08 is live! Did your elbows pass the 45-degree hitbox check today?",
+ "search_phrase": "push-up form",
+ "fact": {
+  "id": "pushup_load",
+  "lines": [
+   "At the top of a push-up you",
+   "hold up about 2/3 of your weight."
+  ],
+  "source_short": "Suprak et al., J Strength Cond Res, 2011"
+ },
+ "look": "headband",
+ "build": "lv99-headband",
+ "second_chance": {
+  "from_look": "headset",
+  "rerender": true,
+  "viewer": "{\"hook_score\": 88, \"muscle_info_clear\": 90, \"form_correct\": false, \"form_notes\": \"The character performs shallow, pulsing partial reps near the bottom of the movement instead of completing full range-of-motion push-ups from lockout to chest near floor.\", \"glitch_severity\": 2, \"glitches\": [\"00:04-00:"
+ }
+}

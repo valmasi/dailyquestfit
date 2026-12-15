@@ -10,18 +10,18 @@
   "avg_pct": 48.24,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.25,
+  "engaged": 0.24705882352941178,
   "look": null,
   "hook": null,
-  "at": "2026-12-14",
-  "score": 0.341
+  "at": "2026-12-15",
+  "score": 0.435
  },
  "kc3vdJzCNdk": {
   "id": "20261208-16-pushup",
   "angle": "challenge",
   "exercise": "pushup",
   "title": "10 Push-Ups: LV.1 Rookie → LV.99 Boss",
-  "views": 35,
+  "views": 36,
   "likes": 0,
   "comments": 1,
   "avg_pct": 45.8,
@@ -30,15 +30,15 @@
   "engaged": 0.22857142857142856,
   "look": "headband",
   "hook": null,
-  "at": "2026-12-14",
-  "score": 0.253
+  "at": "2026-12-15",
+  "score": 0.294
  },
  "NmSDKOA-m7g": {
   "id": "20261209-16-pushup",
   "angle": "gamer",
   "exercise": "pushup",
   "title": "Push-Ups: LV.1 Desk Slouch → LV.99 Posture",
-  "views": 6,
+  "views": 7,
   "likes": 0,
   "comments": 1,
   "avg_pct": 56.64,
@@ -47,8 +47,8 @@
   "engaged": 0.5,
   "look": "headset",
   "hook": null,
-  "at": "2026-12-14",
-  "score": 0.358
+  "at": "2026-12-15",
+  "score": 0.368
  },
  "DkNK93Qq-Kc": {
   "id": "20261211-16-pushup",
@@ -58,13 +58,30 @@
   "views": 170,
   "likes": 1,
   "comments": 1,
-  "avg_pct": 31.04,
+  "avg_pct": 46.09,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.13513513513513514,
+  "engaged": 0.16184971098265896,
   "look": "shades",
   "hook": null,
-  "at": "2026-12-14",
-  "score": 0.479
+  "at": "2026-12-15",
+  "score": 0.531
+ },
+ "vK6FYx82NNQ": {
+  "id": "20261212-16-pushup",
+  "angle": "transformation",
+  "exercise": "pushup",
+  "title": "10 Push Ups a Day: LV.1 Novice → LV.99 Elite",
+  "views": 40,
+  "likes": 0,
+  "comments": 1,
+  "avg_pct": 59.43000000000001,
+  "shares": 0,
+  "subs": 0,
+  "engaged": 0.47058823529411764,
+  "look": "backwards_cap",
+  "hook": null,
+  "at": "2026-12-15",
+  "score": 0.373
  }
 }
