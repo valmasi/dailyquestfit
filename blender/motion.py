@@ -184,7 +184,7 @@ MOVES = {
     # slow motion: the same phase function over a 2.5x longer loop (keyed on every frame, so it stays smooth)
     "squat_slow":       dict(seconds=8.0, fn=lambda t: squat_pose(squat_phase(t)), yaw=40, fault=None),
 }
-TALL = {"jumping_jack": 1.32}                   # visible height in figure heights (arms overhead need more room)
+TALL = {"jumping_jack": 1.32, "calf_raise": 1.22}                   # visible height in figure heights (arms overhead need more room)
 
 # ------------------------------------------------------------------ joint QA on the evaluated skeleton
 RW = rig.matrix_world
