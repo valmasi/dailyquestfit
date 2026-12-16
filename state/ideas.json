@@ -711,6 +711,15 @@
    "test": "Subscribers gained per 1,000 views, benchmarking whether visual skill branches lift channel subscription conversion above 0.",
    "day": "2026-12-16",
    "status": "new"
+  },
+  {
+   "idea": "Search terms that found us: read the real YouTube search terms that brought viewers (Analytics insightTrafficSourceDetail), show them in docs/INSIGHTS.md and the analyst prompt, and put proven workout terms for the exercise (2+ views, no game/gear searches) FIRST in the writer's search phrases.",
+   "where": "insights / seo",
+   "why": "Search viewers watch longest (up to 61% viewed vs ~46% from the feed); a term that already found us can rank us again. First read: top term was 'gods of pushups gameplay' (a video game search, wrong intent), so a filter keeps those out.",
+   "effort": "S",
+   "test": "Search share and search-sourced views on Shorts written from 2026-12-17 on; how often search_phrase is a proven term.",
+   "day": "2026-12-16",
+   "status": "done"
   }
  ]
 }

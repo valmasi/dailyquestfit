@@ -620,3 +620,28 @@ def test_learner_ignores_our_own_first_comment(monkeypatch, tmp_path):
     monkeypatch.setattr(YT, "analytics", lambda ids, start: {})
     m = L.update(hist)
     assert m["v1"]["comments"] == 0
+
+
+def test_search_terms_that_found_us_go_first(monkeypatch):
+    """Real terms 2026-12-16: the top one was a video GAME search (wrong intent); only workout searches for the
+    exercise with 2+ views are put in front of the writer's search phrases."""
+    from dqf import insights as I, seo
+    seen = {}
+    def report(params):
+        seen.update(params)
+        return [{"insightTrafficSourceDetail": "Gods of Pushups  gameplay", "views": 15}, {"insightTrafficSourceDetail": "cocomelon", "views": 4},
+                {"insightTrafficSourceDetail": "10 push ups", "views": 2}, {"insightTrafficSourceDetail": "how to increase your push ups", "views": 2},
+                {"insightTrafficSourceDetail": "diy push up board build", "views": 2}, {"insightTrafficSourceDetail": "push up asmr", "views": 3},
+                {"insightTrafficSourceDetail": "push ups for belly fat", "views": 5}, {"insightTrafficSourceDetail": "push duel", "views": 1},
+                {"insightTrafficSourceDetail": "push-up form", "views": 1}]
+    monkeypatch.setattr(I, "_report", report)
+    hist = [{"status": "scheduled", "video": "v1", "publish_at": "2026-12-07T16:00:00Z"}, {"status": "held", "publish_at": "2026-12-01T16:00:00Z"}]
+    t = I.search_terms(hist)
+    assert seen["filters"] == "insightTrafficSourceType==YT_SEARCH" and seen["startDate"] == "2026-12-07"
+    assert t[0] == {"term": "gods of pushups gameplay", "views": 15}
+    assert seo.proven("push-up", t) == ["10 push ups", "how to increase your push ups"]     # no game/gear/asmr/fat/1-view
+    assert seo.proven("squat", t) == []
+    assert seo.with_proven(["push-ups", "10 push ups", "push-up form"], "push-up", t) == ["10 push ups", "how to increase your push ups", "push-ups", "push-up form"]
+    assert I.search_terms([]) == []
+    monkeypatch.setattr(I, "_report", lambda p: (_ for _ in ()).throw(RuntimeError("403 forbidden")))
+    assert I.search_terms(hist) == []                                                       # never raises

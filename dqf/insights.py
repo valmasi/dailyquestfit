@@ -198,13 +198,32 @@ def ours(hist):
     return rows
 
 
+def search_terms(hist, n=25):
+    """What viewers typed into YouTube search before watching one of our Shorts (Analytics, channel-wide, top n by
+    views, one request). Search viewers keep watching longest (up to 61% viewed vs ~46% from the feed), so the terms
+    that already found us are the phrases most worth ranking for again: seo.keywords puts them first for the writer.
+    YouTube leaves out rare terms for privacy, so this stays empty until a term has a few views. Never raises."""
+    days = [e["publish_at"][:10] for e in hist if e.get("status") == "scheduled" and e.get("video") and e.get("publish_at")]
+    if not days: return []
+    try:
+        rows = _report(dict(startDate=min(days), endDate=str(dt.date.today()), metrics="views", dimensions="insightTrafficSourceDetail",
+                            filters="insightTrafficSourceType==YT_SEARCH", sort="-views", maxResults=n))
+    except RuntimeError as e:
+        core.log(f"  search terms unavailable: {str(e)[:160]}"); return []
+    out = {}
+    for r in rows:
+        t = " ".join(str(r.get("insightTrafficSourceDetail") or "").lower().split())
+        if t: out[t] = out.get(t, 0) + int(r.get("views") or 0)
+    return [{"term": t, "views": v} for t, v in sorted(out.items(), key=lambda kv: -kv[1])]
+
+
 SYS = """You are the growth analyst for "Daily Quest Fit", a YouTube Shorts channel: home workouts as video-game quests
 (gamer/nerd audience, under 30), competing with @Workout4D. You get our per-Short numbers (with retention per scene) and the
 rival's public numbers. Be concrete and evidence-led; say when the data is too thin to conclude. Never suggest fat-loss,
 timeline or medical claims, fake numbers, or clickbait that the video does not deliver."""
 
 
-def analyse(our, riv, hist):
+def analyse(our, riv, hist, terms=()):
     S, STR, A, NUM = core.S, core.STR, core.A, core.NUM
     schema = S({"summary": STR, "verdict_vs_rival": STR, "writer_notes": A(STR), "scene_fixes": A(STR),
                 "title_patterns": A(STR), "best_hour_utc": NUM, "lean_into": A(STR), "stop_doing": A(STR), "confidence": STR})
@@ -217,6 +236,10 @@ search_share = share of views from YouTube search; comments_per_1k / viewer_comm
 
 Rival {RIVAL} (public data, their Shorts among the last 50 uploads, top 10 shown; they use fat-loss claims we must NOT copy):
 {json.dumps(riv, ensure_ascii=False)}
+
+What viewers typed into YouTube search before watching us (all our Shorts, views; searches for a video game, gear or
+unrelated topics are wrong-intent viewers: never suggest using another game's or product's name):
+{json.dumps(list(terms)[:25], ensure_ascii=False)}
 
 Our Shorts so far: {len([e for e in hist if e.get('status') == 'scheduled'])} scheduled/published. Our scenes in order:
 hook (thumbnail frame + spoken hook, first ~1.5 s), quest (quest card), form (reps start, form cues), scan (muscle scan),
@@ -284,8 +307,9 @@ def run(hist=None):
     except RuntimeError as e: riv = {}; core.log(f"  rival numbers unavailable: {str(e)[:160]}")
     our = ours(hist)
     if not our and not riv: return None
-    r = analyse(our, riv, hist) if our else {"summary": "No published Shorts yet: benchmark only.", "writer_notes": [], "confidence": "low"}
-    out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "ours": our, "rival": riv, **r}
+    terms = search_terms(hist) if our else []
+    r = analyse(our, riv, hist, terms) if our else {"summary": "No published Shorts yet: benchmark only.", "writer_notes": [], "confidence": "low"}
+    out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "ours": our, "rival": riv, "search_terms": terms, **r}
     core.save(OUT, out)
     try: brainstorm(our, riv)
     except Exception as e: core.log(f"  brainstorm skipped: {str(e)[:160]}")
@@ -325,6 +349,14 @@ def _write_docs(o):
               f"{riv.get('median_views'):,} views, {riv.get('median_likes_per_1k')} likes/1k, {riv.get('median_seconds')} s long.", "",
               "| Top titles | Views | Likes/1k | s |", "|---|---|---|---|"]
         L += [f"| {t['title'].replace('|', '/')} | {t['views']:,} | {t['likes_per_1k']} | {t['seconds']} |" for t in riv.get("top", [])]
+        L.append("")
+    if o.get("ours"):
+        L += ["## Search terms that found us", "",
+              "What viewers typed into YouTube search before watching one of our Shorts (all Shorts, top 25; YouTube hides rare terms). "
+              "The ones that name today's exercise and pass seo.usable() go FIRST in the writer's search phrases.", ""]
+        if o.get("search_terms"):
+            L += ["| Search term | Views |", "|---|---|"] + [f"| {t['term'].replace('|', '/')} | {t['views']} |" for t in o["search_terms"]]
+        else: L.append("None reported yet.")
         L.append("")
     try:
         from . import learn; L += learn.hook_table()

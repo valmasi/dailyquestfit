@@ -3,6 +3,8 @@
   keywords(ex_id)  -> today's YouTube search suggestions for the exercise (free autocomplete endpoint, cached a day).
                       The writer must use one EXACT phrase in the description's first line and lead the tags with them;
                       the title carries the exercise name, so the Short ranks for the move people search for.
+                      Search terms that already brought viewers to our Shorts (dqf.insights.search_terms, state/insights.json)
+                      go first: search viewers watch longest, and a term that found us once can rank us again.
   srt(words)       -> an English caption track from the narration's word timings (uploaded with every Short:
                       YouTube indexes caption text for search, and it is exact because it comes from the script).
 """
@@ -50,17 +52,48 @@ def suggest(q):
         return []
 
 
+# Search terms that found us but want something else (2026-12-16: our top term was 'gods of pushups gameplay', 15 views:
+# people looking for a video game, who swipe away from a workout; also 'diy push up board build'). Never rank for those,
+# and never put another product's name in our description.
+NOT_A_WORKOUT = r"\b(game|games|gameplay|gaming|walkthrough|playthrough|trailer|speedrun|mod|mods|let'?s play|diy|build|board|bar|machine|review|unboxing)\b"
+
+
+def _squash(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def proven(name, terms=None, n=3, min_views=2):
+    """Up to n search terms that already brought at least min_views viewers to our Shorts and name this exercise
+    ('push ups for beginners' matches 'push-up'), most views first; only usable() workout searches (no game or gear
+    searches). `terms` defaults to the last insights run."""
+    if terms is None: terms = (core.load(core.STATE / "insights.json", {}) or {}).get("search_terms") or []
+    key = _squash(name)
+    out = []
+    for t in sorted(terms, key=lambda t: -(t.get("views") or 0)):
+        p = " ".join(str(t.get("term") or "").lower().split())
+        if (t.get("views") or 0) < min_views or not p or not key or key not in _squash(p) or re.search(NOT_A_WORKOUT, p): continue
+        if usable(p) and len(p) <= 60 and p not in out: out.append(p)
+    return out[:n]
+
+
+def with_proven(ranked, name, terms=None):
+    """Today's suggestions with the proven terms in front (no duplicates)."""
+    top = proven(name, terms)
+    return top + [k for k in ranked if k not in top]
+
+
 def keywords(ex_id, n=24):
-    """Ranked search phrases for an exercise: phrases suggested for several seeds rank first. Cached per day."""
+    """Ranked search phrases for an exercise: terms that already found us first, then phrases suggested for several
+    seeds. Suggestions are cached per day."""
     cache = core.load(KW, {}) or {}
     day = str(core.today())
-    if cache.get(day, {}).get(ex_id): return [k for k in cache[day][ex_id] if usable(k)]
     name = exercises()[ex_id]["name"].lower()
+    if cache.get(day, {}).get(ex_id): return with_proven([k for k in cache[day][ex_id] if usable(k)], name)
     ranked = rank(seed.format(n=name) for seed in SEEDS)[:n]
     if ranked:
         cache = {d: v for d, v in cache.items() if d >= day}       # keep only today
         cache.setdefault(day, {})[ex_id] = ranked; core.save(KW, cache)
-    return ranked
+    return with_proven(ranked, name)
 
 
 def _ts(t):
