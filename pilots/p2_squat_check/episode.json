@@ -1,0 +1,163 @@
+{
+ "title": "3 Squat Mistakes (And The Fix) #shorts",
+ "series": "FORM CHECK \u00b7 3D",
+ "voice": "am_michael",
+ "hook": {
+  "lines": [
+   {
+    "text": "IS YOUR SQUAT",
+    "size": 104
+   },
+   {
+    "text": "WRONG?",
+    "size": 160,
+    "color": "gold"
+   }
+  ],
+  "say": "Three squat mistakes. Check yours.",
+  "images": {
+   "stand_lv1": "/assets/clips/squat_knees_in/key.png",
+   "stand_lv99": "/assets/clips/squat/key.png"
+  },
+  "tags": [
+   [
+    "WRONG",
+    "#ff3b4e",
+    "#ffffff"
+   ],
+   [
+    "RIGHT",
+    "#38f28a",
+    "#04140a"
+   ]
+  ],
+  "lv_before": "KNEES IN",
+  "lv_after": "KNEES OUT"
+ },
+ "segs": [
+  {
+   "kind": "move",
+   "clip": "squat_knees_in",
+   "title": "Knees Cave In",
+   "badge": {
+    "text": "WRONG",
+    "color": "red",
+    "icon": "x"
+   },
+   "min": 3.8,
+   "callouts": [
+    {
+     "label": "KNEES IN",
+     "at": "knees",
+     "color": "red",
+     "from": 1.4
+    }
+   ],
+   "say": "Mistake one. Knees caving in. Push them out over your toes."
+  },
+  {
+   "kind": "move",
+   "clip": "squat_heels_up",
+   "title": "Heels Lift",
+   "badge": {
+    "text": "WRONG",
+    "color": "red",
+    "icon": "x"
+   },
+   "min": 3.8,
+   "callouts": [
+    {
+     "label": "HEELS UP",
+     "at": "heels",
+     "color": "red",
+     "from": 1.4
+    }
+   ],
+   "say": "Two. Heels lifting. Keep your whole foot on the floor."
+  },
+  {
+   "kind": "move",
+   "clip": "squat_back_round",
+   "title": "Back Rounds",
+   "badge": {
+    "text": "WRONG",
+    "color": "red",
+    "icon": "x"
+   },
+   "min": 3.8,
+   "callouts": [
+    {
+     "label": "BACK ROUNDS",
+     "at": "spine",
+     "color": "red",
+     "from": 1.4
+    }
+   ],
+   "say": "Three. Back rounding. Chest up, back flat."
+  },
+  {
+   "kind": "move",
+   "clip": "squat_slow",
+   "title": "The Fix",
+   "badge": {
+    "text": "RIGHT",
+    "color": "green",
+    "icon": "check"
+   },
+   "slowmo": true,
+   "min": 6.0,
+   "callouts": [
+    {
+     "label": "KNEES OVER TOES",
+     "at": "knees",
+     "color": "green",
+     "from": 2.4
+    },
+    {
+     "label": "HEELS DOWN",
+     "at": "heels",
+     "color": "green",
+     "from": 3.0
+    },
+    {
+     "label": "QUADS + GLUTES",
+     "at": "quads",
+     "from": 3.8
+    }
+   ],
+   "say": "The fix. Sit back, knees over your toes, heels down, chest up. Your quads and glutes do the work."
+  }
+ ],
+ "finale": {
+  "title": "SQUAT CHECK",
+  "line": "3 MISTAKES \u00b7 1 FIX",
+  "save": "SAVE THIS FOR LEG DAY",
+  "cells": [
+   {
+    "clip": "squat_knees_in",
+    "label": "KNEES IN",
+    "icon": "x",
+    "color": "red"
+   },
+   {
+    "clip": "squat_heels_up",
+    "label": "HEELS UP",
+    "icon": "x",
+    "color": "red"
+   },
+   {
+    "clip": "squat_back_round",
+    "label": "BACK ROUNDS",
+    "icon": "x",
+    "color": "red"
+   },
+   {
+    "clip": "squat",
+    "label": "THE FIX",
+    "icon": "check",
+    "color": "green"
+   }
+  ],
+  "say": "Save this for leg day, and subscribe for daily quests."
+ }
+}

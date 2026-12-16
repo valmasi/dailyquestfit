@@ -24,3 +24,10 @@ episodes/*/*.jpg
 assets/looks/*/raw_*.png
 assets/looks/*/cropped_*.png
 cache/
+
+# 3D pilot Shorts: renders are CI artifacts
+pilots/*/*.mp4
+pilots/*/*.wav
+pilots/*/stills/
+pilots/*/render_spec.json
+pilots/*/*.jpg

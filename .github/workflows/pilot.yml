@@ -1,0 +1,40 @@
+# 3D pilot Shorts (owner 2026-12-16 "Pilot Shorts now"): render pilots/<id> in the cloud and run the 3D QA gate.
+# Nothing is uploaded to YouTube from here; the MP4s, thumbnails, captions and QA reports are kept as artifacts.
+name: pilot
+on:
+  workflow_dispatch:
+    inputs:
+      pilots: {description: "pilot ids (comma separated)", default: "p1_queue,p2_squat_check,p3_xray_squat", required: true}
+      stills: {description: "contact sheets only (fast)", type: boolean, default: false}
+permissions: {contents: read}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RENDER_WORKERS: "3"
+      HF_HOME: ${{ github.workspace }}/models/hf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/cache@v4
+        with: {path: models, key: models-v1}
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y espeak-ng
+      - name: Render + QA
+        env: {PILOTS: "${{ inputs.pilots }}", STILLS: "${{ inputs.stills }}"}
+        run: |
+          rc=0
+          for p in ${PILOTS//,/ }; do
+            if [ "$STILLS" = "true" ]; then python -m dqf.quest3d make "$p" --stills || rc=1
+            else (python -m dqf.quest3d make "$p" && python -m dqf.quest3d qa "$p") || rc=1; fi
+          done
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: pilots, path: "pilots/*/final.mp4\npilots/*/thumb.jpg\npilots/*/sheet.jpg\npilots/*/captions.srt\npilots/*/qa.json\npilots/*/spec.json\npilots/*/audio.json", retention-days: 14, if-no-files-found: ignore}
