@@ -181,7 +181,10 @@ MOVES = {
     "squat_back_round": dict(seconds=3.2, fn=lambda t: squat_pose(squat_phase(t), "back_round"), yaw=85, fault="back_round"),
     "jumping_jack":     dict(seconds=1.6, fn=jj_pose, yaw=15, fault=None),
     "calf_raise":       dict(seconds=2.6, fn=calf_pose, yaw=60, fault=None),
+    # slow motion: the same phase function over a 2.5x longer loop (keyed on every frame, so it stays smooth)
+    "squat_slow":       dict(seconds=8.0, fn=lambda t: squat_pose(squat_phase(t)), yaw=40, fault=None),
 }
+TALL = {"jumping_jack": 1.32}                   # visible height in figure heights (arms overhead need more room)
 
 # ------------------------------------------------------------------ joint QA on the evaluated skeleton
 RW = rig.matrix_world
@@ -234,7 +237,7 @@ def qa(name, frames, fault):
         else: checks["FAULT shown: spine bend >= 25"] = out_["spine_bend"] >= 25
         if fault is None:
             checks["trunk parallel to shins (+-15)"] = abs(bot["trunk_lean"] - bot["shin_angle.L"]) <= 15
-    if name == "calf_raise":
+    if name.startswith("calf_raise"):
         checks["heels rise >= 4 cm"] = res["heel_lift_cm"] >= 4
         checks["toes stay down (slide < 1.5 cm)"] = res["toe_slide_cm"] < 1.5
     if name == "jumping_jack":
@@ -263,11 +266,47 @@ def key_frame(f, glow, xray, yaw, t, dist, zt):
     cam.rotation_euler = (Vector((0, 0, zt)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
 
+# ------------------------------------------------------------------ clip mode: frames for the Shorts, split over parallel jobs
+CLIP = "--clip" in FLAGS
+FIG = float(max(co[C["body"], 2]) - floor_z)                       # figure height, floor to the top of the head
+if CLIP:
+    sc.render.resolution_x, sc.render.resolution_y = 1000, 880       # = the arena box in the Short, drawn 1:1
+    cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.lens = 50
+VFOV = 2 * math.atan(12 / 50)
+def framing(name):
+    """camera distance + aim so the whole move fills the frame height with a small margin."""
+    V = FIG * TALL.get(name, 1.14)
+    return V / (2 * math.tan(VFOV / 2)), floor_z - 0.06 * FIG + V / 2
+from bpy_extras.object_utils import world_to_camera_view
+def anchors():
+    """screen positions (px in the clip frame) of the body points the Short's callouts point at; nearer side wins."""
+    w, h = sc.render.resolution_x, sc.render.resolution_y
+    def scr(v):
+        c = world_to_camera_view(sc, cam, v); return [round(c.x * w, 1), round((1 - c.y) * h, 1), c.z]
+    pts = {}
+    for s in "LR":
+        th0, th1 = P(f"ORG-thigh.{s}"), P(f"ORG-thigh.{s}", "tail"); sh0, sh1 = P(f"ORG-shin.{s}"), P(f"ORG-shin.{s}", "tail")
+        for k, v in (("quads", (th0 + th1) / 2), ("glutes", th0 + Vector((0, 0.08, -0.03))), ("knees", sh0),
+                     ("calves", (sh0 * 0.6 + sh1 * 0.4) + Vector((0, 0.05, 0))), ("heels", P(f"ORG-foot.{s}") + Vector((0, 0.05, -0.06))),
+                     ("delts", P(f"ORG-upper_arm.{s}"))):
+            q = scr(v)
+            if k not in pts or q[2] < pts[k][2]: pts[k] = q
+    pts["lower_back"] = scr((P("ORG-spine.001") + P("ORG-spine.002")) / 2 + Vector((0, 0.11, 0)))
+    pts["spine"] = scr(P("ORG-spine.002") + Vector((0, 0.12, 0)))
+    pts["chest"] = scr(P("ORG-spine.003") + Vector((0, -0.12, 0)))
+    return {k: v[:2] for k, v in pts.items()}
+
 slow = float(opt("slow", "1.0"))
 want = [m for m in (opt("moves") or ",".join(MOVES)).split(",") if m in MOVES]
 video = set((opt("video") or "").split(",")) - {""}
+nframes = {m: max(2, round(MOVES[m]["seconds"] * slow * FPS)) for m in want}
+jobs_all = [(m, f) for m in want for f in range(1, nframes[m] + 1)]
+ck, cn = (int(x) for x in opt("chunk", "0/1").split("/"))
+mine = jobs_all[len(jobs_all) * ck // cn: len(jobs_all) * (ck + 1) // cn]
+if CLIP: print(f"chunk {ck}/{cn}: {len(mine)} of {len(jobs_all)} frames", flush=True)
 for name in want:
-    M = MOVES[name]; n = max(2, round(M["seconds"] * slow * FPS))
+    M = MOVES[name]; n = nframes[name]
+    if CLIP and not any(m == name for m, _ in mine) and ck != 0: continue
     acts = new_actions(name); touched.clear()
     for f in range(1, n + 1):
         t = (f - 1) / n
@@ -275,12 +314,23 @@ for name in want:
         glow = M["fn"](t) or {}
         xray = glow.pop("_xray", 0.0)
         # pull every touched control back to base where this frame does not use it (keys stay continuous)
-        key_frame(f, glow, xray, M["yaw"], t, 4.7, H * 0.47)
+        if CLIP: key_frame(f, glow, xray, M["yaw"], t, *framing(name))
+        else: key_frame(f, glow, xray, M["yaw"], t, 4.7, H * 0.47)
     sc.frame_start, sc.frame_end = 1, n
     log["moves"][name] = {"frames": n, "seconds": round(n / FPS, 2), "fault": M["fault"], "controls": sorted(touched)}
     log["moves"][name]["qa"] = qa(name, range(1, n + 1), M["fault"])
     print(name, json.dumps(log["moves"][name]["qa"]["checks"]), "PASS" if log["moves"][name]["qa"]["pass"] else "FAIL", flush=True)
     lap("keyed " + name)
+    if CLIP:
+        cd = os.path.join(out, "clips", name); os.makedirs(cd, exist_ok=True); anc = {}
+        for m_, f in mine:
+            if m_ != name: continue
+            sc.frame_set(f); anc[f] = anchors()
+            sc.render.filepath = os.path.join(cd, f"{f:04d}.png"); bpy.ops.render.render(write_still=True)
+        json.dump({"frames": n, "fps": FPS, "w": sc.render.resolution_x, "h": sc.render.resolution_y, "anchors": anc},
+                  open(os.path.join(cd, f"anchors_{ck:02d}.json"), "w"))
+        lap(f"clip {name}: {len(anc)} frames")
+        continue
     if "--stills" in FLAGS or name not in video:
         phases = [0.0, 0.3, 0.6, 0.8] if name.startswith("squat") else [0.0, 0.25, 0.45, 0.7]
         for k, ph in enumerate(phases):
@@ -300,15 +350,41 @@ for name in want:
                         os.path.join(out, f"{name}.mp4")], check=False)
         lap("video " + name)
 
-for idb in (rig, cam, skin.node_tree):
+for idb in (rig, cam, skin.node_tree, bpy.data.materials["joggers"].node_tree):
     if idb.animation_data: idb.animation_data.action = None
 restore()
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "motion_library.blend"), compress=True)
-for f in ("character.blend", "character.json"):
-    if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
-json.dump(log, open(os.path.join(out, "motion.json"), "w"), indent=1)
-json.dump(log["t"], open(os.path.join(out, "timing.json"), "w"))
-print("SUMMARY", json.dumps({k: {"pass": v["qa"]["pass"], "heel": v["qa"]["heel_lift_cm"], "knee_in": v["qa"]["knee_in_cm"],
-                                 "slide": v["qa"]["toe_slide_cm"], "bottom_knee": v["qa"]["bottom"].get("knee_flex.L"),
-                                 "spine": v["qa"]["max"].get("spine_bend")} for k, v in log["moves"].items()}), flush=True)
-lap("done")
+if "--hook" in FLAGS and ck == 0:
+    # the thumbnail / hook pair: LV.1 (slim, slouched) vs LV.99 (proud), full body on transparent, front-ish view
+    sc.render.resolution_x, sc.render.resolution_y = 760, 1400
+    cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.lens = 50
+    for tag, lv in (("hook_lv1", 1.0), ("hook_lv99", 0.0)):
+        restore(); touched.clear()
+        for o in sc.objects:
+            if o.data and getattr(o.data, "shape_keys", None) and "LV1" in o.data.shape_keys.key_blocks:
+                o.data.shape_keys.key_blocks["LV1"].value = lv
+        if lv:
+            rot("chest", Q(X, 16)); rot("neck", Q(X, 14)) if "neck" in pb else None; arms(abd=-4, flex=8)
+        else:
+            rot("chest", Q(X, -6)); arms(abd=22)
+            for s_, sg in (("L", 1), ("R", -1)): move(f"foot_ik.{s_}", (0.05 * sg, 0, 0))
+        bpy.context.view_layer.update()
+        V = FIG * 1.06; d = V / (2 * math.tan(VFOV / 2)); a = math.radians(18 if lv else -14)
+        cam.location = Vector((math.sin(a) * d, -math.cos(a) * d, floor_z + V / 2 + 0.1))
+        cam.rotation_euler = (Vector((0, 0, floor_z + V / 2 - 0.02 * FIG)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = os.path.join(out, f"{tag}.png"); bpy.ops.render.render(write_still=True)
+    for o in sc.objects:
+        if o.data and getattr(o.data, "shape_keys", None) and "LV1" in o.data.shape_keys.key_blocks:
+            o.data.shape_keys.key_blocks["LV1"].value = 0.0
+    restore(); lap("hook stills")
+if CLIP and ck != 0:
+    print("SUMMARY chunk done", flush=True); lap("done")
+else:
+  bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "motion_library.blend"), compress=True)
+  for f in ("character.blend", "character.json"):
+      if os.path.exists(os.path.join(out, f)): os.remove(os.path.join(out, f))
+  json.dump(log, open(os.path.join(out, "motion.json"), "w"), indent=1)
+  json.dump(log["t"], open(os.path.join(out, "timing.json"), "w"))
+  print("SUMMARY", json.dumps({k: {"pass": v["qa"]["pass"], "heel": v["qa"]["heel_lift_cm"], "knee_in": v["qa"]["knee_in_cm"],
+                                   "slide": v["qa"]["toe_slide_cm"], "bottom_knee": v["qa"]["bottom"].get("knee_flex.L"),
+                                   "spine": v["qa"]["max"].get("spine_bend")} for k, v in log["moves"].items()}), flush=True)
+  lap("done")

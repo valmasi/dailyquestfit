@@ -1,0 +1,68 @@
+name: blender-clips
+# Move clips for the Shorts (Phase 4, owner 2026-12-16 "Pilot Shorts now"): the frames of every requested move are
+# split over a parallel job matrix (free runners on this public repo), then merged into transparent WebP clips.
+on:
+  workflow_dispatch:
+    inputs:
+      moves: {description: "moves from blender/motion.py", default: "squat,squat_slow,squat_knees_in,squat_heels_up,squat_back_round,jumping_jack,calf_raise", required: true}
+      chunks: {description: "parallel render jobs (max 20)", default: "20", required: true}
+      extra: {description: "extra motion.py args (e.g. --taa=16)", default: "--hook", required: false}
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: "${{ steps.m.outputs.matrix }}"}
+    steps:
+      - id: m
+        run: |
+          N=${{ inputs.chunks }}; [ "$N" -gt 20 ] && N=20
+          echo "matrix=$(python3 -c "import json;print(json.dumps(list(range($N))))")" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy: {fail-fast: false, matrix: {chunk: "${{ fromJSON(needs.plan.outputs.matrix) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender version
+        id: bl
+        run: |
+          for i in 1 2 3; do V=$(curl -s --retry 3 https://download.blender.org/release/Blender4.5/ | grep -o "blender-4\.5\.[0-9]*-linux-x64\.tar\.xz" | sort -V | tail -1); [ -n "$V" ] && break; sleep 10; done
+          [ -n "$V" ] || V="blender-4.5.17-linux-x64.tar.xz"
+          echo "file=$V" >> $GITHUB_OUTPUT
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: "${{ steps.bl.outputs.file }}"}
+      - name: Install Blender + software OpenGL + MPFB2
+        run: |
+          if [ ! -x ~/blender/blender ]; then
+            curl -sL "https://download.blender.org/release/Blender4.5/${{ steps.bl.outputs.file }}" -o /tmp/b.tar.xz
+            mkdir -p ~/blender && tar -xf /tmp/b.tar.xz -C ~/blender --strip-components=1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libegl1 libxi6 libxkbcommon0 libsm6 libxrender1 mesa-utils > /dev/null
+          curl -sL "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip?repository=%2Fapi%2Fv1%2Fextensions%2F&blender_version_min=4.2.0" -o /tmp/mpfb.zip
+          echo "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad  /tmp/mpfb.zip" | sha256sum -c -
+          ~/blender/blender -b --command extension install-file -r user_default --enable /tmp/mpfb.zip 2>&1 | tail -2
+      - name: Render chunk
+        env: {MOVES: "${{ inputs.moves }}", EXTRA: "${{ inputs.extra }}", CHUNK: "${{ matrix.chunk }}", N: "${{ inputs.chunks }}"}
+        run: |
+          [ "$N" -gt 20 ] && N=20
+          mkdir -p out
+          xvfb-run -a -s "-screen 0 1920x1080x24" ~/blender/blender -b --factory-startup --python blender/motion.py -- "$PWD/out" \
+            --clip --moves="$MOVES" --chunk="$CHUNK/$N" $EXTRA 2>&1 | grep -E "^\[|PASS|FAIL|SUMMARY|chunk|Error|Traceback|File \"" | tail -60
+      - uses: actions/upload-artifact@v4
+        with: {name: "chunk-${{ matrix.chunk }}", path: "out/clips\nout/hook_*.png\nout/motion.json\nout/motion_library.blend", retention-days: 3, if-no-files-found: error}
+  merge:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "chunk-*", path: chunks, merge-multiple: true}
+      - name: Merge to WebP clips
+        run: |
+          pip install -q pillow
+          python blender/merge_clips.py chunks clips
+          cp chunks/motion.json chunks/motion_library.blend clips/ 2>/dev/null || true
+          du -sh clips/*
+      - uses: actions/upload-artifact@v4
+        with: {name: "clips", path: clips, retention-days: 14}
