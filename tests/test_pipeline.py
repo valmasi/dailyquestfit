@@ -582,3 +582,41 @@ def test_insights_scenes_from_qa_marks_routine_and_time_windows():
     row = I._row({"title": "T", "views": 85, "engaged_ratio": .247, "avg_pct": 48.2, "kept_3s": .61, "search_share": .25,
                   "seconds": 25.77, "retention": by, "subs": 0})
     assert "61%" in row and "25%" in row and "(-" in row and row.count("|") == 13
+
+
+def test_insights_comments_count_viewers_only(monkeypatch):
+    """Our own pinned first comment made every Short look like it had a viewer comment (1/7 views = 142.9/1k)."""
+    from dqf import insights as I
+    assert I.viewer_comments([("me", "What's your main?")], "me") == (0, 0)
+    assert I.viewer_comments([("me", "q"), ("u1", "Valorant"), ("u1", "also LoL"), ("u2", "A"), ("me", "gg")], "me") == (3, 2)
+    assert I.viewer_comments(None, "me", posted=1, public_count=1) == (0, None)      # comments unreadable: public count - ours
+    assert I.viewer_comments(None, None, posted=1, public_count=4) == (3, None)
+    assert I.viewer_comments(None, None, public_count=None) == (None, None)
+    hist = [{"status": "scheduled", "id": "nope", "video": "v1", "publish_at": "2026-12-01T16:00:00Z", "title": "T"},
+            {"status": "commented", "video": "v1"},
+            {"status": "scheduled", "id": "nope2", "video": "v2", "publish_at": "2026-12-02T16:00:00Z", "title": "U"},
+            {"status": "commented", "video": "v2"}]
+    monkeypatch.setattr(I.YT, "stats", lambda ids: {"v1": {"viewCount": 100, "commentCount": 1}, "v2": {"viewCount": 50, "commentCount": 3}})
+    monkeypatch.setattr(I.YT, "analytics", lambda ids, start: {})
+    monkeypatch.setattr(I, "_report", lambda *a, **kw: [])
+    monkeypatch.setattr(I.YT, "my_channel", lambda: ("me", "Daily Quest Fit"))
+    def comments(vid, pages=5):
+        if vid == "v2": raise RuntimeError("403")
+        return [("me", "What's your main?")]
+    monkeypatch.setattr(I.YT, "comments", comments)
+    monkeypatch.setattr(I, "_curve", lambda *a: None)
+    r = {x["video"]: x for x in I.ours(hist)}
+    assert r["v1"]["comments_per_1k"] == 0 and r["v1"]["commenters"] == 0
+    assert r["v2"]["viewer_comments"] == 2 and r["v2"]["comments_per_1k"] == 40.0     # fallback: 3 public - 1 ours
+
+
+def test_learner_ignores_our_own_first_comment(monkeypatch, tmp_path):
+    from dqf import learn as L
+    monkeypatch.setattr(L, "METRICS", tmp_path / "m.json")
+    hist = [{"status": "scheduled", "id": "a", "video": "v1", "publish_at": "2026-12-01T16:00:00Z", "angle": "gamer"},
+            {"status": "commented", "video": "v1"}]
+    import dqf.youtube as YT
+    monkeypatch.setattr(YT, "stats", lambda ids: {"v1": {"viewCount": 7, "likeCount": 0, "commentCount": 1}})
+    monkeypatch.setattr(YT, "analytics", lambda ids, start: {})
+    m = L.update(hist)
+    assert m["v1"]["comments"] == 0

@@ -145,6 +145,16 @@ def by_scene(rows, sc):
     return out
 
 
+def viewer_comments(comments, own, posted=0, public_count=None):
+    """Comments (top-level + replies) by viewers: our own first comment and our replies do not count. `comments` is
+    YT.comments() output [(author, text)]; if it could not be read (None), fall back to the public commentCount minus
+    the comments we posted ourselves. Returns (comments, distinct commenters or None)."""
+    if comments is None:
+        return (max(int(public_count or 0) - posted, 0) if public_count is not None else None), None
+    theirs = [a for a, _ in comments if not own or a != own]
+    return len(theirs), len(set(theirs))
+
+
 def ours(hist):
     now = dt.datetime.now(dt.timezone.utc)
     pub = [e for e in hist if e.get("status") == "scheduled" and e.get("video")
@@ -156,6 +166,11 @@ def ours(hist):
         src = _report(dict(startDate=start, endDate=str(dt.date.today()), metrics="views", dimensions="video,insightTrafficSourceType",
                            filters="video==" + ",".join(ids[:200]), maxResults=200))
     except RuntimeError: src = []
+    try: own, _ = YT.my_channel()
+    except Exception: own = None
+    posted = {}
+    for e in hist:
+        if e.get("status") == "commented" and e.get("video"): posted[e["video"]] = posted.get(e["video"], 0) + 1
     rows = []
     for e in pub:
         v = e["video"]; s = st.get(v, {}); a = an.get(v, {}); views = s.get("viewCount", 0) or 0
@@ -164,6 +179,9 @@ def ours(hist):
         k = lambda n: round(n / views * 1000, 1) if views else None
         curve = _curve(v, e["publish_at"][:10]) if views >= 30 else None
         D = (qa.get("scenes") or {}).get("duration") or (ep.get("timing") or {}).get("duration") or _qa_duration(qa)
+        try: cm = YT.comments(v, pages=2) if own else None
+        except Exception: cm = None
+        n_com, n_who = viewer_comments(cm, own, posted.get(v, 0), s.get("commentCount", 0))
         srcs = {r["insightTrafficSourceType"]: r["views"] for r in src if r.get("video") == v}
         rows.append({"video": v, "id": e["id"], "title": e.get("title"), "angle": e.get("angle"), "look": e.get("look"), "exercise": e.get("exercise"),
                      "format": e.get("format") or ep.get("format") or "single", "seconds": D,
@@ -172,7 +190,8 @@ def ours(hist):
                      "avg_seconds": a.get("averageViewDuration"),
                      "kept_3s": watch_at(curve, 3 / D) if curve and D else None,
                      "search_share": round(srcs.get("YT_SEARCH", 0) / sum(srcs.values()), 2) if sum(srcs.values()) else None,
-                     "likes_per_1k": k(s.get("likeCount", 0)), "comments_per_1k": k(s.get("commentCount", 0)), "shares_per_1k": k(a.get("shares", 0)),
+                     "likes_per_1k": k(s.get("likeCount", 0)), "comments_per_1k": k(n_com) if n_com is not None else None,
+                     "viewer_comments": n_com, "commenters": n_who, "shares_per_1k": k(a.get("shares", 0)),
                      "subs": a.get("subscribersGained", 0), "hook": " / ".join(l["text"] for l in ep.get("hook", {}).get("lines", [])),
                      "sources": srcs,
                      "retention": retention(v, ep, None, qa=qa, rows=curve) if curve else None})
@@ -192,7 +211,8 @@ def analyse(our, riv, hist):
     prompt = f"""Our Shorts so far (newest last; engaged_ratio = share of views that did not swipe away at once;
 retention = audience watch ratio per scene (or per time window like '0-1.5 s' for older Shorts), 'lost' = share of viewers
 who left during that scene, vs_similar > 0.5 = better than similar Shorts; kept_3s = audience watch ratio at 3 s;
-search_share = share of views from YouTube search; format = single (one exercise) or routine (3-4 moves)):
+search_share = share of views from YouTube search; comments_per_1k / viewer_comments / commenters count VIEWERS only
+(our own pinned first comment and our replies are excluded, so 0 means no viewer has commented yet); format = single (one exercise) or routine (3-4 moves)):
 {json.dumps(our[-30:], ensure_ascii=False)}
 
 Rival {RIVAL} (public data, their Shorts among the last 50 uploads, top 10 shown; they use fat-loss claims we must NOT copy):
@@ -293,7 +313,7 @@ def _write_docs(o):
     L = [f"# Insights ({o['at'][:16]} UTC)", "", "Written by `python -m dqf.insights` (daily run). The writer reads `writer_notes`.", "",
          f"**Summary:** {o.get('summary', '')}", "", f"**Vs {RIVAL}:** {o.get('verdict_vs_rival', '-')}  (confidence: {o.get('confidence')})", ""]
     if o.get("ours"):
-        L += ["## Our Shorts", "", "Kept 3 s = audience watch ratio at 3 s (over 100% = viewers looping back); Search = share of views from YouTube search; Worst = the scene "
+        L += ["## Our Shorts", "", "Kept 3 s = audience watch ratio at 3 s (over 100% = viewers looping back); Search = share of views from YouTube search; Comments/1k = viewer comments only (our own first comment excluded); Worst = the scene "
               "(or time window) that lost the most viewers.", "",
               "| Short | Format | s | Views | Engaged | Kept 3 s | Avg % | Search | Likes/1k | Comments/1k | Subs | Worst |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]

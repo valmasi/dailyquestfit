@@ -656,6 +656,16 @@
    "test": "Measure comments per 1,000 views referencing the side quest alongside retention across the 15-20 s scene mark.",
    "day": "2026-12-16",
    "status": "new"
+  },
+  {
+   "idea": "Count only VIEWER comments in insights and the angle learner: our own pinned first comment was counted as engagement on every Short.",
+   "where": "insights",
+   "why": "Every Short showed exactly 1 comment (ours): 1/7 views = 142.9 comments/1k, so the analyst told the writer gamers comment a lot and the angle learner gave the 7-view Short the full engagement bonus.",
+   "effort": "S",
+   "test": "docs/INSIGHTS.md Comments/1k reads 0 for Shorts with no viewer comments; the angle learner metrics exclude our own comments.",
+   "day": "2026-12-16",
+   "status": "done",
+   "done": "2026-12-16 (cloud)"
   }
  ]
 }

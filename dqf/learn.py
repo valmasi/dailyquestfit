@@ -21,10 +21,13 @@ def update(hist):
     st = YT.stats(ids)
     an = YT.analytics(ids, min(e["publish_at"][:10] for e in old))
     m = core.load(METRICS, {})
+    ours = {}                                    # our own first comment is in commentCount: it is not viewer engagement
+    for e in hist:
+        if e.get("status") == "commented" and e.get("video"): ours[e["video"]] = ours.get(e["video"], 0) + 1
     for e in old:
         v = e["video"]; s = st.get(v, {}); a = an.get(v, {})
         m[v] = {"id": e["id"], "angle": e.get("angle"), "exercise": e.get("exercise"), "title": e.get("title"),
-                "views": s.get("viewCount", 0), "likes": s.get("likeCount", 0), "comments": s.get("commentCount", 0),
+                "views": s.get("viewCount", 0), "likes": s.get("likeCount", 0), "comments": max(s.get("commentCount", 0) - ours.get(v, 0), 0),
                 "avg_pct": a.get("averageViewPercentage"), "shares": a.get("shares", 0), "subs": a.get("subscribersGained", 0),
                 "engaged": (a["engagedViews"] / a["views"]) if a.get("engagedViews") and a.get("views") else None, "look": e.get("look"),
                 "hook": e.get("hook"),
