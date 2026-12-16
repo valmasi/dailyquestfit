@@ -1,0 +1,153 @@
+{
+ "episode": "20261217-16-pushup",
+ "passed": true,
+ "checks": [
+  {
+   "name": "format 1080x1920 h264 yuv420p",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 23.36}",
+   "block": true
+  },
+  {
+   "name": "30 fps",
+   "ok": true,
+   "detail": "30.0",
+   "block": true
+  },
+  {
+   "name": "duration 12-60 s and matches spec",
+   "ok": true,
+   "detail": "23.36s vs 23.36",
+   "block": true
+  },
+  {
+   "name": "audio aac 48 kHz stereo",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 23.36}",
+   "block": true
+  },
+  {
+   "name": "file under 60 MB",
+   "ok": true,
+   "detail": "14.2 MB",
+   "block": true
+  },
+  {
+   "name": "loudness -14 LUFS +/-1.5",
+   "ok": true,
+   "detail": "-14.0 LUFS",
+   "block": true
+  },
+  {
+   "name": "peak under -0.5 dBFS",
+   "ok": true,
+   "detail": "-1.12 dBFS",
+   "block": true
+  },
+  {
+   "name": "no silence over 1 s",
+   "ok": true,
+   "detail": "longest 0.0s",
+   "block": true
+  },
+  {
+   "name": "no black frames",
+   "ok": true,
+   "detail": "min mean luminance 19.8",
+   "block": true
+  },
+  {
+   "name": "no frozen stretch over 2 s",
+   "ok": true,
+   "detail": "longest still 0.25s",
+   "block": true
+  },
+  {
+   "name": "frame 0 is the thumbnail (busy, bright)",
+   "ok": true,
+   "detail": "std 50, mean 75",
+   "block": true
+  },
+  {
+   "name": "thumbnail 1080x1920 under 2 MB",
+   "ok": true,
+   "detail": "(1080, 1920), 324 kB",
+   "block": true
+  },
+  {
+   "name": "text inside Shorts safe area",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "speech matches script (WER <= 12%)",
+   "ok": true,
+   "detail": "WER 0%: heard 'Your push-up is stuck at level one daily quest 10 clean push-ups body straight elbows 45  degrees chest to floor scan targeting your chest and triceps at the top of a push-up  you hold up about two th'",
+   "block": true
+  },
+  {
+   "name": "captions in sync with speech (median <= 0.25 s)",
+   "ok": true,
+   "detail": "median 0.06s over 42/48 words",
+   "block": true
+  },
+  {
+   "name": "title 20-70 chars",
+   "ok": true,
+   "detail": "48: Push-Ups Every Day: LV.1 Unranked → LV.99 Mythic",
+   "block": true
+  },
+  {
+   "name": "no banned or misleading claims",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "fact comes from the verified fact bank",
+   "ok": true,
+   "detail": "fact id pushup_load",
+   "block": true
+  },
+  {
+   "name": "AI viewer: overall >= 75, correct form, no bad glitches",
+   "ok": true,
+   "detail": "{\"hook_score\": 88, \"muscle_info_clear\": 88, \"form_correct\": true, \"form_notes\": \"Plank line remains rigid and flat throughout, elbows track at roughly 45 degrees, and full depth is reached with proper lockout.\", \"glitch_severity\": 1, \"glitches\": [\"00:19-00:21 End card text 'QUEST COMPLETE' is tightly stacked and visually crowds the Subscribe button.\"], \"readability\": 82, \"overall\": 86, \"fixes\": [\"Clean up end card UI layout (00:19-00:21) to prevent 'QUEST COMPLETE' heading from crowding the subscribe badge.\", \"Increase font size and contrast for the study citation text in the 'Lore Unlocked' p",
+   "block": true
+  }
+ ],
+ "scenes": {
+  "duration": 23.36,
+  "marks": [
+   [
+    "hook",
+    0
+   ],
+   [
+    "quest",
+    2.53
+   ],
+   [
+    "form",
+    3.48
+   ],
+   [
+    "scan",
+    9.47
+   ],
+   [
+    "fact",
+    13.42
+   ],
+   [
+    "reps",
+    18.25
+   ],
+   [
+    "outro",
+    18.8
+   ]
+  ]
+ }
+}

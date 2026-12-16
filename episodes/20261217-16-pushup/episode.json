@@ -1,0 +1,79 @@
+{
+ "id": "20261217-16-pushup",
+ "exercise": "pushup",
+ "number": 9,
+ "angle": "transformation",
+ "hook_pattern": "stake",
+ "look": "headset",
+ "build": "lv99-headset",
+ "title": "Push-Ups Every Day: LV.1 Unranked → LV.99 Mythic",
+ "hook": {
+  "lines": [
+   {
+    "text": "LV.1 TO LV.99",
+    "size": 92,
+    "color": "white"
+   },
+   {
+    "text": "STRENGTH UPGRADE",
+    "size": 128,
+    "color": "gold"
+   }
+  ]
+ },
+ "quest": {
+  "objective": "PUSH-UPS x10",
+  "short": "PUSH-UPS",
+  "reps": 10,
+  "detail": "10 clean reps. Lock in your core.",
+  "reward": "+3 STR",
+  "penalty": "Penalty: 200 ping in every ranked game.",
+  "rep_seconds": 1.4
+ },
+ "scan": {
+  "primary": "CHEST + TRICEPS",
+  "secondary": "anterior deltoid, serratus anterior, rectus abdominis"
+ },
+ "outro": {
+  "xp": 50,
+  "stat": "STR +3",
+  "cta": "Comment your current rank"
+ },
+ "narration": {
+  "hook": "Your push-up is stuck at level one.",
+  "quest": "Daily quest: ten clean push-ups.",
+  "form": "Body straight. Elbows forty-five degrees. Chest to floor.",
+  "scan": "Scan: targeting your chest and triceps.",
+  "outro": "Quest complete. Subscribe for tomorrow's daily quest.",
+  "fact": "At the top of a push-up you hold up about two-thirds of your body weight."
+ },
+ "highlight": [
+  "stuck",
+  "ten",
+  "straight",
+  "chest",
+  "triceps"
+ ],
+ "description": "Crush push-ups every day to build upper body strength and upgrade your posture. Start with a five rep baseline and grind towards twenty-five reps over thirty days in just two minutes a day. Stop if anything hurts; ask a pro if you have an injury. #shorts #pushups #gamerworkout #fitness\nDaily Quest #9: a new quest every day. Subscribe so you don't miss #10.",
+ "tags": [
+  "push-ups every day",
+  "push ups a day transformation",
+  "push-up challenge",
+  "push-ups for beginners",
+  "push-up form",
+  "home workout",
+  "no equipment",
+  "gamer workout",
+  "push-ups"
+ ],
+ "first_comment": "What rank is your push-up right now: Bronze, Gold, or Diamond? Drop your rep count below!",
+ "search_phrase": "push-ups every day",
+ "fact": {
+  "id": "pushup_load",
+  "lines": [
+   "At the top of a push-up you",
+   "hold up about 2/3 of your weight."
+  ],
+  "source_short": "Suprak et al., J Strength Cond Res, 2011"
+ }
+}

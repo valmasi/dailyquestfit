@@ -1,8 +1,8 @@
 {
  "squat": {
-  "tries": 2,
-  "last": "2026-12-15",
+  "tries": 3,
+  "last": "2026-12-16",
   "ok": false,
-  "error": "squat: keys [0, 1, 3] still wrong after 2 redraws"
+  "error": "squat: keys [0, 1, 3, 4] still wrong after 2 redraws"
  }
 }

@@ -3,15 +3,10 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (43)
+## New (48)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
-| 2026-12-06 | Embed a rhythmic Quick-Time Event (QTE) input icon flashing on the critical form cue during reps 7 to 9 timed precisely to the phonk beat drop. | canvas engine / sound | M | Analyze YouTube Studio relative retention curves specifically between second 15 and 22 to confirm a flatter retention slope with reduced drop-off. |
-| 2026-12-06 | Embed a 2-frame secret rune symbol during rep 5 with a brief visual banner: 'Secret rune spotted — pause to decode for bonus XP.' | canvas engine | S | Compare view-to-rewatch ratio and audience retention spikes over 100% around rep 5 against baseline uploads without the hidden frame. |
-| 2026-12-06 | Implement an escalating rhythm combo meter (Good, Great, Perfect, S-Rank) that pitches up phonk-aligned arcade audio chimes with each rep completed on tempo. | sound / canvas engine | M | Inspect second-by-second retention curves during the active exercise segment (seconds 8 to 20) to detect flatter retention lines compared to baseline. |
-| 2026-12-07 | Add a dual-avatar Player 2 Co-Op callout banner at rep 8 displaying Summon your AFK duo alongside a pulsing controller icon. | canvas engine | S | Measure shares per 1k views over a 10-Short batch against our baseline channel average. |
-| 2026-12-07 | Render a semi-transparent Speedrun Ghost avatar alongside the main character to visually benchmark frame-perfect tempo and full range of motion. | canvas engine | M | Track audience retention curve slope from second 4 to 20 to verify reduced mid-set drop-off. |
 | 2026-12-07 | Display a dynamic Casual vs Hardcore difficulty toggle HUD badge during form cues that illustrates a second advanced mechanical variation. | script writer | S | Evaluate rewatch rate and average percentage viewed across 10 Shorts containing the dual tier vs single tier. |
 | 2026-12-07 | Overlay an authentic 8-bit chiptune level-clear jingle that layers over the phonk beat precisely when rep 10 locks in. | sound | S | Measure the second-by-second retention drop between second 20 and second 24 to check if outro fall-off is minimised. |
 | 2026-12-07 | Automate a Save Point Checkpoint graphic in the final 2 seconds directing viewers to bank their daily streak via an automated pinned-comment save ledger. | comments | M | Compare comments per 1k views and returning viewer percentage in YouTube Analytics across a 14-day testing window. |
@@ -47,6 +42,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-15 | Display an on-screen Guild Hall of Fame leaderboard banner during the outro rendering the top three most helpful gamer handles from yesterday quest comments. | comments | M | Measure comments_per_1k and comment velocity during the first 2 hours of publishing compared to the current 11-27 comments per 1k baseline. |
 | 2026-12-15 | Transform the mid-set muscle scan into a tactical RPG VATS-style target lock-on featuring animated crosshairs, acquisition sound beeps, and a prime-mover percentage lock readout. | canvas engine | M | Analyze second-by-second retention curves at the 11 to 14 second timestamp to verify whether the mid-video retention drop-off slope flattens out. |
 | 2026-12-15 | Flash a 3-choice biomechanics quiz card (Option A, B, or C) across reps 9 and 10 with on-screen copy directing viewers to inspect the pinned comment for the verified answer key. | script writer | S | Evaluate whether Average Percentage Viewed exceeds our current 45-59% ceiling and verify an increase in comments_per_1k discussing quiz answers. |
+| 2026-12-16 | Render a high-impact 'Perfect Parry' flash spark and sharp metal clashing sound effect at the exact moment the animation snaps from the LV.1 mistake to the LV.99 proper form. | engine | S | Track scene retention delta at 3-6 s on upcoming uploads against past benchmarks to verify reduced drop-off. |
+| 2026-12-16 | Structure the outro audio and visual assets to form a seamless infinite loop where rep 10's lockout chord and warp-out flash resolve directly into frame 0's intro boom and thumbnail pose. | sound | S | Compare average percentage viewed (avg_pct) and the percentage of viewers watching beyond 100% between looped and non-looped Shorts. |
+| 2026-12-16 | Introduce a mid-set 'Loot Drop' chest reveal at rep 5 (10-15 s) that pops open to show an unlockable cosmetic or gear item equipped with an ergonomic tip (e.g., 'Unlocked: Wrist Wraps — +5 Wrist Joint Stability'). | engine | M | Measure retention slope and lost viewer percentage in the 10-15 s scene interval compared to videos without mid-set loot drops. |
+| 2026-12-16 | Incorporate an RPG character class tag into the title, frame 0 badge, and spoken hook (e.g., '[Tank Class]', '[Rogue Class]', '[Paladin Build]') linked directly to the movement focus. | writer | S | Compare engaged_ratio (viewed vs swiped) and shares per 1,000 views between class-branded titles and previous level-based titles. |
+| 2026-12-16 | Display an optional 'Side Quest' modifier box across reps 7 to 9 (e.g., 'Side Quest: Hold rep 10 at the bottom for 3 seconds to earn the Iron Vanguard title'). | writer | S | Measure comments per 1,000 views referencing the side quest alongside retention across the 15-20 s scene mark. |
 
 ## Done (22)
 

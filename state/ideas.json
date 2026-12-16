@@ -611,6 +611,51 @@
    "status": "done",
    "done": "2026-12-15",
    "note": "Claude improvement task (own idea; overhaul freeze allows insights/tests only). pytest 40 passed incl. a new test; live read-only check against YouTube Analytics OK; test render QA in the growth log."
+  },
+  {
+   "idea": "Render a high-impact 'Perfect Parry' flash spark and sharp metal clashing sound effect at the exact moment the animation snaps from the LV.1 mistake to the LV.99 proper form.",
+   "where": "engine",
+   "why": "Retention data shows our steepest drop occurs right after the hook at 3-6 s (losing 23% to 57% of viewers); a tactile, high-stimulus fighting-game parry cue provides an immediate novelty spike that stops the swipe before reps begin.",
+   "effort": "S",
+   "test": "Track scene retention delta at 3-6 s on upcoming uploads against past benchmarks to verify reduced drop-off.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "Structure the outro audio and visual assets to form a seamless infinite loop where rep 10's lockout chord and warp-out flash resolve directly into frame 0's intro boom and thumbnail pose.",
+   "where": "sound",
+   "why": "Gamer audiences rewatch short-form demonstrations to analyze technique; a frictionless audio-visual loop catches viewers before they register the video ended, boosting average percentage viewed past 100%.",
+   "effort": "S",
+   "test": "Compare average percentage viewed (avg_pct) and the percentage of viewers watching beyond 100% between looped and non-looped Shorts.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "Introduce a mid-set 'Loot Drop' chest reveal at rep 5 (10-15 s) that pops open to show an unlockable cosmetic or gear item equipped with an ergonomic tip (e.g., 'Unlocked: Wrist Wraps — +5 Wrist Joint Stability').",
+   "where": "engine",
+   "why": "Retention records show a secondary fatigue cliff around 10-15 s (losing up to 38% in vK6FYx82NNQ); injecting a variable loot reward halfway through renews visual interest when rep repetition sets in.",
+   "effort": "M",
+   "test": "Measure retention slope and lost viewer percentage in the 10-15 s scene interval compared to videos without mid-set loot drops.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "Incorporate an RPG character class tag into the title, frame 0 badge, and spoken hook (e.g., '[Tank Class]', '[Rogue Class]', '[Paladin Build]') linked directly to the movement focus.",
+   "where": "writer",
+   "why": "Gamer sub-30 demographics anchor identity heavily around character classes; class categorization turns generic exercises into personal roleplay progression, driving higher feed click-through and friend-group shares.",
+   "effort": "S",
+   "test": "Compare engaged_ratio (viewed vs swiped) and shares per 1,000 views between class-branded titles and previous level-based titles.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "Display an optional 'Side Quest' modifier box across reps 7 to 9 (e.g., 'Side Quest: Hold rep 10 at the bottom for 3 seconds to earn the Iron Vanguard title').",
+   "where": "writer",
+   "why": "Achievement-oriented gamers love optional high-difficulty targets; providing an optional challenge gives advanced viewers a reason to rewatch, pause, and debate the execution in the comments.",
+   "effort": "S",
+   "test": "Measure comments per 1,000 views referencing the side quest alongside retention across the 15-20 s scene mark.",
+   "day": "2026-12-16",
+   "status": "new"
   }
  ]
 }

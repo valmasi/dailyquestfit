@@ -4,7 +4,7 @@
   "angle": "mistake",
   "exercise": "pushup",
   "title": "LV.1 Push-Up → LV.99 Armor Chest",
-  "views": 85,
+  "views": 86,
   "likes": 0,
   "comments": 1,
   "avg_pct": 48.24,
@@ -13,8 +13,8 @@
   "engaged": 0.24705882352941178,
   "look": null,
   "hook": null,
-  "at": "2026-12-15",
-  "score": 0.435
+  "at": "2026-12-16",
+  "score": 0.438
  },
  "kc3vdJzCNdk": {
   "id": "20261208-16-pushup",
@@ -30,7 +30,7 @@
   "engaged": 0.22857142857142856,
   "look": "headband",
   "hook": null,
-  "at": "2026-12-15",
+  "at": "2026-12-16",
   "score": 0.294
  },
  "NmSDKOA-m7g": {
@@ -41,14 +41,14 @@
   "views": 7,
   "likes": 0,
   "comments": 1,
-  "avg_pct": 56.64,
+  "avg_pct": 46.32,
   "shares": 0,
   "subs": 0,
   "engaged": 0.5,
   "look": "headset",
   "hook": null,
-  "at": "2026-12-15",
-  "score": 0.368
+  "at": "2026-12-16",
+  "score": 0.351
  },
  "DkNK93Qq-Kc": {
   "id": "20261211-16-pushup",
@@ -61,10 +61,10 @@
   "avg_pct": 46.09,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.16184971098265896,
+  "engaged": 0.16279069767441862,
   "look": "shades",
   "hook": null,
-  "at": "2026-12-15",
+  "at": "2026-12-16",
   "score": 0.531
  },
  "vK6FYx82NNQ": {
@@ -75,13 +75,13 @@
   "views": 40,
   "likes": 0,
   "comments": 1,
-  "avg_pct": 59.43000000000001,
+  "avg_pct": 61.08,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.47058823529411764,
+  "engaged": 0.358974358974359,
   "look": "backwards_cap",
   "hook": null,
-  "at": "2026-12-15",
-  "score": 0.373
+  "at": "2026-12-16",
+  "score": 0.354
  }
 }
