@@ -1,6 +1,6 @@
 {
  "title": "Queue Popped? Do These 3 Moves Before Your Match",
- "series": "DAILY QUEST \u00b7 3D",
+ "series": "DAILY QUEST · 3D",
  "voice": "am_michael",
  "hook": {
   "lines": [
@@ -38,6 +38,14 @@
      "assets/clips/hook_lv99.png"
     ],
     "prompt": "Cinematic vertical shot, stylised 3D cartoon animation with flat cel shading and dark ink outlines, matching the character in the image exactly: a young muscular man with dark swept-back hair, teal sleeveless zip vest with copper trim, black joggers with a copper side stripe, teal trainers. He sits at a gaming desk in a dark bedroom lit by cyan and gold neon, a monitor shows a matchmaking countdown. He glances at the screen, grins, pushes his chair back and stands up ready to move as the camera pushes in. Smooth, stable motion. No text, no dialogue, no logos."
+   },
+   "cine": {
+    "dir": "/assets/cine/0a23ae22204620613e41",
+    "count": 90,
+    "fps": 30,
+    "usd": 0.2154,
+    "model": "gemini-omni-1.2-flash",
+    "key": "0a23ae22204620613e41"
    }
   },
   {
@@ -45,7 +53,7 @@
    "clip": "jumping_jack",
    "num": "#1",
    "title": "Jumping Jacks",
-   "sub": "SHOULDERS \u00b7 CALVES",
+   "sub": "SHOULDERS · CALVES",
    "chips": [
     "30 SEC",
     "x3 SETS"
@@ -70,7 +78,7 @@
    "clip": "squat",
    "num": "#2",
    "title": "Squats",
-   "sub": "QUADS \u00b7 GLUTES",
+   "sub": "QUADS · GLUTES",
    "chips": [
     "10 REPS",
     "x3 SETS"
@@ -113,23 +121,23 @@
  ],
  "finale": {
   "title": "FULL QUEST",
-  "line": "3 MOVES \u00b7 2 MIN",
+  "line": "3 MOVES · 2 MIN",
   "save": "SAVE IT FOR YOUR NEXT QUEUE",
   "cells": [
    {
     "clip": "jumping_jack",
     "label": "1. JACKS",
-    "note": "30 SEC \u00b7 x3"
+    "note": "30 SEC · x3"
    },
    {
     "clip": "squat",
     "label": "2. SQUATS",
-    "note": "10 REPS \u00b7 x3"
+    "note": "10 REPS · x3"
    },
    {
     "clip": "calf_raise",
     "label": "3. CALF RAISES",
-    "note": "15 REPS \u00b7 x3"
+    "note": "15 REPS · x3"
    }
   ],
   "say": "Save it for your next queue, and subscribe for a new quest every day."
