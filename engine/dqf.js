@@ -374,8 +374,9 @@ function hookScene(t, alpha = 1, inVideo = false, kick = null) {
     ctx.fillStyle = bg; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 20; rr(-w / 2, -62, w, 96, 12); ctx.fill();
     ctx.shadowBlur = 0; ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.fillText(s, 0, 14); ctx.restore();
   };
-  tag('BEFORE', 270, 1640, C.red, '#fff', -.04);
-  tag('AFTER', 815, 1640, C.gold, '#1a1000', .04);
+  const TG = hk.tags || [['BEFORE', C.red, '#fff'], ['AFTER', C.gold, '#1a1000']];   // quest3d form checks: WRONG / RIGHT
+  tag(TG[0][0], 270, 1640, TG[0][1], TG[0][2], -.04);
+  tag(TG[1][0], 815, 1640, TG[1][1], TG[1][2], .04);
   const P = hk.progress;
   if (P) {   // the difference AND the time: Day 1 reps vs the Day-N rep goal, plus minutes a day (an honest goal, not a body promise)
     // the REPS are the big number (2026-12-08: "DAY 30" under the muscular figure read as a 30-day body change)

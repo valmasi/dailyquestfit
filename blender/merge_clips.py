@@ -28,6 +28,11 @@ for md in sorted(glob.glob(os.path.join(src, "clips", "*"))):
         bb = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
         if bb: ub = [min(ub[0], bb[0]), min(ub[1], bb[1]), max(ub[2], bb[2]), max(ub[3], bb[3])]
         p = os.path.join(od, f"f_{f - 1:03d}.webp"); im.save(p, "WEBP", quality=90, method=4); size += os.path.getsize(p)
+    # key still for hooks/thumbnails: the deepest point of a squat, mid-move otherwise; cropped to the figure + margin
+    kf = max(1, round(n * (0.6 if move.startswith("squat") else 0.45)))
+    ki = Image.open(os.path.join(md, f"{kf:04d}.png")).convert("RGBA"); kb = ki.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    if kb:
+        m = 24; ki.crop((max(0, kb[0] - m), max(0, kb[1] - m), min(ki.width, kb[2] + m), min(ki.height, kb[3] + m))).save(os.path.join(od, "key.png"))
     clip = {"move": move, "count": n, "fps": meta["fps"], "w": meta["w"], "h": meta["h"], "ub": ub,
             "anchors": [anchors[f] for f in range(1, n + 1)]}
     json.dump(clip, open(os.path.join(od, "clip.json"), "w"))
