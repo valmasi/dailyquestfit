@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T04:26+00:00",
+ "at": "2026-12-16T19:33+00:00",
  "ours": [
   {
    "video": "FAYU07ddjh8",
@@ -18,7 +18,9 @@
    "kept_3s": 1.048,
    "search_share": 0.25,
    "likes_per_1k": 0.0,
-   "comments_per_1k": 11.6,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "FIX YOUR FORM / LV.99 PUSH-UP",
@@ -110,7 +112,9 @@
    "kept_3s": null,
    "search_share": 0.26,
    "likes_per_1k": 0.0,
-   "comments_per_1k": 27.8,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "LV.1 TO LV.99 / PUSH-UP CHALLENGE",
@@ -139,7 +143,9 @@
    "kept_3s": null,
    "search_share": 1.0,
    "likes_per_1k": 0.0,
-   "comments_per_1k": 142.9,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "LV.1 DESK SITTER / UPGRADE TO LV.99",
@@ -164,17 +170,18 @@
    "avg_pct": 46.1,
    "avg_seconds": 11,
    "kept_3s": 1,
-   "search_share": 0.1,
+   "search_share": 0.11,
    "likes_per_1k": 5.9,
-   "comments_per_1k": 5.9,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "BRONZE TIER TO / DIAMOND GLOW UP",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 0,
     "YT_SEARCH": 18,
-    "SHORTS": 154
+    "SHORTS": 152
    },
    "retention": [
     {
@@ -257,15 +264,16 @@
    "avg_pct": 61.1,
    "avg_seconds": 16,
    "kept_3s": 1.077,
-   "search_share": 0.97,
+   "search_share": 1.0,
    "likes_per_1k": 0.0,
-   "comments_per_1k": 25.0,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "YOUR CHEST IS LV.1 / UPGRADE IT NOW",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "SUBSCRIBER": 1,
     "YT_SEARCH": 38
    },
    "retention": [
@@ -344,17 +352,45 @@
    "format": "single",
    "seconds": 22.7,
    "published": "2026-12-14T16:00:00Z",
-   "views": 51,
+   "views": 63,
    "engaged_ratio": null,
    "avg_pct": null,
    "avg_seconds": null,
    "kept_3s": null,
    "search_share": null,
    "likes_per_1k": 0.0,
-   "comments_per_1k": 19.6,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "SCIENCE SAYS / FIX YOUR ANGLE",
+   "sources": {},
+   "retention": null
+  },
+  {
+   "video": "TESoHo9X5H8",
+   "id": "20261215-16-pushup",
+   "title": "10 Push-Ups at Home: Slouch Debuff → LV.99",
+   "angle": "debuff",
+   "look": "headband",
+   "exercise": "pushup",
+   "format": "single",
+   "seconds": 23.13,
+   "published": "2026-12-15T16:00:00Z",
+   "views": 37,
+   "engaged_ratio": null,
+   "avg_pct": null,
+   "avg_seconds": null,
+   "kept_3s": null,
+   "search_share": null,
+   "likes_per_1k": 0.0,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
+   "shares_per_1k": 0.0,
+   "subs": 0,
+   "hook": "DEBUFF: DESK HUNCH / CLEANSED",
    "sources": {},
    "retention": null
   }
@@ -362,16 +398,16 @@
  "rival": {
   "handle": "@Workout4D",
   "subscribers": 4880000,
-  "videos_total": 3875,
-  "median_views": 3685.0,
-  "median_likes_per_1k": 26.95,
-  "median_comments_per_1k": 0.195,
-  "median_seconds": 19.0,
-  "shorts_in_last": "34 of 50",
+  "videos_total": 3877,
+  "median_views": 3939,
+  "median_likes_per_1k": 27.1,
+  "median_comments_per_1k": 0.16,
+  "median_seconds": 19,
+  "shorts_in_last": "33 of 50",
   "top": [
    {
     "title": "This Bed Workout Destroys Hanging Belly Fat - Waist Snatch",
-    "views": 16225,
+    "views": 16266,
     "likes_per_1k": 12.7,
     "comments_per_1k": 0.12,
     "seconds": 13,
@@ -380,7 +416,7 @@
    },
    {
     "title": "Flatter Belly Under Your Sweater",
-    "views": 12784,
+    "views": 12793,
     "likes_per_1k": 22.6,
     "comments_per_1k": 0.16,
     "seconds": 19,
@@ -389,7 +425,7 @@
    },
    {
     "title": "Back Rolls Smooth Out Before You Get Up",
-    "views": 10556,
+    "views": 10566,
     "likes_per_1k": 22.8,
     "comments_per_1k": 0.19,
     "seconds": 19,
@@ -398,7 +434,7 @@
    },
    {
     "title": "Saggy Upper Arms Tighten With Bottles",
-    "views": 10238,
+    "views": 10262,
     "likes_per_1k": 20.0,
     "comments_per_1k": 0.49,
     "seconds": 19,
@@ -407,7 +443,7 @@
    },
    {
     "title": "The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck",
-    "views": 9546,
+    "views": 9559,
     "likes_per_1k": 15.3,
     "comments_per_1k": 0.1,
     "seconds": 13,
@@ -416,7 +452,7 @@
    },
    {
     "title": "Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags",
-    "views": 9430,
+    "views": 9466,
     "likes_per_1k": 41.0,
     "comments_per_1k": 0.11,
     "seconds": 62,
@@ -425,7 +461,7 @@
    },
    {
     "title": "Heavy Thighs Slim Down Lying Flat",
-    "views": 8713,
+    "views": 8718,
     "likes_per_1k": 20.4,
     "comments_per_1k": 0.23,
     "seconds": 19,
@@ -434,8 +470,8 @@
    },
    {
     "title": "Face Fat Melts Into A V Shape",
-    "views": 8500,
-    "likes_per_1k": 14.7,
+    "views": 8519,
+    "likes_per_1k": 14.8,
     "comments_per_1k": 0.0,
     "seconds": 19,
     "hour_utc": 21,
@@ -443,7 +479,7 @@
    },
    {
     "title": "Flatten Cortisol Belly & Melt Stress 12-Min Yoga Reset For Women",
-    "views": 7956,
+    "views": 7962,
     "likes_per_1k": 18.5,
     "comments_per_1k": 0.0,
     "seconds": 13,
@@ -452,7 +488,7 @@
    },
    {
     "title": "Eliminate 5 Stubborn Trouble Areas At Once 20-Min Standing Full Body Reset",
-    "views": 7463,
+    "views": 7471,
     "likes_per_1k": 20.5,
     "comments_per_1k": 0.54,
     "seconds": 13,
@@ -465,37 +501,39 @@
    21
   ]
  },
- "summary": "Early metrics show low reach (7 to 170 views) with high search dependency and weak algorithmic distribution in the Shorts feed due to low engaged ratios (16% to 36%). While initial 3-second hook retention is solid (over 100% due to loops/rewatches), retention plummets between 3 and 10 seconds where pacing slows down across quest and lore scenes.",
- "verdict_vs_rival": "Workout4D vastly outpaces us in algorithmic reach with snappy 13-19s formats, while we are lagging behind due to over-long 25s runtimes and weak feed swipe-through rates.",
+ "summary": "Channel traction is currently stalled due to severe feed swipe-away (engaged ratio under 25% on feed pushes) and massive viewer drop-off between seconds 3 and 6 where up to 57% of remaining viewers leave. The search-driven views show stronger completion (up to 61% average percentage viewed), indicating the core exercise advice has utility once found, but our pacing fails Shorts feed browsing behavior. Total views across all seven tracked videos remain under 200 with zero organic viewer comments.",
+ "verdict_vs_rival": "Workout4D captures millions of views with rapid 13-19 second single-problem videos, while Daily Quest Fit is bogged down by slow 25-27 second pacing and static interstitial screens that trigger immediate swiping.",
  "writer_notes": [
-  "Cut hook narration length to under 2 seconds; immediately bridge into movement rather than static title cards.",
-  "Eliminate passive game lore exposition in favor of immediate actionable form cues.",
-  "Frame titles around specific game-tier progressions (e.g. 'LV.1 Novice -> LV.99 Elite') which show our best engagement and search performance.",
-  "Make audio and visual cues punchier at the 3-second mark to arrest the 20-50% audience dropoff.",
-  "Replace vague CTAs with a specific challenge prompt (e.g., 'Comment your current rank') to capitalize on gamer comment propensity."
+  "State the exact exercise and mechanical problem within the first 1.5 seconds instead of generic level-up proclamations.",
+  "Eliminate separate narrative introductions; start narration directly on rep one movement cues.",
+  "Incorporate specific gaming mechanics directly into cues (e.g., 'Debuff: flared elbows; Patch: tuck to 45 degrees').",
+  "Add a direct comment trigger tied to gamer identity, such as 'Drop your current push-up level in the comments', to start engagement signals.",
+  "Keep total script word count under 50 words to bring overall video length under 18 seconds."
  ],
  "scene_fixes": [
-  "quest: Shorten or animate the quest card overlay directly on top of active movement instead of pausing the action.",
-  "fact: Compress or merge the lore card into the muscle scan to eliminate the massive 10-15s dropoff.",
-  "scan: Speed up the muscle scan graphic to 1.5 seconds maximum with high-contrast UI highlights.",
-  "outro: Trim outro screen from 5+ seconds down to under 2 seconds to boost completion rate and loop replayability."
+  "quest scene (1.5-3 s / 3-6 s): Remove full-screen static quest card graphics; overlay HUD quest text directly onto live exercise motion to prevent the 30-57% viewer drop.",
+  "hook scene (0-1.5 s): Replace static title banners with a split-screen visual comparison of incorrect form vs. correct form.",
+  "fact/scan scene (10-15 s): Cap lore or anatomy breakdowns to a 1.5-second HUD overlay rather than pausing the physical demonstration.",
+  "outro scene (20 s-end): Cut the end card to under 1.5 seconds or design a seamless visual loop back to rep one to stop final 15-23% drops."
  ],
  "title_patterns": [
-  "10 [Exercise]: LV.1 [Beginner Tier] → LV.99 [Master Tier]",
-  "[Exercise] Form: LV.1 Glitch → LV.99 Fix",
-  "[Exercise]: Bronze Tier → Diamond Strength",
-  "LV.1 [Gamer Archetype] → LV.99 [Workout Upgrade]"
+  "Push-Up Form: LV.1 [Mistake] → LV.99 [Fix]",
+  "10 Push-Ups at Home: Cleanse the [Gamer Debuff]",
+  "[Exercise] Patch Notes: Fix [Common Error] Fast",
+  "LV.1 to LV.99 [Exercise]: The Form Upgrade Guide"
  ],
- "best_hour_utc": -1,
+ "best_hour_utc": 17,
  "lean_into": [
-  "LV.1 to LV.99 progression framing",
-  "Single-exercise form mastery breakdowns",
-  "Tighter total duration (aiming for 15-18 seconds)"
+  "Gamer debuff and posture correction angles (desk slouch, wrist/shoulder mobility)",
+  "Fast video pacing targeting 15-19 seconds total runtime",
+  "Direct exercise naming for high-intent search discovery",
+  "In-motion HUD graphics rather than static transition cards"
  ],
  "stop_doing": [
-  "Publishing only push-ups without exercise variety",
-  "Static quest/lore title cards that pause physical movement",
-  "Exceeding 22 seconds total runtime before fixing core retention"
+  "Full-screen static quest and lore screens that halt workout momentum",
+  "25+ second video runtimes before retention stabilizes",
+  "Abstract rank branding without an explicit physical fix in the title",
+  "Releasing exclusively at 16:00 UTC without testing competitor peak windows"
  ],
  "confidence": "low"
 }

@@ -6,7 +6,7 @@
   "title": "LV.1 Push-Up → LV.99 Armor Chest",
   "views": 86,
   "likes": 0,
-  "comments": 1,
+  "comments": 0,
   "avg_pct": 48.24,
   "shares": 0,
   "subs": 0,
@@ -14,7 +14,7 @@
   "look": null,
   "hook": null,
   "at": "2026-12-16",
-  "score": 0.438
+  "score": 0.352
  },
  "kc3vdJzCNdk": {
   "id": "20261208-16-pushup",
@@ -23,7 +23,7 @@
   "title": "10 Push-Ups: LV.1 Rookie → LV.99 Boss",
   "views": 36,
   "likes": 0,
-  "comments": 1,
+  "comments": 0,
   "avg_pct": 45.8,
   "shares": 0,
   "subs": 0,
@@ -31,7 +31,7 @@
   "look": "headband",
   "hook": null,
   "at": "2026-12-16",
-  "score": 0.294
+  "score": 0.215
  },
  "NmSDKOA-m7g": {
   "id": "20261209-16-pushup",
@@ -40,7 +40,7 @@
   "title": "Push-Ups: LV.1 Desk Slouch → LV.99 Posture",
   "views": 7,
   "likes": 0,
-  "comments": 1,
+  "comments": 0,
   "avg_pct": 46.32,
   "shares": 0,
   "subs": 0,
@@ -48,7 +48,7 @@
   "look": "headset",
   "hook": null,
   "at": "2026-12-16",
-  "score": 0.351
+  "score": 0.195
  },
  "DkNK93Qq-Kc": {
   "id": "20261211-16-pushup",
@@ -57,7 +57,7 @@
   "title": "10 Push-Ups: Bronze Tier → Diamond Strength",
   "views": 170,
   "likes": 1,
-  "comments": 1,
+  "comments": 0,
   "avg_pct": 46.09,
   "shares": 0,
   "subs": 0,
@@ -65,7 +65,7 @@
   "look": "shades",
   "hook": null,
   "at": "2026-12-16",
-  "score": 0.531
+  "score": 0.52
  },
  "vK6FYx82NNQ": {
   "id": "20261212-16-pushup",
@@ -74,7 +74,7 @@
   "title": "10 Push Ups a Day: LV.1 Novice → LV.99 Elite",
   "views": 40,
   "likes": 0,
-  "comments": 1,
+  "comments": 0,
   "avg_pct": 61.08,
   "shares": 0,
   "subs": 0,
@@ -82,6 +82,23 @@
   "look": "backwards_cap",
   "hook": null,
   "at": "2026-12-16",
-  "score": 0.354
+  "score": 0.277
+ },
+ "T-d-wdgg8g8": {
+  "id": "20261214-16-pushup",
+  "angle": "science",
+  "exercise": "pushup",
+  "title": "Push-Up Form: LV.1 Glitch → LV.99 Power",
+  "views": 63,
+  "likes": 0,
+  "comments": 0,
+  "avg_pct": null,
+  "shares": 0,
+  "subs": 0,
+  "engaged": null,
+  "look": "towel",
+  "hook": "open_loop",
+  "at": "2026-12-16",
+  "score": 0.346
  }
 }

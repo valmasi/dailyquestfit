@@ -666,6 +666,51 @@
    "day": "2026-12-16",
    "status": "done",
    "done": "2026-12-16 (cloud)"
+  },
+  {
+   "idea": "Render a shrinking Quick-Time Event (QTE) action prompt over the character during the form cue transition (seconds 3-5) that triggers a glowing 'PERFECT' timing flash upon alignment.",
+   "where": "canvas engine",
+   "why": "Gamers instinctively track closing QTE rings to verify the outcome, directly halting our catastrophic 3-6 second retention plunge where 30% to 57% of viewers currently swipe away.",
+   "effort": "M",
+   "test": "Scene retention in the 3-6 second window, targeting a reduction in lost viewer share from >0.30 to <0.15.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "Render an overarching PvE Boss Health Bar across the top HUD (e.g., 'Boss: Desk Neck') that visibly takes chunk damage on each rep and shatters upon rep 10 lockout.",
+   "where": "canvas engine",
+   "why": "Gamers are culturally conditioned to stay until a boss health bar hits zero, establishing an explicit narrative objective that retains viewers through the flat 10-20 second mid-roll valley.",
+   "effort": "M",
+   "test": "Scene retention across the 10-15s and 15-20s windows, measuring whether mid-video drop-off reduces to below 5% lost per scene.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "Integrate a real-time arcade Combo Streak Multiplier in the upper canvas that scales from 1x to 10x with escalating color tiers synchronized to the phonk turnaround tempo.",
+   "where": "canvas engine",
+   "why": "Rhythm-game feedback loops leverage loss aversion and streak preservation psychology, discouraging viewers from abandoning the video before securing the max combo bonus.",
+   "effort": "S",
+   "test": "Average percentage viewed (avg_pct) across published Shorts, aiming to lift channel baseline from ~46%-48% to over 60%.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "End the Quest Complete card with an official Server Rank Benchmark challenge asking viewers to comment their current continuous PR to be assigned Bronze, Gold, or Diamond rank tier.",
+   "where": "writer",
+   "why": "Competitive gamers readily flex or benchmark their skill tier against public server standards, converting zero-comment lurkers into participants without using spammy engagement bait.",
+   "effort": "S",
+   "test": "Comments per 1,000 views, targeting a shift from our current 0.0 baseline toward the rival benchmark of 0.2 to 0.5 comments per 1k.",
+   "day": "2026-12-16",
+   "status": "new"
+  },
+  {
+   "idea": "Display an animated RPG Skill Tree constellation in the final 1.5 seconds that illuminates today's node and draws a pulsing electric branch to tomorrow's locked movement node.",
+   "where": "canvas engine",
+   "why": "MMO and ARPG players are driven by completionist skill-tree progression, reframing standalone exercise Shorts into an episodic upgrade journey that incentivizes subscribing.",
+   "effort": "M",
+   "test": "Subscribers gained per 1,000 views, benchmarking whether visual skill branches lift channel subscription conversion above 0.",
+   "day": "2026-12-16",
+   "status": "new"
   }
  ]
 }
