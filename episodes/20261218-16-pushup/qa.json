@@ -1,0 +1,153 @@
+{
+ "episode": "20261218-16-pushup",
+ "passed": true,
+ "checks": [
+  {
+   "name": "format 1080x1920 h264 yuv420p",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 24.7}",
+   "block": true
+  },
+  {
+   "name": "30 fps",
+   "ok": true,
+   "detail": "30.0",
+   "block": true
+  },
+  {
+   "name": "duration 12-60 s and matches spec",
+   "ok": true,
+   "detail": "24.70s vs 24.71",
+   "block": true
+  },
+  {
+   "name": "audio aac 48 kHz stereo",
+   "ok": true,
+   "detail": "{'vcodec': 'h264', 'pix': 'yuv420p', 'w': 1080, 'h': 1920, 'fps': 30.0, 'acodec': 'aac', 'ar': 48000, 'ach': 'stereo', 'dur': 24.7}",
+   "block": true
+  },
+  {
+   "name": "file under 60 MB",
+   "ok": true,
+   "detail": "14.6 MB",
+   "block": true
+  },
+  {
+   "name": "loudness -14 LUFS +/-1.5",
+   "ok": true,
+   "detail": "-14.0 LUFS",
+   "block": true
+  },
+  {
+   "name": "peak under -0.5 dBFS",
+   "ok": true,
+   "detail": "-1.06 dBFS",
+   "block": true
+  },
+  {
+   "name": "no silence over 1 s",
+   "ok": true,
+   "detail": "longest 0.0s",
+   "block": true
+  },
+  {
+   "name": "no black frames",
+   "ok": true,
+   "detail": "min mean luminance 20.1",
+   "block": true
+  },
+  {
+   "name": "no frozen stretch over 2 s",
+   "ok": true,
+   "detail": "longest still 0.50s",
+   "block": true
+  },
+  {
+   "name": "frame 0 is the thumbnail (busy, bright)",
+   "ok": true,
+   "detail": "std 49, mean 75",
+   "block": true
+  },
+  {
+   "name": "thumbnail 1080x1920 under 2 MB",
+   "ok": true,
+   "detail": "(1080, 1920), 311 kB",
+   "block": true
+  },
+  {
+   "name": "text inside Shorts safe area",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "speech matches script (WER <= 12%)",
+   "ok": true,
+   "detail": "WER 9%: heard 'Can you cleanse that desk hunch, Debba?  Daily Quest 10, hit 10 clean reps.  Straight line body, elbows 45 degrees, chest down.  Scan, chest and tricep hip boxes fully engaged.  At the top of a pushup'",
+   "block": true
+  },
+  {
+   "name": "captions in sync with speech (median <= 0.25 s)",
+   "ok": true,
+   "detail": "median 0.06s over 45/51 words",
+   "block": true
+  },
+  {
+   "name": "title 20-70 chars",
+   "ok": true,
+   "detail": "42: Push-Ups at Home: Desk Hunch → LV.99 Armor",
+   "block": true
+  },
+  {
+   "name": "no banned or misleading claims",
+   "ok": true,
+   "detail": "[]",
+   "block": true
+  },
+  {
+   "name": "fact comes from the verified fact bank",
+   "ok": true,
+   "detail": "fact id pushup_load",
+   "block": true
+  },
+  {
+   "name": "AI viewer: overall >= 75, correct form, no bad glitches",
+   "ok": true,
+   "detail": "{\"hook_score\": 85, \"muscle_info_clear\": 88, \"form_correct\": true, \"form_notes\": \"Solid straight-line body alignment, good depth, and proper 45-degree elbow tucking. Neck is slightly hyperextended looking forward rather than maintaining a fully neutral spine, but overall safe and effective.\", \"glitch_severity\": 0, \"glitches\": [], \"readability\": 90, \"overall\": 87, \"fixes\": [\"Instruct keeping a neutral neck/gaze toward the floor rather than looking forward.\", \"Increase font size of the scientific citation in the 'Lore Unlocked' box for better mobile readability.\", \"Add a quick cue to squeeze glut",
+   "block": true
+  }
+ ],
+ "scenes": {
+  "duration": 24.71,
+  "marks": [
+   [
+    "hook",
+    0
+   ],
+   [
+    "quest",
+    2.6
+   ],
+   [
+    "form",
+    3.55
+   ],
+   [
+    "scan",
+    10.14
+   ],
+   [
+    "fact",
+    14.77
+   ],
+   [
+    "reps",
+    19.6
+   ],
+   [
+    "outro",
+    20.15
+   ]
+  ]
+ }
+}

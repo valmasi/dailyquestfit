@@ -1,10 +1,10 @@
-# Insights (2026-12-16T19:33 UTC)
+# Insights (2026-12-17T15:55 UTC)
 
 Written by `python -m dqf.insights` (daily run). The writer reads `writer_notes`.
 
-**Summary:** Channel traction is currently stalled due to severe feed swipe-away (engaged ratio under 25% on feed pushes) and massive viewer drop-off between seconds 3 and 6 where up to 57% of remaining viewers leave. The search-driven views show stronger completion (up to 61% average percentage viewed), indicating the core exercise advice has utility once found, but our pacing fails Shorts feed browsing behavior. Total views across all seven tracked videos remain under 200 with zero organic viewer comments.
+**Summary:** Our channel is in early testing with low view counts and low swipe-hold ratios, driven by major retention cliffs between seconds 3 to 6 and 10 to 15. The gaming mechanic concept shows promise, with the patch notes angle delivering our top performer at 465 views. Video pacing remains too slow compared to competitors, leading to viewers dropping before reaching the core exercise reps.
 
-**Vs @Workout4D:** Workout4D captures millions of views with rapid 13-19 second single-problem videos, while Daily Quest Fit is bogged down by slow 25-27 second pacing and static interstitial screens that trigger immediate swiping.  (confidence: low)
+**Vs @Workout4D:** Workout4D dominates by delivering immediate movement in rapid 13-19 second loops, whereas our 23-26 second quest graphics cause viewers to leave before the workout begins.  (confidence: low)
 
 ## Our Shorts
 
@@ -12,73 +12,94 @@ Kept 3 s = audience watch ratio at 3 s (over 100% = viewers looping back); Searc
 
 | Short | Format | s | Views | Engaged | Kept 3 s | Avg % | Search | Likes/1k | Comments/1k | Subs | Worst |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| LV.1 Push-Up → LV.99 Armor Chest | single | 25.63 | 86 | 0.247 | 105% | 48.2 | 25% | 0 | 0 | 0 | 3-6 s (-57%) |
-| 10 Push-Ups: LV.1 Rookie → LV.99 Boss | single | 25.03 | 36 | 0.229 | - | 45.8 | 26% | 0 | 0 | 0 | - |
-| Push-Ups: LV.1 Desk Slouch → LV.99 Posture | single | 24.77 | 7 | 0.5 | - | 46.3 | 100% | 0 | 0 | 0 | - |
-| 10 Push-Ups: Bronze Tier → Diamond Strength | single | 25.77 | 170 | 0.163 | 100% | 46.1 | 11% | 5.9 | 0 | 0 | 3-6 s (-30%) |
-| 10 Push Ups a Day: LV.1 Novice → LV.99 Elite | single | 26.9 | 40 | 0.359 | 108% | 61.1 | 100% | 0 | 0 | 0 | 10-15 s (-38%) |
-| Push-Up Form: LV.1 Glitch → LV.99 Power | single | 22.7 | 63 | - | - | - | - | 0 | 0 | 0 | - |
-| 10 Push-Ups at Home: Slouch Debuff → LV.99 | single | 23.13 | 37 | - | - | - | - | 0 | 0 | 0 | - |
+| LV.1 Push-Up → LV.99 Armor Chest | single | 25.63 | 87 | 0.247 | 105% | 48.2 | 25% | 0 | 0 | 0 | 3-6 s (-57%) |
+| 10 Push-Ups: LV.1 Rookie → LV.99 Boss | single | 25.03 | 37 | 0.25 | - | 44.1 | 25% | 0 | 0 | 0 | - |
+| Push-Ups: LV.1 Desk Slouch → LV.99 Posture | single | 24.77 | 8 | 0.571 | - | 57.6 | 86% | 0 | 0 | 0 | - |
+| 10 Push-Ups: Bronze Tier → Diamond Strength | single | 25.77 | 171 | 0.159 | 100% | 44 | 11% | 5.8 | 0 | 0 | 3-6 s (-30%) |
+| 10 Push Ups a Day: LV.1 Novice → LV.99 Elite | single | 26.9 | 41 | 0.325 | 108% | 61.6 | 100% | 0 | 0 | 0 | 10-15 s (-38%) |
+| Push-Up Form: LV.1 Glitch → LV.99 Power | single | 22.7 | 63 | 0.343 | 117% | 66.1 | 40% | 0 | 0 | 0 | 10-15 s (-33%) |
+| 10 Push-Ups at Home: Slouch Debuff → LV.99 | single | 23.13 | 51 | 1 | - | 49 | 0% | 0 | 0 | 0 | - |
+| Push-Up Form Patch 1.08: Hitbox Fix → LV.99 | single | 23.23 | 465 | - | - | - | - | 0 | 0 | 0 | - |
 
 ## @Workout4D benchmark
 
-4,880,000 subscribers, 3877 videos. Median of their Shorts among the last 50 uploads (33 of 50): 3,939 views, 27.1 likes/1k, 19 s long.
+4,880,000 subscribers, 3879 videos. Median of their Shorts among the last 50 uploads (33 of 50): 3,693 views, 24.6 likes/1k, 19 s long.
 
 | Top titles | Views | Likes/1k | s |
 |---|---|---|---|
-| This Bed Workout Destroys Hanging Belly Fat - Waist Snatch | 16,266 | 12.7 | 13 |
-| Flatter Belly Under Your Sweater | 12,793 | 22.6 | 19 |
-| Back Rolls Smooth Out Before You Get Up | 10,566 | 22.8 | 19 |
-| Saggy Upper Arms Tighten With Bottles | 10,262 | 20.0 | 19 |
-| The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck | 9,559 | 15.3 | 13 |
-| Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags | 9,466 | 41.0 | 62 |
-| Heavy Thighs Slim Down Lying Flat | 8,718 | 20.4 | 19 |
-| Face Fat Melts Into A V Shape | 8,519 | 14.8 | 19 |
-| Flatten Cortisol Belly & Melt Stress 12-Min Yoga Reset For Women | 7,962 | 18.5 | 13 |
-| Eliminate 5 Stubborn Trouble Areas At Once 20-Min Standing Full Body Reset | 7,471 | 20.5 | 13 |
+| This Bed Workout Destroys Hanging Belly Fat - Waist Snatch | 16,309 | 12.6 | 13 |
+| Flatter Belly Under Your Sweater | 12,809 | 22.6 | 19 |
+| Back Rolls Smooth Out Before You Get Up | 10,576 | 22.8 | 19 |
+| Saggy Upper Arms Tighten With Bottles | 10,269 | 20.1 | 19 |
+| The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck | 9,568 | 15.3 | 13 |
+| Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags | 9,510 | 41.0 | 62 |
+| Heavy Thighs Slim Down Lying Flat | 8,728 | 20.4 | 19 |
+| Face Fat Melts Into A V Shape | 8,529 | 14.8 | 19 |
+| Flatten Cortisol Belly & Melt Stress 12-Min Yoga Reset For Women | 7,973 | 18.4 | 13 |
+| Eliminate 5 Stubborn Trouble Areas At Once 20-Min Standing Full Body Reset | 7,484 | 20.4 | 13 |
+
+## Search terms that found us
+
+What viewers typed into YouTube search before watching one of our Shorts (all Shorts, top 25; YouTube hides rare terms). The ones that name today's exercise and pass seo.usable() go FIRST in the writer's search phrases.
+
+| Search term | Views |
+|---|---|
+| gods of pushups gameplay | 15 |
+| cocomelon | 4 |
+| 10 push ups | 2 |
+| how to increase your push ups | 2 |
+| na mira | 2 |
+| push up arena gameplay | 2 |
+| anime cute moments | 1 |
+| best training packs for diamond to champ | 1 |
+| boy and girl love in house bad | 1 |
+| diy push up board build | 1 |
+| push duel | 1 |
+| push up asmr | 1 |
+| ufc | 1 |
 
 ## Hook experiments (engaged share = viewed vs swiped away)
 
 | Hook pattern | Shorts scored | Engaged share |
 |---|---|---|
+| open_loop | 1 | 0.343 |
 | question | 0 | - |
 | mistake | 0 | - |
-| open_loop | 0 | - |
 | stake | 0 | - |
 | dare | 0 | - |
 
 ## Writer notes (applied automatically)
 
-- State the exact exercise and mechanical problem within the first 1.5 seconds instead of generic level-up proclamations.
-- Eliminate separate narrative introductions; start narration directly on rep one movement cues.
-- Incorporate specific gaming mechanics directly into cues (e.g., 'Debuff: flared elbows; Patch: tuck to 45 degrees').
-- Add a direct comment trigger tied to gamer identity, such as 'Drop your current push-up level in the comments', to start engagement signals.
-- Keep total script word count under 50 words to bring overall video length under 18 seconds.
+- Script entire Shorts to finish under 18 seconds total to match high-retention competitor runtimes.
+- Write hooks that state the specific movement fix immediately rather than generic tier names.
+- Integrate gaming mechanic phrasing like 'Patch Notes', 'Debuff', and 'Hitbox Fix' directly into the dialogue.
+- Deliver form cues strictly while movement is occurring on screen rather than during static intro frames.
+- Add a clear, achievable comment challenge like 'Drop your current push-up PB below' to kickstart viewer engagement.
 
 ## Scene fixes (for the weekly improvement pass)
 
-- quest scene (1.5-3 s / 3-6 s): Remove full-screen static quest card graphics; overlay HUD quest text directly onto live exercise motion to prevent the 30-57% viewer drop.
-- hook scene (0-1.5 s): Replace static title banners with a split-screen visual comparison of incorrect form vs. correct form.
-- fact/scan scene (10-15 s): Cap lore or anatomy breakdowns to a 1.5-second HUD overlay rather than pausing the physical demonstration.
-- outro scene (20 s-end): Cut the end card to under 1.5 seconds or design a seamless visual loop back to rep one to stop final 15-23% drops.
+- quest: Eliminate the standalone static quest card at 3-6s where up to 57% of viewers drop off, overlaying quest goals directly onto the active movement instead.
+- fact: Cut the standalone lore card scene at 10-15s completely, moving all tips into continuous voiceover during active reps.
+- scan: Replace the static muscle scan graphic with real-time glowing muscle highlights over the performing athlete.
+- outro: Shorten the quest complete screen at 20s-end to under 1.5 seconds to build a seamless replay loop.
 
 ## Title patterns
 
-- Push-Up Form: LV.1 [Mistake] → LV.99 [Fix]
-- 10 Push-Ups at Home: Cleanse the [Gamer Debuff]
-- [Exercise] Patch Notes: Fix [Common Error] Fast
-- LV.1 to LV.99 [Exercise]: The Form Upgrade Guide
+- Push-Up Form Patch [Version]: [Body Part] Hitbox Fix
+- 10 Push-Ups: [Gamer Slouch Debuff] → LV.99 Posture
+- [Exercise] Debuff: [Common Mistake] Cleanse
+- 10 [Exercise] a Day: LV.1 [Rookie] → LV.99 [Rank]
 
 ## Lean into
 
-- Gamer debuff and posture correction angles (desk slouch, wrist/shoulder mobility)
-- Fast video pacing targeting 15-19 seconds total runtime
-- Direct exercise naming for high-intent search discovery
-- In-motion HUD graphics rather than static transition cards
+- Patch notes and hitbox form corrections
+- Headband visual look
+- Single-exercise technique breakdowns
+- Debuff cleanse framing for desk posture
 
 ## Stop doing
 
-- Full-screen static quest and lore screens that halt workout momentum
-- 25+ second video runtimes before retention stabilizes
-- Abstract rank branding without an explicit physical fix in the title
-- Releasing exclusively at 16:00 UTC without testing competitor peak windows
+- Static graphic scenes that halt physical exercise movement
+- Video runtimes exceeding 20 seconds
+- Rank names like Diamond Tier that attract non-fitness gaming search queries
+- Prolonged outro screens that cause late-stage audience drop-off

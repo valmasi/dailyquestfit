@@ -732,6 +732,51 @@
    "day": "2026-12-17",
    "status": "done",
    "note": "Claude improvement task (cloud, own idea; overhaul freeze allows insights/tests only). pytest 44 passed; no render (no video change). Also rejected: the re-proposed Boss Health Bar (duplicate) and Related Video metadata (not in the YouTube API)."
+  },
+  {
+   "idea": "Add timestamped routine chapter markers to the video description for each distinct exercise move to trigger Google and YouTube Key Moments indexing in search results.",
+   "where": "seo",
+   "why": "Young gamers searching for targeted posture or mobility fixes can preview individual routine exercises directly in search results, increasing search click-through and search traffic share.",
+   "effort": "S",
+   "test": "Compare YouTube search impressions and search traffic percentage across 5 uploads with description timestamps against the historical 25% baseline.",
+   "day": "2026-12-17",
+   "status": "new"
+  },
+  {
+   "idea": "Shift the scheduled upload window from 16:00 UTC to 21:00 UTC to intersect peak evening gaming wind-down and mobile viewing hours.",
+   "where": "upload",
+   "why": "Competitor @Workout4D achieves median view spikes at 21:00 UTC, matching when gamers under 30 complete evening gaming sessions and browse short-form feeds before bed.",
+   "effort": "S",
+   "test": "Track initial 2-hour Shorts feed impressions and engaged view ratio across 5 uploads published at 21:00 UTC versus our 16:00 UTC baseline.",
+   "day": "2026-12-17",
+   "status": "new"
+  },
+  {
+   "idea": "Pin a low-friction session check-in comment prompting viewers to post their daily gaming grind time to claim their daily recovery XP.",
+   "where": "comments",
+   "why": "Gamers bond over self-deprecating grind session hours, and answering with a single digit removes friction compared to open-ended prompts, spurring the first viewer comments.",
+   "effort": "S",
+   "test": "Measure comments per 1k views and unique commenters over the next 5 Shorts to break the current channel flatline of 0.0 comments per 1k.",
+   "day": "2026-12-17",
+   "status": "new"
+  },
+  {
+   "idea": "Organize multi-move routines into distinct RPG Class Specialization playlists with dedicated keyword-rich playlist descriptions.",
+   "where": "series",
+   "why": "Gamers naturally resonate with archetypal class progression, motivating viewers to binge-watch complementary routines and boosting channel session watch time.",
+   "effort": "M",
+   "test": "Monitor YouTube Studio playlist start counts, playlist view count, and average watch time per playlist over a 14-day observation window.",
+   "day": "2026-12-17",
+   "status": "new"
+  },
+  {
+   "idea": "Build an internal analytics report correlating inbound search terms with 3-second retention and average percentage viewed to identify high-retention keyword themes.",
+   "where": "insights",
+   "why": "Channel search share fluctuates heavily from 11% to 100% across videos, so isolating queries that yield over 60% completion reveals which routine topics deliver actual viewer value.",
+   "effort": "M",
+   "test": "Identify the top 3 query clusters with above-average retention and test their inclusion in upcoming titles, measuring kept_3s and average view duration.",
+   "day": "2026-12-17",
+   "status": "new"
   }
  ]
 }

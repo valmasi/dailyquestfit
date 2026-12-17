@@ -1,0 +1,78 @@
+{
+ "id": "20261218-16-pushup",
+ "exercise": "pushup",
+ "number": 10,
+ "angle": "debuff",
+ "hook_pattern": "question",
+ "look": "shades",
+ "build": "lv99-shades",
+ "title": "Push-Ups at Home: Desk Hunch → LV.99 Armor",
+ "hook": {
+  "lines": [
+   {
+    "text": "DEBUFF: DESK HUNCH",
+    "size": 92,
+    "color": "white"
+   },
+   {
+    "text": "CLEANSED",
+    "size": 128,
+    "color": "gold"
+   }
+  ]
+ },
+ "quest": {
+  "objective": "PUSH-UPS x10",
+  "short": "PUSH-UPS",
+  "reps": 10,
+  "detail": "Cleanse Desk Hunch with 10 clean reps.",
+  "reward": "+3 STR",
+  "penalty": "Minus five agility on your next match.",
+  "rep_seconds": 1.4
+ },
+ "scan": {
+  "primary": "CHEST + TRICEPS",
+  "secondary": "anterior deltoid, serratus anterior, rectus abdominis"
+ },
+ "outro": {
+  "xp": 50,
+  "stat": "STR +3",
+  "cta": "Drop your push-up PB below!"
+ },
+ "narration": {
+  "hook": "Can you cleanse that Desk Hunch debuff?",
+  "quest": "Daily quest ten: hit ten clean reps.",
+  "form": "Straight line body. Elbows forty-five degrees. Chest down.",
+  "scan": "Scan: chest and tricep hitboxes fully engaged.",
+  "outro": "Quest complete. Subscribe for tomorrow's daily quest.",
+  "fact": "At the top of a push-up you hold up about two-thirds of your body weight."
+ },
+ "highlight": [
+  "Desk Hunch",
+  "forty-five degrees",
+  "chest",
+  "tricep"
+ ],
+ "description": "Level up your push-ups at home and cleanse the gaming posture debuff. Quest 10 is live: build your base habit and aim to push from 5 to 25 reps over 30 days. Stop if anything hurts; ask a pro if you have an injury. #shorts #pushups #homeworkout #gamers\nDaily Quest #10: a new quest every day. Subscribe so you don't miss #11.",
+ "tags": [
+  "push-ups at home",
+  "10 push ups",
+  "push-up form",
+  "how to do push-ups",
+  "push-up challenge",
+  "home workout",
+  "no equipment",
+  "gamer workout",
+  "bodyweight fitness"
+ ],
+ "first_comment": "What is your current push-up PB? Drop your high score below!",
+ "search_phrase": "push-ups at home",
+ "fact": {
+  "id": "pushup_load",
+  "lines": [
+   "At the top of a push-up you",
+   "hold up about 2/3 of your weight."
+  ],
+  "source_short": "Suprak et al., J Strength Cond Res, 2011"
+ }
+}

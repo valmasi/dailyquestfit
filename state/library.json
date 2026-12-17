@@ -4,5 +4,11 @@
   "last": "2026-12-16",
   "ok": false,
   "error": "squat: keys [0, 1, 3, 4] still wrong after 2 redraws"
+ },
+ "wall_angel": {
+  "tries": 1,
+  "last": "2026-12-17",
+  "ok": false,
+  "error": "wall_angel sprite set failed library QA (range of motion 0.0182, vision {'start_ok': False, 'end_ok': False, 'same_view': True, 'form_ok': False, 'order_ok': False, 'notes': 'In the starting position, the upper arms are sagging below shoulder level rather than horizontal at 90 degrees. Frame 2 unexp"
  }
 }

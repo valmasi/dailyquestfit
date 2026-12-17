@@ -1,0 +1,26 @@
+{
+ "rom": 0.0182,
+ "key_report": {
+  "segment_error": [
+   0.0058,
+   0.012,
+   0.0123
+  ],
+  "midness": [
+   0.0188,
+   0.0309
+  ]
+ },
+ "vision": {
+  "start_ok": false,
+  "end_ok": false,
+  "same_view": true,
+  "form_ok": false,
+  "order_ok": false,
+  "notes": "In the starting position, the upper arms are sagging below shoulder level rather than horizontal at 90 degrees. Frame 2 unexpectedly drops the elbows and clenches the hands into fists instead of sliding upward smoothly. In the final frame, the hands are cut off at the top edge and the heels lift off the ground onto the tiptoes, which is incorrect form for wall angels.",
+  "pass": false
+ },
+ "glow_frames": 25,
+ "frames": 32,
+ "ok": false
+}
