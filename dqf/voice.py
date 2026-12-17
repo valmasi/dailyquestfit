@@ -13,6 +13,8 @@ _PIPE = {}
 
 def pipe(lang="a"):
     if lang not in _PIPE:
+        import torch  # noqa: F401  fully import torch first: spaCy's entry points pull in curated-transformers, which
+        # fails with "torch.jit has no attribute script" if torch is still half-initialised (3D pilot run 2026-12-17)
         from kokoro import KPipeline
         _PIPE[lang] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
     return _PIPE[lang]
