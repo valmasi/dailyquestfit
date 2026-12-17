@@ -25,7 +25,7 @@ function q3Draw(name, seg, t, box = Q3, alpha = 1, fixed = null) {
 
 function q3Header(seg, t) {
   const d = t - seg.t0, a = easeOut(clamp(d / .25)), sl = 1 - easeOut(clamp(d / .3));
-  ctx.save(); ctx.globalAlpha = a; ctx.translate(sl * 600, 0);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(sl * 50, 0);   // a short slide: a long one leaves the safe area for a frame (pilot 2 QA)
   chip(S.header.series, W / 2 - 50, 238, { size: 34, fam: 'Orbitron', wt: 900, fill: C.gold, stroke: C.gold, align: 'center', name: 'series' });
   const title = (seg.num ? seg.num + ' ' : '') + seg.title.toUpperCase();
   text(title, W / 2 - 50, 372, { size: 112, fill: seg.badge ? (VERD[seg.badge.color] || C.white) : C.white, stroke: '#05070d', sw: 14, maxW: 860,
