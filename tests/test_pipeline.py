@@ -645,3 +645,29 @@ def test_search_terms_that_found_us_go_first(monkeypatch):
     assert I.search_terms([]) == []
     monkeypatch.setattr(I, "_report", lambda p: (_ for _ in ()).throw(RuntimeError("403 forbidden")))
     assert I.search_terms(hist) == []                                                       # never raises
+
+
+def test_brainstorm_knows_what_is_built_and_frozen(monkeypatch, tmp_path):
+    """2026-12-16 the brainstorm re-proposed the Boss HP bar built on 12-06 (it only saw the last 60 idea texts) and
+    kept proposing engine/sound ideas that the overhaul freeze forbids: 53 'new' ideas, most of them unbuildable."""
+    from dqf import insights as I
+    boss = "Add an animated Boss HP Bar at the screen header that visibly chunks down on each completed rep."
+    book = {"ideas": [{"idea": boss, "status": "done", "day": "2026-12-06", "where": "engine", "effort": "M", "test": "t"}]
+             + [{"idea": f"Backlog idea number {k} about thing{k}", "status": "new", "day": "2026-12-10", "where": "x", "effort": "S", "test": "t"} for k in range(80)]
+             + [{"idea": "Set the Shorts related video via the API", "status": "rejected", "day": "2026-12-15", "where": "seo", "effort": "S", "test": "t"}]}
+    md = "# Rules\n- a rule\n\n## OVERHAUL IN PROGRESS (owner)\nMust NOT edit engine/dqf.js.\n\n## Later\nother"
+    p = I.brainstorm_prompt(book, [], {}, 5, claude_md=md)
+    assert boss in p and "Set the Shorts related video" in p              # every built idea, however old
+    assert "Backlog idea number 79" in p and "Backlog idea number 0 " not in p
+    assert "Must NOT edit engine/dqf.js." in p and "other" not in I.freeze_note(md) and "seo, upload, comments" in p
+    plain = I.brainstorm_prompt(book, [], {}, 5, claude_md="# Rules\n")
+    assert "Owner's note" not in plain and "canvas engine" in plain
+    assert I.freeze_note("# Rules\n") == ""
+    monkeypatch.setattr(I.core, "log", lambda *a: None)
+    added = I.add_ideas(book, [{"idea": "Add an animated Boss HP Bar at the screen header that visibly chunks down on every completed rep.", "where": "engine"},
+                               {"idea": "Pin a reply under the first viewer comment that names tomorrow's quest.", "where": "comments"},
+                               {"idea": ""}], "2026-12-17")
+    assert [a["where"] for a in added] == ["comments"] and added[0]["status"] == "new" and added[0]["day"] == "2026-12-17"
+    # real re-proposals from the backlog stay below the code threshold (the prompt handles those), unrelated ideas far below
+    assert I.similar(boss, "Render an overarching PvE Boss Health Bar across the top HUD that takes chunk damage on each rep") < I.DUPE
+    assert I.similar(boss, "Pin a reply under the first viewer comment") < .2

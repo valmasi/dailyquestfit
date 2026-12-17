@@ -561,7 +561,8 @@
    "effort": "S",
    "test": "Track click-through rate on the Related Video link within YouTube Studio Analytics and measure if subs_per_1k and total channel session duration increase.",
    "day": "2026-12-15",
-   "status": "new"
+   "status": "rejected",
+   "reason": "Not doable by code: the YouTube Data API has no field for a Short's related video (YouTube Studio only). The owner can set it by hand; the series playlist (2026-12-14) already gives a one-tap path to the next quest."
   },
   {
    "idea": "Display an on-screen Guild Hall of Fame leaderboard banner during the outro rendering the top three most helpful gamer handles from yesterday quest comments.",
@@ -683,7 +684,8 @@
    "effort": "M",
    "test": "Scene retention across the 10-15s and 15-20s windows, measuring whether mid-video drop-off reduces to below 5% lost per scene.",
    "day": "2026-12-16",
-   "status": "new"
+   "status": "rejected",
+   "reason": "Duplicate: the Boss HP bar was built on 2026-12-06 (dqf/spec.py BOSSES). The brainstorm only saw the last 60 idea texts; fixed 2026-12-17 (it now sees every built idea)."
   },
   {
    "idea": "Integrate a real-time arcade Combo Streak Multiplier in the upper canvas that scales from 1x to 10x with escalating color tiers synchronized to the phonk turnaround tempo.",
@@ -720,6 +722,16 @@
    "test": "Search share and search-sourced views on Shorts written from 2026-12-17 on; how often search_phrase is a proven term.",
    "day": "2026-12-16",
    "status": "done"
+  },
+  {
+   "idea": "Brainstorm that knows what is built and buildable: it sees EVERY built idea (not the last 60 texts), the rejected ones and the backlog, drops near-verbatim repeats in code, and while CLAUDE.md has the owner's OVERHAUL IN PROGRESS freeze it asks only for ideas the improvement task may build (SEO, upload, comments, series, insights) that still work after the rebuild.",
+   "where": "insights",
+   "why": "53 of 53 'new' ideas were engine/sound/writer ideas for the old push-up format that the freeze forbids, and the 12-06 Boss HP bar was proposed again on 12-16, so every improvement task since 12-15 has had to invent its own idea.",
+   "effort": "S",
+   "test": "Share of new ideas in docs/IDEAS.md that are buildable under the freeze (where = seo/upload/comments/series/insights) and that the next improvement tasks pick from the backlog instead of their own.",
+   "day": "2026-12-17",
+   "status": "done",
+   "note": "Claude improvement task (cloud, own idea; overhaul freeze allows insights/tests only). pytest 44 passed; no render (no video change). Also rejected: the re-proposed Boss Health Bar (duplicate) and Related Video metadata (not in the YouTube API)."
   }
  ]
 }

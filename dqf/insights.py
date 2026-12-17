@@ -266,27 +266,76 @@ a verified 'lore' fact card; QUEST COMPLETE + XP bar; 'Comment DONE' CTA; spoken
 synth phonk music on the rep tempo; first comment asks a question; titles carry the exercise name + a search phrase."""
 
 
-def brainstorm(our, riv, n=5):
-    """Every day: new ways to make viewers stay, comment, share and subscribe. Ideas are kept in a backlog that the
-    daily Claude improvement task works through (docs/IDEAS.md); already-listed ideas are not repeated."""
-    S, STR, A = core.S, core.STR, core.A
-    book = core.load(IDEAS, {"ideas": []}) or {"ideas": []}
-    seen = [i["idea"] for i in book["ideas"]][-60:]
-    prompt = f"""Brainstorm {n} NEW, concrete ideas to make our Shorts more engaging (stay to the end, rewatch, comment,
-share, subscribe, follow a series). Think like a top Shorts creator for gamers and nerds under 30.
+def freeze_note(claude_md=None):
+    """The owner's 'OVERHAUL IN PROGRESS' section of CLAUDE.md (empty when there is none). While it is there the
+    improvement task may not touch the engine/writer/sound, so ideas for those can't be built and only pile up."""
+    if claude_md is None:
+        try: claude_md = (core.ROOT / "CLAUDE.md").read_text(encoding="utf8")
+        except OSError: return ""
+    m = re.search(r"^## OVERHAUL IN PROGRESS.*?(?=^## |\Z)", claude_md, re.S | re.M)
+    return m.group(0).strip() if m else ""
+
+
+_STOP = set("with that this from into each their your when then than over under across such like during after before using "
+            "which while upon them they only more most every final first last daily quest quests video short shorts viewer "
+            "viewers render display add implement screen canvas".split())
+
+
+def _words(s):
+    return {re.sub(r"(ing|ed|es|s)$", "", w) for w in re.findall(r"[a-z0-9]+", s.lower()) if len(w) > 3 and w not in _STOP}
+
+
+def similar(a, b):
+    """Share of the shorter idea's content words found in the other one (0..1)."""
+    A, B = _words(a), _words(b)
+    return len(A & B) / max(1, min(len(A), len(B)))
+
+
+DUPE = .6        # measured on the backlog 2026-12-17: real re-proposals score .31-.38, unrelated pairs up to .31, so
+                 # code only drops near-verbatim rewordings; the prompt (full built list) does the rest
+
+
+def brainstorm_prompt(book, our, riv, n=5, claude_md=None):
+    ideas = book.get("ideas", [])
+    cut = lambda i: i["idea"][:160]
+    built = [cut(i) for i in ideas if i.get("status") == "done"]                  # ALL of them: the old [-60:] window let
+    rejected = [cut(i) for i in ideas if i.get("status") == "rejected"][-20:]     # the 12-06 Boss HP bar be proposed again
+    backlog = [cut(i) for i in ideas if i.get("status") in ("new", "doing")][-40:]
+    freeze = freeze_note(claude_md)
+    scope = ("Each idea must be doable by code in our pipeline (script writer, canvas engine, sound, thumbnail, upload/SEO, comments).")
+    if freeze:
+        scope = ("RIGHT NOW the video format is being rebuilt by the owner (note below). Until that note is gone the daily improvement "
+                 "task may NOT change the canvas engine, the script writer, the sound or the sprites, so ideas for those cannot be built. "
+                 "Give ideas it CAN build and that will still work after the rebuild: search/SEO (titles' search phrases, description "
+                 "lines, tags, hashtags, captions, playlists), upload settings, the first/pinned comment and replies, the series, "
+                 "insights and measurement. Set 'where' to one of: seo, upload, comments, series, insights.\nOwner's note:\n" + freeze[:1500])
+    return f"""Brainstorm {n} NEW, concrete ideas to make our Shorts more engaging (stay to the end, rewatch, comment,
+share, subscribe, follow a series) or easier to find in YouTube search. Think like a top Shorts creator for gamers and nerds under 30.
 {FORMAT}
 Our numbers (may be empty early on): {json.dumps(our[-10:], ensure_ascii=False)[:6000]}
 Rival @Workout4D Shorts benchmark: {json.dumps({k: riv.get(k) for k in ('median_views', 'median_likes_per_1k', 'median_seconds', 'top')}, ensure_ascii=False)[:3000]}
-Already in our backlog (do not repeat or rephrase): {seen}
-Each idea must be doable by code in our pipeline (script writer, canvas engine, sound, thumbnail, upload/SEO, comments),
-honest (no fake numbers, no fat-loss claims, no engagement bait that YouTube penalises like 'like if...' spam).
-For each: idea (one sentence), where (writer/engine/sound/thumbnail/seo/upload/comments/series), why (the viewer
+Already BUILT and live (never propose these again, not reworded, not 'for another scene', not as a variant): {built}
+Rejected before: {rejected}
+Already in our backlog (do not repeat or rephrase): {backlog}
+{scope}
+Honest only: no fake numbers, no fat-loss claims, no engagement bait that YouTube penalises like 'like if...' spam.
+For each: idea (one sentence), where (writer/engine/sound/thumbnail/seo/upload/comments/series/insights), why (the viewer
 psychology), effort (S/M/L), test (how we would know it worked, with which metric)."""
-    r, _ = core.ask(core.CFG["models"]["text"], prompt, system=SYS, temperature=.9, schema=S({"ideas": A(S({
-        "idea": STR, "where": STR, "why": STR, "effort": STR, "test": STR}))}))
-    day = str(core.today())
-    for i in r.get("ideas", [])[:n]: book["ideas"].append({**i, "day": day, "status": "new"})
-    core.save(IDEAS, book)
+
+
+def add_ideas(book, ideas, day, n=5):
+    """Append new ideas, skipping near-verbatim repeats of any idea already in the book (or of each other)."""
+    added = []
+    for i in ideas[:n]:
+        if not i.get("idea"): continue
+        if any(similar(i["idea"], x["idea"]) >= DUPE for x in book["ideas"]):
+            core.log(f"  brainstorm: dropped a repeat: {i['idea'][:80]}"); continue
+        x = {**i, "day": day, "status": "new"}
+        book["ideas"].append(x); added.append(x)
+    return added
+
+
+def write_ideas_doc(book):
     L = ["# Engagement ideas backlog", "", "Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task",
          "picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.", ""]
     for st in ("new", "doing", "done", "rejected"):
@@ -296,7 +345,20 @@ psychology), effort (S/M/L), test (how we would know it worked, with which metri
         L += [f"| {i['day']} | {i['idea'].replace('|', '/')} | {i['where']} | {i['effort']} | {i['test'].replace('|', '/')} |" for i in rows[-40:]]
         L.append("")
     (core.ROOT / "docs/IDEAS.md").write_text("\n".join(L), encoding="utf8")
-    core.log(f"brainstorm: {len(r.get('ideas', []))} new engagement ideas")
+
+
+def brainstorm(our, riv, n=5):
+    """Every day: new ways to make viewers stay, comment, share and subscribe. Ideas are kept in a backlog that the
+    daily Claude improvement task works through (docs/IDEAS.md); built, rejected and listed ideas are not repeated, and
+    while the owner's format overhaul freezes the engine/writer, only ideas the task can build are asked for."""
+    S, STR, A = core.S, core.STR, core.A
+    book = core.load(IDEAS, {"ideas": []}) or {"ideas": []}
+    r, _ = core.ask(core.CFG["models"]["text"], brainstorm_prompt(book, our, riv, n), system=SYS, temperature=.9, schema=S({"ideas": A(S({
+        "idea": STR, "where": STR, "why": STR, "effort": STR, "test": STR}))}))
+    added = add_ideas(book, r.get("ideas", []), str(core.today()), n)
+    core.save(IDEAS, book)
+    write_ideas_doc(book)
+    core.log(f"brainstorm: {len(added)} new engagement ideas")
     return r
 
 
