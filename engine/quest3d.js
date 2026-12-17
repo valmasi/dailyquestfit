@@ -117,7 +117,7 @@ function q3Finale(t) {
     ctx.restore();
   });
   if (!cells.length && F.hero) {     // single-move finale: the hero keeps going big in the middle
-    q3Floor(t); q3Draw(F.hero, { t0: F.t0, speed: 1 }, t, { x: 140, y: 420, w: 720, h: 700 });
+    q3Draw(F.hero, { t0: F.t0, speed: 1 }, t, { x: 140, y: 420, w: 720, h: 700 });   // no arena floor ring here (it sat behind the subscribe pill)
   }
   const s2 = easeOut(clamp((d - .5) / .3));
   ctx.save(); ctx.globalAlpha = s2;

@@ -1,6 +1,6 @@
 {
  "title": "Queue Popped? Do These 3 Moves Before Your Match",
- "series": "DAILY QUEST · 3D",
+ "series": "DAILY QUEST \u00b7 3D",
  "voice": "am_michael",
  "hook": {
   "lines": [
@@ -20,8 +20,8 @@
    "stand_lv99": "/assets/clips/hook_lv99.png"
   },
   "progress": {
-   "start": 1,
-   "goal": 3,
+   "start": 2,
+   "goal": 5,
    "unit": "ROUNDS",
    "days": 30,
    "minutes": 2
@@ -53,7 +53,7 @@
    "clip": "jumping_jack",
    "num": "#1",
    "title": "Jumping Jacks",
-   "sub": "SHOULDERS · CALVES",
+   "sub": "SHOULDERS \u00b7 CALVES",
    "chips": [
     "30 SEC",
     "x3 SETS"
@@ -78,7 +78,7 @@
    "clip": "squat",
    "num": "#2",
    "title": "Squats",
-   "sub": "QUADS · GLUTES",
+   "sub": "QUADS \u00b7 GLUTES",
    "chips": [
     "10 REPS",
     "x3 SETS"
@@ -121,23 +121,23 @@
  ],
  "finale": {
   "title": "FULL QUEST",
-  "line": "3 MOVES · 2 MIN",
+  "line": "3 MOVES \u00b7 2 MIN",
   "save": "SAVE IT FOR YOUR NEXT QUEUE",
   "cells": [
    {
     "clip": "jumping_jack",
     "label": "1. JACKS",
-    "note": "30 SEC · x3"
+    "note": "30 SEC \u00b7 x3"
    },
    {
     "clip": "squat",
     "label": "2. SQUATS",
-    "note": "10 REPS · x3"
+    "note": "10 REPS \u00b7 x3"
    },
    {
     "clip": "calf_raise",
     "label": "3. CALF RAISES",
-    "note": "15 REPS · x3"
+    "note": "15 REPS \u00b7 x3"
    }
   ],
   "say": "Save it for your next queue, and subscribe for a new quest every day."
