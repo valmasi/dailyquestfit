@@ -7,6 +7,8 @@ Every run:
               viewed, likes/comments/shares per 1k views, subscribers gained, traffic sources (Shorts feed, search,
               browse...), and the RETENTION CURVE mapped onto our own timeline (hook, quest card, form, scan, fact,
               outro), so a drop is pinned to the scene that caused it;
+  search      per Short: the search terms that found it vs the phrase we aimed it at (target_hit), and each term's
+              avg % viewed (term_themes), so we learn which searches bring viewers who stay;
   benchmark   @Workout4D's last 50 uploads (public numbers only): views, like and comment rates, length, titles,
               upload hour, and their top 10 titles;
   analysis    Gemini compares the two and returns concrete changes: writer_notes (fed into every new script),
@@ -193,7 +195,7 @@ def ours(hist):
                      "likes_per_1k": k(s.get("likeCount", 0)), "comments_per_1k": k(n_com) if n_com is not None else None,
                      "viewer_comments": n_com, "commenters": n_who, "shares_per_1k": k(a.get("shares", 0)),
                      "subs": a.get("subscribersGained", 0), "hook": " / ".join(l["text"] for l in ep.get("hook", {}).get("lines", [])),
-                     "sources": srcs,
+                     "sources": srcs, "search_phrase": ep.get("search_phrase"),
                      "retention": retention(v, ep, None, qa=qa, rows=curve) if curve else None})
     return rows
 
@@ -215,6 +217,56 @@ def search_terms(hist, n=25):
         t = " ".join(str(r.get("insightTrafficSourceDetail") or "").lower().split())
         if t: out[t] = out.get(t, 0) + int(r.get("views") or 0)
     return [{"term": t, "views": v} for t, v in sorted(out.items(), key=lambda kv: -kv[1])]
+
+
+def _norm(s):
+    """'Push-Ups at home' == 'push ups at home' == 'pushup at home' -> 'pushupathome' (plural s dropped per word)."""
+    return "".join(re.sub(r"(?<=[a-z]{2})s$", "", w) for w in re.findall(r"[a-z0-9]+", str(s or "").lower()))
+
+
+def target_hit(phrase, terms):
+    """True when a search term that brought viewers to the Short contains the phrase we aimed it at (its description's
+    first line / title search phrase), None when the Short had no search terms to judge by."""
+    k = _norm(phrase)
+    if not terms or not k: return None                # nothing to judge by, or the Short was not aimed at a phrase
+    return any(k in _norm(t["term"]) for t in terms)
+
+
+def search_by_short(rows, n=10):
+    """For every Short that got YouTube search views: the terms that brought them (one Analytics request per Short,
+    top n) and whether its targeted search_phrase was one of them. The channel-wide list (search_terms) cannot say which
+    Short a term found or whether the viewers it brought kept watching; this can. Adds 'search_terms' and 'target_hit'
+    to each row in place; never raises."""
+    for x in rows:
+        if not (x.get("sources") or {}).get("YT_SEARCH"): continue
+        try:
+            got = _report(dict(startDate=x["published"][:10], endDate=str(dt.date.today()), metrics="views", dimensions="insightTrafficSourceDetail",
+                               filters=f"video=={x['video']};insightTrafficSourceType==YT_SEARCH", sort="-views", maxResults=n))
+        except RuntimeError as e:
+            core.log(f"  search terms for {x['video']} unavailable: {str(e)[:120]}"); continue
+        terms = {}
+        for r in got:
+            t = " ".join(str(r.get("insightTrafficSourceDetail") or "").lower().split())
+            if t: terms[t] = terms.get(t, 0) + int(r.get("views") or 0)
+        x["search_terms"] = [{"term": t, "views": v} for t, v in sorted(terms.items(), key=lambda kv: -kv[1])]
+        x["target_hit"] = target_hit(x.get("search_phrase"), x["search_terms"])
+    return rows
+
+
+def term_themes(rows, n=15):
+    """Search terms across our Shorts with the average % viewed of the Shorts they brought viewers to (weighted by the
+    term's views on each Short): the terms whose viewers stay are the phrases worth ranking for again."""
+    agg = {}
+    for x in rows:
+        for t in x.get("search_terms") or []:
+            a = agg.setdefault(t["term"], {"term": t["term"], "views": 0, "shorts": 0, "_w": 0, "_p": 0.0})
+            a["views"] += t["views"]; a["shorts"] += 1
+            if x.get("avg_pct") is not None: a["_w"] += t["views"]; a["_p"] += t["views"] * x["avg_pct"]
+    out = []
+    for a in sorted(agg.values(), key=lambda a: (-a["views"], a["term"]))[:n]:
+        w, p = a.pop("_w"), a.pop("_p")
+        out.append({**a, "avg_pct": round(p / w, 1) if w else None})
+    return out
 
 
 SYS = """You are the growth analyst for "Daily Quest Fit", a YouTube Shorts channel: home workouts as video-game quests
@@ -240,6 +292,9 @@ Rival {RIVAL} (public data, their Shorts among the last 50 uploads, top 10 shown
 What viewers typed into YouTube search before watching us (all our Shorts, views; searches for a video game, gear or
 unrelated topics are wrong-intent viewers: never suggest using another game's or product's name):
 {json.dumps(list(terms)[:25], ensure_ascii=False)}
+Per Short, each row above also has search_phrase (the phrase we aimed it at), search_terms (what actually found it) and
+target_hit (did the aimed phrase bring viewers). Search terms with the avg % viewed of the Shorts they found:
+{json.dumps(term_themes(our), ensure_ascii=False)}
 
 Our Shorts so far: {len([e for e in hist if e.get('status') == 'scheduled'])} scheduled/published. Our scenes in order:
 hook (thumbnail frame + spoken hook, first ~1.5 s), quest (quest card), form (reps start, form cues), scan (muscle scan),
@@ -369,6 +424,7 @@ def run(hist=None):
     except RuntimeError as e: riv = {}; core.log(f"  rival numbers unavailable: {str(e)[:160]}")
     our = ours(hist)
     if not our and not riv: return None
+    search_by_short(our)
     terms = search_terms(hist) if our else []
     r = analyse(our, riv, hist, terms) if our else {"summary": "No published Shorts yet: benchmark only.", "writer_notes": [], "confidence": "low"}
     out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "ours": our, "rival": riv, "search_terms": terms, **r}
@@ -392,6 +448,26 @@ def _row(x):
     return (f"| {(x.get('title') or '').replace('|', '/')} | {x.get('format') or 'single'} | {f(x.get('seconds'))} | {x.get('views', 0)} | "
             f"{f(x.get('engaged_ratio'))} | {f(x.get('kept_3s'), True)} | {f(x.get('avg_pct'))} | {f(x.get('search_share'), True)} | "
             f"{f(x.get('likes_per_1k'))} | {f(x.get('comments_per_1k'))} | {x.get('subs', 0)} | {_worst(x.get('retention'))} |")
+
+
+def search_docs(rows):
+    """'Search: aimed vs found' per Short + term themes with the % viewed they brought, for docs/INSIGHTS.md."""
+    got = [x for x in rows if x.get("search_terms") is not None]
+    if not got: return []
+    c = lambda s: str(s or "-").replace("|", "/")
+    L = ["## Search: aimed vs found", "",
+         "Per Short: the phrase we aimed it at (description line 1), whether a search with that phrase brought viewers, and the "
+         "terms that did (views). Term themes: avg % viewed of the Shorts each term brought viewers to (weighted by its views).", "",
+         "| Short | Aimed at | Hit | Search views | Terms that found it |", "|---|---|---|---|---|"]
+    for x in got[-15:]:
+        hit = {True: "yes", False: "no", None: "-"}[x.get("target_hit")]
+        terms = ", ".join(f"{t['term']} ({t['views']})" for t in x["search_terms"][:5]) or "hidden (rare terms)"
+        L.append(f"| {c(x.get('title'))} | {c(x.get('search_phrase'))} | {hit} | {(x.get('sources') or {}).get('YT_SEARCH', 0)} | {c(terms)} |")
+    th = term_themes(rows)
+    if th:
+        L += ["", "| Term | Views | Shorts | Avg % viewed |", "|---|---|---|---|"]
+        L += [f"| {c(t['term'])} | {t['views']} | {t['shorts']} | {'-' if t['avg_pct'] is None else t['avg_pct']} |" for t in th]
+    return L + [""]
 
 
 def _write_docs(o):
@@ -420,6 +496,7 @@ def _write_docs(o):
             L += ["| Search term | Views |", "|---|---|"] + [f"| {t['term'].replace('|', '/')} | {t['views']} |" for t in o["search_terms"]]
         else: L.append("None reported yet.")
         L.append("")
+        L += search_docs(o["ours"])
     try:
         from . import learn; L += learn.hook_table()
     except Exception as e: core.log(f"  hook table skipped: {str(e)[:120]}")

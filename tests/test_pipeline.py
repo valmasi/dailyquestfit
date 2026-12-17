@@ -647,6 +647,35 @@ def test_search_terms_that_found_us_go_first(monkeypatch):
     assert I.search_terms(hist) == []                                                       # never raises
 
 
+def test_search_aimed_vs_found_per_short(monkeypatch):
+    """2026-12-17: we only had channel-wide search terms, so we could not tell whether a Short's aimed search phrase
+    ever brought viewers, nor which terms bring viewers who keep watching."""
+    from dqf import insights as I
+    assert I._norm("Push-Ups at Home") == I._norm("push ups at home") == I._norm("pushup at home") == "pushupathome"
+    assert I.target_hit("push-ups at home", [{"term": "push ups at home for beginners", "views": 3}]) is True
+    assert I.target_hit("push-up form", [{"term": "10 push ups", "views": 2}]) is False
+    assert I.target_hit("push-up form", []) is None and I.target_hit("", [{"term": "x", "views": 1}]) is None
+    seen = []
+    def report(params):
+        seen.append(params)
+        if "v2" in params["filters"]: raise RuntimeError("quota")
+        return [{"insightTrafficSourceDetail": "Push Up  Form", "views": 4}, {"insightTrafficSourceDetail": "10 push ups", "views": 2}]
+    monkeypatch.setattr(I, "_report", report)
+    rows = [{"video": "v1", "published": "2026-12-10T16:00:00Z", "title": "A", "search_phrase": "push-up form", "avg_pct": 60.0, "sources": {"YT_SEARCH": 6}},
+            {"video": "v2", "published": "2026-12-11T16:00:00Z", "title": "B", "search_phrase": "x", "avg_pct": 40.0, "sources": {"YT_SEARCH": 2}},
+            {"video": "v3", "published": "2026-12-12T16:00:00Z", "title": "C", "search_phrase": "y", "avg_pct": 30.0, "sources": {"SHORTS": 9}}]
+    I.search_by_short(rows)
+    assert len(seen) == 2 and seen[0]["filters"] == "video==v1;insightTrafficSourceType==YT_SEARCH" and seen[0]["startDate"] == "2026-12-10"
+    assert rows[0]["search_terms"][0] == {"term": "push up form", "views": 4} and rows[0]["target_hit"] is True
+    assert "search_terms" not in rows[1] and "search_terms" not in rows[2]          # failed request / no search views: skipped
+    rows[1].update(search_terms=[{"term": "10 push ups", "views": 2}], target_hit=False)
+    th = {t["term"]: t for t in I.term_themes(rows)}
+    assert th["10 push ups"] == {"term": "10 push ups", "views": 4, "shorts": 2, "avg_pct": 50.0}   # (2*60 + 2*40) / 4
+    doc = "\n".join(I.search_docs(rows))
+    assert "## Search: aimed vs found" in doc and "| A | push-up form | yes | 6 | push up form (4), 10 push ups (2) |" in doc
+    assert I.search_docs([{"title": "Z"}]) == []
+
+
 def test_brainstorm_knows_what_is_built_and_frozen(monkeypatch, tmp_path):
     """2026-12-16 the brainstorm re-proposed the Boss HP bar built on 12-06 (it only saw the last 60 idea texts) and
     kept proposing engine/sound ideas that the overhaul freeze forbids: 53 'new' ideas, most of them unbuildable."""

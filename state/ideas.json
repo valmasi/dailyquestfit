@@ -740,7 +740,8 @@
    "effort": "S",
    "test": "Compare YouTube search impressions and search traffic percentage across 5 uploads with description timestamps against the historical 25% baseline.",
    "day": "2026-12-17",
-   "status": "new"
+   "status": "rejected",
+   "reason": "YouTube chapters need 3+ chapters of 10+ s each starting at 0:00; an ~18 s Short cannot have them."
   },
   {
    "idea": "Shift the scheduled upload window from 16:00 UTC to 21:00 UTC to intersect peak evening gaming wind-down and mobile viewing hours.",
@@ -776,7 +777,8 @@
    "effort": "M",
    "test": "Identify the top 3 query clusters with above-average retention and test their inclusion in upcoming titles, measuring kept_3s and average view duration.",
    "day": "2026-12-17",
-   "status": "new"
+   "status": "done",
+   "done": "2026-12-17: per-Short search terms + aimed vs found + term avg % viewed (dqf.insights.search_by_short/term_themes)"
   }
  ]
 }
