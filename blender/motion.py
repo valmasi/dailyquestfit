@@ -241,8 +241,8 @@ def _pu_setup():
     for _ in range(3):
         top = bisect(lambda b: (shoulder(b) - W).length - 0.975 * (UA + FA), 1, 60)
         fe = lambda b: (shoulder(b) - W).length - dmax                               # elbow limit 125 deg
-        bot_e = bisect(fe, 0, top) if fe(0) < 0 else 0.0
-        bot = max(bot_e, bisect(lambda b: low_z(Q(X, 90 - b), pivot(b)) - floor_z - CHEST_GAP, 0, top))
+        bot_e = bisect(fe, -20, top) if fe(-20) < 0 else -20.0
+        bot = max(bot_e, bisect(lambda b: low_z(Q(X, 90 - b), pivot(b)) - floor_z - CHEST_GAP, -20, top))
         W.y = shoulder((top + bot) / 2).y + 0.02 * S
     y0, _, z1 = trunk_box(Q(X, 90 - top), pivot(top)); toe = fpos + turn(qf, TOE0 - FIK0)
     return dict(qf=qf, fpos=fpos, pivot=pivot, shoulder=shoulder, W=W, top=top, bot=bot,
@@ -268,7 +268,7 @@ def _gb_setup():
     def qt(a): return Q(X, -(90 + a))
     sh_y0 = turn(qt(0), SH0 - P_T).y
     def pivot(a):
-        q = qt(a); pv = Vector((P_T.x, sh_y0 - turn(q, SH0 - P_T).y, 0)); pv.z = floor_z - (low_z(q, pv) - pv.z)
+        q = qt(a); pv = Vector((P_T.x, sh_y0 - turn(q, SH0 - P_T).y, 0)); pv.z = floor_z + 0.012 - (low_z(q, pv) - pv.z)
         return pv
     def knee_ankle(a):
         q = qt(a); pv = pivot(a); hip = pv + turn(q, TH0 - P_T); sh = pv + turn(q, SH0 - P_T)
@@ -319,6 +319,8 @@ def split_pose(t):
     rot_local("foot_heel_ik.R", (1, 0, 0), HEEL_SIGN * BACK_ROLL)
     arms(abd=34, flex=-12, elbow=100)
     return {"quads": p, "glutes": 0.9 * p, "_xray": 0.0}
+if opt("calf_rise") is None:
+    CALF_RISE = (turn(Q(X, 30), ANK0 - BALL0).z - (ANK0 - BALL0).z) * 0.97 / S
 log["new_moves_geometry"] = {"push_up": {"top_deg": round(PU["top"], 1), "bottom_deg": round(PU["bot"], 1),
                                          "chest_clear_cm": round(PU["clear"] * 100, 1)},
                              "glute_bridge": {"top_deg": round(GB["top"], 1)},
@@ -507,10 +509,10 @@ def framing(name):
         return V / (2 * math.tan(VFOV / 2)), floor_z - 0.06 * FIG + V / 2, 0.0, 0.25
     y0, y1, z1 = box; yaw = math.radians(MOVES[name]["yaw"])
     Wd = ((y1 - y0) * abs(math.sin(yaw)) + 0.35 * abs(math.cos(yaw))) * 1.12
-    V = (z1 - floor_z) * 1.5 + 0.1 * FIG
-    d = max(Wd / (2 * math.tan(HFOV / 2)), V / (2 * math.tan(VFOV / 2)))
     lying = z1 - floor_z < 0.7 * FIG
-    return d, floor_z + (z1 - floor_z) * (0.42 if lying else 0.5), (y0 + y1) / 2, (0.32 * d if lying else 0.25)
+    V = (z1 - floor_z) * (1.5 if lying else 1.0) + (0.1 if lying else 0.04) * FIG
+    d = max(Wd / (2 * math.tan(HFOV / 2)), V / (2 * math.tan(VFOV / 2)))
+    return d, floor_z + (z1 - floor_z) * (0.42 if lying else 0.5) - (0 if lying else 0.02 * FIG), (y0 + y1) / 2, (0.32 * d if lying else 0.25)
 from bpy_extras.object_utils import world_to_camera_view
 def anchors():
     """screen positions (px in the clip frame) of the body points the Short's callouts point at; nearer side wins."""
@@ -548,6 +550,9 @@ for name in want:
     M = MOVES[name]; n = nframes[name]
     if CLIP and not any(m == name for m, _ in mine) and ck != 0: continue
     acts = new_actions(name); touched.clear()
+    bx = M.get("box")
+    shadow.location = (0, (bx[0] + bx[1]) / 2 if bx else 0.02, floor_z + 0.001)
+    shadow.scale = (0.75 if not bx else 0.55, 0.55 if not bx else max(0.55, (bx[1] - bx[0]) / 1.4 * 1.1), 1)
     for f in range(1, n + 1):
         t = (f - 1) / n
         restore(); C["set_fists"](75)
