@@ -229,6 +229,7 @@ def rep_phase(t, down=0.42, hold=0.08, up=0.30, start=0.08):
 WRIST_H = float(opt("wrist_h", "0.145")) * S
 FOOT_PITCH = 72
 CHEST_GAP = float(opt("chest_gap", "0.07"))
+ELBOW_MAX = float(opt("elbow_max", "118"))
 def _pu_setup():
     qf = Q(X, FOOT_PITCH)
     fpos = Vector((FIK0.x, 0.55 * S, 0)); fpos.z = floor_z + 0.012 - turn(qf, TOE0 - FIK0).z
@@ -237,15 +238,17 @@ def _pu_setup():
     def pivot(b): return A + turn(Q(X, 90 - b), v_rest)
     def shoulder(b): return pivot(b) + turn(Q(X, 90 - b), SH0 - P_T)
     W = Vector((SH0.x * 1.28, shoulder(20).y, floor_z + WRIST_H))
-    dmax = math.sqrt(UA * UA + FA * FA - 2 * UA * FA * math.cos(math.radians(180 - 125)))
+    def elbow(b):            # elbow flexion (deg) the 2-bone arm needs for this plank angle
+        d = (shoulder(b) - W).length
+        return 180 - math.degrees(math.acos(max(-1, min(1, (UA * UA + FA * FA - d * d) / (2 * UA * FA)))))
     for _ in range(3):
         top = bisect(lambda b: (shoulder(b) - W).length - 0.975 * (UA + FA), 1, 60)
-        fe = lambda b: (shoulder(b) - W).length - dmax                               # elbow limit 125 deg
-        bot_e = bisect(fe, -20, top) if fe(-20) < 0 else -20.0
-        bot = max(bot_e, bisect(lambda b: low_z(Q(X, 90 - b), pivot(b)) - floor_z - CHEST_GAP, -20, top))
+        bot = top              # lower from the top until the elbows reach ELBOW_MAX or the chest is CHEST_GAP off the floor
+        while bot > -20 and elbow(bot - 0.1) <= ELBOW_MAX and low_z(Q(X, 90 - bot + 0.1), pivot(bot - 0.1)) - floor_z >= CHEST_GAP:
+            bot -= 0.1
         W.y = shoulder((top + bot) / 2).y + 0.02 * S
     y0, _, z1 = trunk_box(Q(X, 90 - top), pivot(top)); toe = fpos + turn(qf, TOE0 - FIK0)
-    return dict(qf=qf, fpos=fpos, pivot=pivot, shoulder=shoulder, W=W, top=top, bot=bot,
+    return dict(qf=qf, fpos=fpos, pivot=pivot, shoulder=shoulder, W=W, top=top, bot=bot, elbow_bot=elbow(bot),
                 clear=low_z(Q(X, 90 - bot), pivot(bot)) - floor_z, box=(y0, toe.y + 0.04, z1))
 PU = _pu_setup()
 HD0 = (rp("ORG-hand.L", "tail") - rp("ORG-hand.L")).normalized()
@@ -253,6 +256,7 @@ def pushup_pose(t):
     p = rep_phase(t); b = PU["top"] + (PU["bot"] - PU["top"]) * p
     qt = Q(X, 90 - b); piv = PU["pivot"](b)
     place("torso", piv, qt)
+    rot("neck", Q(X, -16)); rot("head", Q(X, -6))          # neutral neck: head in line with the body, eyes to the floor
     for s, sg in (("L", 1), ("R", -1)):
         place(f"foot_ik.{s}", Vector((PU["fpos"].x * sg, PU["fpos"].y, PU["fpos"].z)), PU["qf"])
         setp(f"upper_arm_parent.{s}", "IK_FK", 0.0); setp(f"upper_arm_parent.{s}", "pole_vector", 1.0)
@@ -321,7 +325,7 @@ def split_pose(t):
     return {"quads": p, "glutes": 0.9 * p, "_xray": 0.0}
 if opt("calf_rise") is None:
     CALF_RISE = (turn(Q(X, 30), ANK0 - BALL0).z - (ANK0 - BALL0).z) * 0.97 / S
-log["new_moves_geometry"] = {"push_up": {"top_deg": round(PU["top"], 1), "bottom_deg": round(PU["bot"], 1),
+log["new_moves_geometry"] = {"push_up": {"top_deg": round(PU["top"], 1), "bottom_deg": round(PU["bot"], 1), "elbow_bot": round(PU["elbow_bot"], 1),
                                          "chest_clear_cm": round(PU["clear"] * 100, 1)},
                              "glute_bridge": {"top_deg": round(GB["top"], 1)},
                              "split_squat": {"hip_drop_cm": round((SS["zt"] - SS["zb"]) * 100, 1)},
@@ -342,7 +346,7 @@ MOVES = {
     "squat_heels_up":   dict(seconds=3.2, fn=lambda t: squat_pose(squat_phase(t), "heels_up"), yaw=70, fault="heels_up"),
     "squat_back_round": dict(seconds=3.2, fn=lambda t: squat_pose(squat_phase(t), "back_round"), yaw=85, fault="back_round"),
     "jumping_jack":     dict(seconds=1.6, fn=jj_pose, yaw=15, fault=None),
-    "calf_raise":       dict(seconds=2.6, fn=calf_pose, yaw=60, fault=None),
+    "calf_raise":       dict(seconds=2.6, fn=calf_pose, yaw=84, fault=None),       # side-on: the heel lift reads
     # slow motion: the same phase function over a 2.5x longer loop (keyed on every frame, so it stays smooth)
     "squat_slow":       dict(seconds=8.0, fn=lambda t: squat_pose(squat_phase(t)), yaw=40, fault=None),
     # 2026-12-18 new moves: box = (min y, max y, max z) of the move for the camera (floor moves are framed sideways)
@@ -369,6 +373,7 @@ def measure():
         m[f"knee_in.{s}"] = (ankle.x - knee.x) * sg            # + = knee inside the ankle line (valgus)
         m[f"ankle_z.{s}"] = ankle.z
         m[f"toe.{s}"] = tuple(P(f"ORG-toe.{s}", "tail"))
+        tv = P(f"ORG-toe.{s}", "tail") - P(f"ORG-toe.{s}"); m[f"toe_pitch.{s}"] = math.degrees(math.asin(max(-1, min(1, -tv.z / max(tv.length, 1e-6)))))
         m[f"elbow_flex.{s}"] = ang(P(f"ORG-upper_arm.{s}", "tail") - P(f"ORG-upper_arm.{s}"), P(f"ORG-forearm.{s}", "tail") - P(f"ORG-forearm.{s}"))
     m["spine_bend"] = ang(P("ORG-spine.001", "tail") - P("ORG-spine"), P("ORG-spine.003", "tail") - P("ORG-spine.002"))
     v = {}
@@ -434,7 +439,9 @@ def qa(name, frames, fault):
         if fault is None:
             checks["trunk parallel to shins (+-15)"] = abs(bot["trunk_lean"] - bot["shin_angle.L"]) <= 15
     if name.startswith("calf_raise"):
+        res["toe_pitch_change"] = round(max(abs(r["toe_pitch.L"] - r0["toe_pitch.L"]) for r in rows), 1)
         checks["heels rise >= 4 cm"] = res["heel_lift_cm"] >= 4
+        checks["toes stay flat while the heel lifts (< 8 deg)"] = res["toe_pitch_change"] < 8
         checks["toes stay down (slide < 1.5 cm)"] = res["toe_slide_cm"] < 1.5
     if name == "jumping_jack":
         checks["arms overhead (shoulder abd)"] = True

@@ -742,6 +742,28 @@ def test_q3writer_rules_and_episode_shape():
     assert W.moment_for(hist) == W.MOMENTS[3]
 
 
+def test_q3writer_routine_orders_follow_the_library(tmp_path, monkeypatch):
+    """2026-12-18 new 3D moves: a routine uses only clips that are in the library AND passed joint QA, and
+    back-to-back routines get different orders (indexed by routines made, not by 4-Short cycles)."""
+    from dqf import q3writer as W
+    import json
+    lib = {m: {"qa": {"pass": True}} for m in ("jumping_jack", "squat", "squat_slow", "push_up", "glute_bridge")}
+    lib["split_squat"] = {"qa": {"pass": False}}                                   # failed QA: never used
+    for m in list(lib) + ["calf_raise"]:
+        (tmp_path / m).mkdir(); (tmp_path / m / "clip.json").write_text("{}")
+    (tmp_path / "motion.json").write_text(json.dumps({"moves": lib}))                # calf_raise: clip but no QA entry
+    monkeypatch.setattr(W, "CLIPS", tmp_path)
+    av = W.available()
+    assert av and all(set(o) <= {"jumping_jack", "squat", "squat_slow", "push_up", "glute_bridge"} for o in av)
+    assert ("jumping_jack", "push_up", "squat") in av and not any("split_squat" in o or "calf_raise" in o for o in av)
+    r = lambda n: [{"format": "quest3d", "kind": "routine", "status": "scheduled"}] * n + [{"format": "quest3d", "kind": "xray", "status": "scheduled"}]
+    assert W.order_for(r(0)) == av[0] and W.order_for(r(1)) == av[1] and W.order_for(r(0)) != W.order_for(r(1))
+    for o in av:
+        for m in o: assert m in W.MOVES and W.MOVES[m]["name"].split()[0] in W.MOVES[m]["title"].lower().replace("-", " ")
+    (tmp_path / "motion.json").write_text("{}")
+    assert W.available() == [("jumping_jack", "squat", "squat_slow")]               # empty library: safe default
+
+
 def test_quest3d_scene_marks():
     from dqf import insights as I
     sp = {"format": "quest3d", "duration": 22.0, "segs": [{"t0": 1.8}, {"t0": 5.0}, {"t0": 9.2}], "finale": {"t0": 15.5}, "moves": None}
