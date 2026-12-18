@@ -32,7 +32,7 @@ def load(pid):
 
 def clip_meta(name):
     c = json.loads((CLIPS / name / "clip.json").read_text(encoding="utf8"))
-    return {"dir": f"/assets/clips/{name}", "count": c["count"], "fps": c["fps"], "ub": c["ub"], "anchors": c["anchors"]}
+    return {"dir": f"/assets/clips/{name}", "count": c["count"], "fps": c["fps"], "ub": c["ub"], "h": c.get("h", 880), "anchors": c["anchors"]}
 
 
 def cine(pid):
