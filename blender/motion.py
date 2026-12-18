@@ -171,7 +171,7 @@ def calf_pose(t):
     for s in "LR": rot_local(f"foot_heel_ik.{s}", (1, 0, 0), HEEL_SIGN * 30 * p)
     move("torso", (0, 0, CALF_RISE * S * p))
     arms(abd=10)
-    return {"calves": p, "_xray": ease(p / 0.45)}
+    return {"calves": p, "_xray": 0.0}     # 2026-12-18: see-through joggers with only the calves lit read as bare legs (AI viewer, glitch 4)
 CALF_RISE = float(opt("calf_rise", "0.07"))
 
 MOVES = {
