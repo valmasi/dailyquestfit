@@ -19,6 +19,7 @@ video:
 publish:
   category_id: "17"            # Sports
   language: en
+  format: quest3d              # owner 2026-12-18: daily Shorts in the 3D pilot format (dqf/q3writer.py + dqf/quest3d.py); single = old push-up format
   per_day: 1                   # start at 1/day; raise once the format is proven
   slots_utc: [16, 20, 12]      # publish times (UTC) used in order; videos are rendered a day ahead and scheduled
   days_ahead: 1

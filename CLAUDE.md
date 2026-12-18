@@ -29,9 +29,15 @@ Read docs/ARCHITECTURE.md first. Run everything with `.venv\Scripts\python` (Win
 - Boss HP bar (2026-12-06): the quest tracker is a boss fight (dqf/spec.py BOSSES, or quest.boss in the episode,
   max 14 chars). Bosses are lazy-habit villains only: never body parts, fat or body-shaming.
 
-## OVERHAUL IN PROGRESS (owner 2026-12-15): "fundamentally change the Shorts, aggressive and creative"
-The single-exercise push-up format is being replaced by multi-move ROUTINE Shorts modelled on @Workout4D's structure
-(before/after hook, 3-4 different moves in ~18 s, move labels with time/sets, settings like bed/chair/wall, series
-badge, muscle highlight), honest and gamer-flavoured. Until this section is removed, the daily improvement tasks must
-NOT edit engine/dqf.js, dqf/make.py, dqf/spec.py, dqf/writer.py, dqf/main.py, dqf/sprites.py, dqf/library.py or
-data/exercises.yml: limit yourselves to docs, insights, SEO and tests, or skip the day.
+## 3D FORMAT LIVE (owner 2026-12-18: "route 1")
+The daily Shorts are 3D quest Shorts (config publish.format: quest3d): dqf/q3writer.py writes the words (structure fixed in
+code from the QA-passed motion library assets/clips/motion.json), dqf/quest3d.py renders it and runs the 3D QA gate, then
+the AI viewer (dqf.main.viewer_check). Kinds rotate routine, form_check, routine, xray. A held 3D Short falls back to the
+old single push-up Short, so no day is empty; the old 2D sprite-library builds are off while quest3d is on.
+- New moves come from blender/motion.py (joint QA on every frame) rendered by .github/workflows/blender-clips.yml; merge
+  the clip folders into assets/clips and the move's entry into assets/clips/motion.json (never overwrite the whole file).
+- Test a 3D Short: write one with `dqf.q3writer.write('_test-x', hist, n)`, then `python -m dqf.quest3d make _test-x --stills`,
+  a full make, `python -m dqf.quest3d qa _test-x` (QA PASSED) and `dqf.main.viewer_check` (overall >= 75).
+- The old single-format files (engine/dqf.js, dqf/make.py, dqf/spec.py, dqf/writer.py, dqf/sprites.py, dqf/library.py)
+  are the fallback only: improvement tasks should now improve the 3D format (engine/quest3d.js, dqf/quest3d.py,
+  dqf/q3writer.py, blender/motion.py clips via the cloud workflow).

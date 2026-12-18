@@ -174,6 +174,7 @@ Watch this Short ({'routine of these moves: ' + ', '.join(ep['moves']) if ep.get
 - glitch_severity 0-5: visual defects (ghost limbs, flicker, cropping, overlapping text, wrong sync). List them in glitches with timestamps.
 - readability: can all text be read on a phone?
 - overall, and up to 4 concrete fixes.
+{ep.get('viewer_note', '')}
 {core.UNTRUSTED}"""
     data = base64.b64encode(f.read_bytes()).decode()
     r, _ = core.ask(core.CFG["models"]["viewer"], [{"inlineData": {"mimeType": "video/mp4", "data": data}}, {"text": prompt}], schema=schema)

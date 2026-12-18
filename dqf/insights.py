@@ -64,7 +64,10 @@ def scene_marks(sp):
     D = sp.get("duration")
     if not D: return None
     m = [("hook", 0)]
-    if sp.get("moves"):                                              # routine format: 3-4 moves, then the finale
+    if sp.get("format") == "quest3d":                                # 3D format: hook, one scene per segment, the finale
+        m += [(f"move{j + 1}", sg["t0"]) for j, sg in enumerate(sp.get("segs") or []) if sg.get("t0") is not None]
+        if (sp.get("finale") or {}).get("t0") is not None: m.append(("finale", sp["finale"]["t0"]))
+    elif sp.get("moves"):                                            # routine format: 3-4 moves, then the finale
         m += [(f"move{j + 1}", mv["t0"]) for j, mv in enumerate(sp["moves"]) if mv.get("t0") is not None]
         if (sp.get("finale") or {}).get("t0") is not None: m.append(("finale", sp["finale"]["t0"]))
     else:                                                            # single-exercise format
@@ -314,11 +317,11 @@ Return:
 
 
 IDEAS = core.STATE / "ideas.json"
-FORMAT = """Current format (~25 s, 1080x1920): frame 0 = thumbnail (BEFORE LV.1 funny vs AFTER LV.99 attractive, a new
-accessory each Short) with a spoken hook; quest card (objective, reward, gamer penalty); 10 animated reps of the
-owner's cartoon character with a rep counter and karaoke captions; form cues; a muscle-scan x-ray with a callout;
-a verified 'lore' fact card; QUEST COMPLETE + XP bar; 'Comment DONE' CTA; spoken + animated SUBSCRIBE button with a bell;
-synth phonk music on the rep tempo; first comment asks a question; titles carry the exercise name + a search phrase."""
+FORMAT = """Current format (since 2026-12-18, ~20-25 s, 1080x1920): a 3D cel-shaded hero (Blender clips) in a dark arena.
+Frame 0 = thumbnail headline + LV.1 vs LV.99 figures and a spoken hook; then 2-4 move segments with a numbered title,
+muscle chips, sets/reps chips, callouts that follow the body and karaoke captions; a finale grid of all moves with a
+SAVE line and an animated SUBSCRIBE button. Kinds rotate: 3-move routine for a gamer moment (queue popped...), squat
+form check (3 red WRONG mistakes + the green slow-mo fix), slow-mo x-ray squat. First comment asks one question."""
 
 
 def freeze_note(claude_md=None):

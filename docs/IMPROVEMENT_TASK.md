@@ -25,7 +25,7 @@ Each run:
    verified: true; tasteful thumbnails; no fake numbers or penalised engagement bait; never copy @Workout4D's titles or claims.
 5. Test: pytest must pass (add a test for new logic); render a `_test-` episode, check `python -m dqf.make <ep> --stills`
    yourself, then full `python -m dqf.make <ep>` + `python -m dqf.qa <ep>` must print QA PASSED; delete the `_test-` folder.
-   Never two renders at once. Stay under the Gemini cap in config/channel.yml; never build looks or sprite sets in this task.
+   Never two renders at once. Stay under the Gemini cap in config/channel.yml; never build looks or sprite sets in this task. Since 2026-12-18 the daily Shorts are 3D (config publish.format: quest3d): test a 3D Short as CLAUDE.md '3D FORMAT LIVE' says (dqf.q3writer, `python -m dqf.quest3d make/qa`, dqf.main.viewer_check); use the dqf.make/dqf.qa steps only for changes to the old push-up fallback.
 6. Mark the idea done/rejected in state/ideas.json, add a dated line to docs/GROWTH.md (what changed, which metric should
    show it), commit and push. If it fails and can't be fixed safely, revert and push nothing.
 Never upload, delete or change YouTube videos, GitHub secrets or other projects. If a PAUSE file exists, stop.

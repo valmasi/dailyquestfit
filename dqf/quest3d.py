@@ -24,7 +24,9 @@ BANNED = re.compile(r"\b(fat|burn(s|ing)?|slim|lose weight|weight loss|belly|kg|
 
 
 def load(pid):
-    d = ROOT / "pilots" / pid
+    """A daily 3D Short lives in episodes/<id> (written by dqf.q3writer), a pilot in pilots/<id>."""
+    d = ROOT / "episodes" / pid
+    if not (d / "episode.json").exists(): d = ROOT / "pilots" / pid
     return d, json.loads((d / "episode.json").read_text(encoding="utf8"))
 
 
@@ -189,7 +191,7 @@ def qa(pid):
     checks["captions short (<= 30 chars)"] = all(len(c["text"]) <= 30 for c in caps)
     checks["captions.srt written"] = (d / "captions.srt").exists()
     checks["narration ends before the video"] = vr["duration"] <= sp["duration"] - .3
-    said = " ".join(x for x in [ep["hook"].get("say")] + [s.get("say") for s in ep["segs"]] + [ep["finale"].get("say")] if x)
+    said = " ".join(x for x in [ep.get("title", ""), ep["hook"].get("say")] + [s.get("say") for s in ep["segs"]] + [ep["finale"].get("say")] if x)
     screen = " ".join([l["text"] for l in ep["hook"]["lines"]] + [s.get("title", "") + " " + s.get("sub", "") for s in ep["segs"]]
                       + [ep["finale"].get("title", ""), ep["finale"].get("line", ""), ep["finale"].get("save", "")])
     hits = sorted(set(m.group(0).lower() for m in BANNED.finditer(said + " " + screen)))
@@ -201,6 +203,11 @@ def qa(pid):
     usd = sum(s.get("cine", {}).get("usd", 0) for s in ep["segs"] if s["kind"] == "cine")
     checks[f"recurring cost under $1 (this Short ${usd:.2f})"] = usd < 1.0
     res = {"pilot": pid, "pass": all(checks.values()), "checks": checks, "probe": pr, "audio": au, "usd": round(usd, 3), "clips": used}
+    res["passed"] = res["pass"]
+    try:                                  # scene starts for dqf.insights (qa.json is committed; spec.json is not)
+        from .insights import scene_marks
+        res["scenes"] = scene_marks(sp)
+    except Exception as e: core.log(f"  scene marks skipped: {str(e)[:120]}")
     core.save(d / "qa.json", res)
     for k, v in checks.items(): print(("PASS " if v else "FAIL ") + k)
     print("QA", "PASSED" if res["pass"] else "FAILED", pid)

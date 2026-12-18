@@ -700,3 +700,64 @@ def test_brainstorm_knows_what_is_built_and_frozen(monkeypatch, tmp_path):
     # real re-proposals from the backlog stay below the code threshold (the prompt handles those), unrelated ideas far below
     assert I.similar(boss, "Render an overarching PvE Boss Health Bar across the top HUD that takes chunk damage on each rep") < I.DUPE
     assert I.similar(boss, "Pin a reply under the first viewer comment") < .2
+
+
+def _q3_words(kind):
+    says = {"routine": ["One. Jumping jacks. Arms all the way up.", "Two. Squats. Sit back, heels down.", "Three. Tempo squats. Three seconds down."],
+            "form_check": ["Knees caving in? Push your knees out.", "Heels lifting? Keep your whole foot down.", "Back rounding? Chest up, back flat.",
+                           "The fix: knees over toes, heels down, chest up."],
+            "xray": ["Slow-mo scan: your quads light up first, then your glutes drive you up.", "Now ten reps. Sit back, heels down."]}[kind]
+    return {"title": "Queue Popped? 3 Moves Before Ranked" if kind == "routine" else "3 Squat Mistakes Gamers Make (And The Fix)",
+            "hook_small": "QUEUE TIMER", "hook_big": "RUNNING?", "hook_say": "Waiting for your match? Stand up.", "says": says,
+            "finale_title": "FULL QUEST", "save_line": "SAVE IT FOR YOUR NEXT QUEUE", "finale_say": "Save it, and subscribe for a new quest every day.",
+            "description": "A quick home workout no equipment for gamers.\nStop if anything hurts; ask a pro if you have an injury. #shorts",
+            "tags": ["home workout no equipment", "gamer workout"], "first_comment": "What are you queueing for right now?",
+            "search_phrase": "home workout no equipment"}
+
+
+def test_q3writer_rules_and_episode_shape():
+    """Owner 2026-12-18 'route 1': the daily Shorts are 3D. Structure comes from the QA-passed motion library; the
+    writer's words are checked in code."""
+    from dqf import q3writer as W, quest3d, core
+    import json
+    motion = json.loads((core.ROOT / "assets/clips/motion.json").read_text())["moves"]
+    for kind, moves in (("routine", ("jumping_jack", "squat", "squat_slow")), ("form_check", ("squat",)), ("xray", ("squat",))):
+        o = _q3_words(kind)
+        assert W.check(kind, o, ["home workout no equipment"], moves) == [], kind
+        ep = W.episode(kind, o, 12, moves, "queue popped")
+        clips = [s["clip"] for s in ep["segs"]] + [c["clip"] for c in ep["finale"].get("cells", [])] + ([ep["finale"]["hero"]] if ep["finale"].get("hero") else [])
+        for c in clips:
+            assert c in motion and motion[c]["qa"]["pass"] and (quest3d.CLIPS / c / "clip.json").exists(), c
+        assert ep["series"] == "DAILY QUEST #12" and "Daily Quest #12" in ep["description"] and "#13" in ep["description"]
+        assert ep["format"] == "quest3d" and ep["finale"]["say"] == o["finale_say"]
+        assert "days" not in json.dumps(ep["hook"])                         # no day-goal panel (timeline rule)
+    assert [s["clip"] for s in W.episode("routine", _q3_words("routine"), 1, ("squat", "calf_raise", "jumping_jack"), "x")["segs"]] == ["squat", "calf_raise", "jumping_jack"]
+    bad = dict(_q3_words("routine"), title="Burn Belly Fat Fast Gamer Routine", says=["Squats.", "Two.", "Three. Calf raises."], first_comment="Comment below")
+    errs = " | ".join(W.check("routine", bad, ["home workout no equipment"], ("jumping_jack", "squat", "calf_raise")))
+    assert "fat" in errs and "says[0] must name" in errs and "says[1] must name" in errs and "first_comment" in errs
+    fc = dict(_q3_words("form_check"), title="Fix Your Form In 3 Steps For Gamers")
+    assert any("squat" in e for e in W.check("form_check", fc, [], ("squat",)))
+    hist = [{"format": "quest3d", "status": "scheduled", "moment": m} for m in W.MOMENTS[:3]]
+    assert W.kind_for([]) == ("routine", 0) and W.kind_for(hist)[0] == "xray" and W.kind_for(hist + [{"format": "quest3d", "status": "held"}])[0] == "xray"
+    assert W.moment_for(hist) == W.MOMENTS[3]
+
+
+def test_quest3d_scene_marks():
+    from dqf import insights as I
+    sp = {"format": "quest3d", "duration": 22.0, "segs": [{"t0": 1.8}, {"t0": 5.0}, {"t0": 9.2}], "finale": {"t0": 15.5}, "moves": None}
+    assert I.scene_marks(sp)["marks"] == [["hook", 0], ["move1", 1.8], ["move2", 5.0], ["move3", 9.2], ["finale", 15.5]]
+
+
+def test_quest3d_slot_falls_back_when_held(monkeypatch):
+    """A held 3D Short must not leave an empty day: the old push-up Short fills the slot."""
+    from dqf import main as M, core, q3writer
+    import datetime as dt
+    monkeypatch.setitem(core.CFG["publish"], "format", "quest3d")
+    rec = []
+    monkeypatch.setattr(M, "record", rec.append)
+    monkeypatch.setattr(q3writer, "write", lambda *a, **k: (_ for _ in ()).throw(core.Hold("writer broke rules")))
+    slot = dt.datetime(2026, 12, 19, 16, tzinfo=dt.timezone.utc)
+    assert M.quest3d_slot(slot, "2026-12-19T16:00:00Z", [], 11, False) is False
+    assert rec[0]["status"] == "held" and rec[0]["format"] == "quest3d"
+    monkeypatch.setitem(core.CFG["publish"], "format", "single")
+    assert M.quest3d_slot(slot, "x", [], 11, False) is False and len(rec) == 1

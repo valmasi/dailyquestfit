@@ -108,6 +108,62 @@ def routine_slot(slot, at, hist, n, up):
     return True
 
 
+def quest3d_on():
+    return core.CFG["publish"].get("format", "single") == "quest3d"
+
+
+SQUAT_NOTE = ("Squat standard (NSCA/ACE): a forward trunk lean with the back flat and the torso roughly parallel to the shins is "
+              "CORRECT squat form, not a fault; judge a fault only if the back rounds, the heels lift or the knees cave in. ")
+VIEWER_NOTE = {"form_check": "Note: the segments stamped WRONG in red show squat mistakes ON PURPOSE (knees caving in, heels "
+                             "lifting, back rounding) and are followed by the correct form stamped RIGHT. Judge form_correct on "
+                             "the RIGHT segment and the final grid only; the deliberate mistakes are the lesson, not a defect."}
+
+
+def viewer_check(f, ep):
+    """The AI viewer on a 3D Short (~$0.01): overall >= 75, correct form, no bad glitches. Asks once more on a fail."""
+    v = {}
+    for _ in range(2):
+        note = (SQUAT_NOTE if any(m.startswith("squat") for m in ep["moves"]) or ep.get("kind") != "routine" else "") + VIEWER_NOTE.get(ep.get("kind"), "")
+        v = qa.ai_viewer(f, {"moves": ep["moves"], "viewer_note": note})
+        if v["overall"] >= 75 and v["form_correct"] and v["glitch_severity"] <= 2: return True, v
+        core.log(f"  AI viewer said no ({v['overall']}, form {v['form_correct']}, glitch {v['glitch_severity']})")
+    return False, v
+
+
+def quest3d_slot(slot, at, hist, n, up):
+    """Make, test and schedule one 3D Short (owner 2026-12-18: the daily format is the 3D pilots' format; dqf/q3writer.py
+    writes it, dqf/quest3d.py renders it and runs its QA gate, then the AI viewer). True when it was scheduled; False when
+    the format is off or the 3D Short was held, so the old single-exercise Short fills the slot (no empty day)."""
+    if not quest3d_on(): return False
+    from . import q3writer, quest3d
+    ep_id = f"{slot:%Y%m%d}-{slot:%H}-3d"
+    recent = [e.get("title", "") for e in hist if e.get("title")]
+    try:
+        ep = q3writer.write(ep_id, hist, n, recent)
+        quest3d.make(ep_id)
+        rep = quest3d.qa(ep_id)
+        if not rep["pass"]: raise core.Hold("3D QA failed: " + "; ".join(k for k, v in rep["checks"].items() if not v))
+        ok, v = viewer_check(core.ROOT / "episodes" / ep_id / "final.mp4", ep)
+        rep["viewer"] = v; core.save(core.ROOT / "episodes" / ep_id / "qa.json", rep)
+        if not ok: raise core.Hold(f"AI viewer: overall {v.get('overall')}, form {v.get('form_correct')}, glitch {v.get('glitch_severity')}: {v.get('glitches')}")
+    except core.Hold as h:
+        record({"status": "held", "id": ep_id, "format": "quest3d", "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
+        core.log(f"HELD {ep_id}: {h}: a single push-up Short fills the slot instead"); return False   # never an empty day
+    entry = {"status": "made", "id": ep_id, "format": "quest3d", "kind": ep["kind"], "moment": ep["moment"], "moves": ep["moves"],
+             "exercise": ep["exercise"], "title": ep["title"], "publish_at": at, "number": n, "usd": round(core.spent["usd"], 3),
+             "viewer": json.dumps(v)[:300]}
+    if up:
+        d = core.ROOT / "episodes" / ep_id
+        desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(core.CFG["publish"]["hashtags"]))
+        vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
+        thumb = YT.thumbnail(vid, d / "thumb.jpg")
+        cap = YT.captions(vid, (d / "captions.srt").read_text(encoding="utf8")) if (d / "captions.srt").exists() else None
+        entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=ep["first_comment"])
+        core.log(f"scheduled 3D https://youtube.com/shorts/{vid} for {at}")
+    record(entry); hist.append(entry)
+    return True
+
+
 def grow_library(hist, ready):
     state = core.load(LIBRARY_STATE, {}) or {}
     ex = next_library(ready, state)
@@ -320,6 +376,8 @@ def run(dry=False):
     for slot in open_slots(taken):
         at = slot.strftime("%Y-%m-%dT%H:%M:%SZ")
         if at in taken: core.log(f"slot {at} already filled"); continue
+        if quest3d_slot(slot, at, hist, n, up):           # the 3D format (owner 2026-12-18)
+            n += 1; continue
         if routine_slot(slot, at, hist, n, up):           # the routine format (2026-12-15 overhaul) when it can run
             n += 1; continue
         vote, vote_video = poll.forced(hist, ready)
@@ -361,7 +419,7 @@ def run(dry=False):
             entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=poll.comment(mains.QUESTION, opts), poll=opts, mains=True)
             core.log(f"scheduled https://youtube.com/shorts/{vid} for {at}")
         record(entry); n += 1; hist.append(entry)
-    if up: grow_library(hist, ready)          # paid: only on the real daily run
+    if up and not quest3d_on(): grow_library(hist, ready)    # paid sprite sets: only for the old 2D format
 
 
 if __name__ == "__main__":
