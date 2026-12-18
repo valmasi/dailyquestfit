@@ -226,8 +226,9 @@ def rep_phase(t, down=0.42, hold=0.08, up=0.30, start=0.08):
     return 0.0
 
 # push-up: rigid plank turning about the ankles, knuckles on the floor under the shoulders, elbows ~45 deg back
-WRIST_H = float(opt("wrist_h", "0.085")) * S
+WRIST_H = float(opt("wrist_h", "0.145")) * S
 FOOT_PITCH = 72
+CHEST_GAP = float(opt("chest_gap", "0.07"))
 def _pu_setup():
     qf = Q(X, FOOT_PITCH)
     fpos = Vector((FIK0.x, 0.55 * S, 0)); fpos.z = floor_z + 0.012 - turn(qf, TOE0 - FIK0).z
@@ -236,10 +237,11 @@ def _pu_setup():
     def pivot(b): return A + turn(Q(X, 90 - b), v_rest)
     def shoulder(b): return pivot(b) + turn(Q(X, 90 - b), SH0 - P_T)
     W = Vector((SH0.x * 1.28, shoulder(20).y, floor_z + WRIST_H))
-    dbot = math.sqrt(UA * UA + FA * FA - 2 * UA * FA * math.cos(math.radians(180 - 95)))
+    dmax = math.sqrt(UA * UA + FA * FA - 2 * UA * FA * math.cos(math.radians(180 - 125)))
     for _ in range(3):
         top = bisect(lambda b: (shoulder(b) - W).length - 0.975 * (UA + FA), 1, 60)
-        bot = bisect(lambda b: (shoulder(b) - W).length - dbot, 0, top)
+        bot_e = bisect(lambda b: (shoulder(b) - W).length - dmax, 0, top)            # elbow limit 125 deg
+        bot = max(bot_e, bisect(lambda b: low_z(Q(X, 90 - b), pivot(b)) - floor_z - CHEST_GAP, 0, top))
         W.y = shoulder((top + bot) / 2).y + 0.02 * S
     y0, _, z1 = trunk_box(Q(X, 90 - top), pivot(top)); toe = fpos + turn(qf, TOE0 - FIK0)
     return dict(qf=qf, fpos=fpos, pivot=pivot, shoulder=shoulder, W=W, top=top, bot=bot,
@@ -321,7 +323,15 @@ log["new_moves_geometry"] = {"push_up": {"top_deg": round(PU["top"], 1), "bottom
                              "glute_bridge": {"top_deg": round(GB["top"], 1)},
                              "split_squat": {"hip_drop_cm": round((SS["zt"] - SS["zb"]) * 100, 1)},
                              "bones_m": {k: round(v, 3) for k, v in (("thigh", TH), ("shin", SHN), ("upper_arm", UA), ("forearm", FA))}}
-print("GEOMETRY", json.dumps(log["new_moves_geometry"]), flush=True)
+restore(); bpy.context.view_layer.update()
+def _d(a, b): return [round((a - b)[i] * 100, 1) for i in range(3)]
+log["base_vs_rest_cm"] = {"thigh_head": _d(RW0 @ pb["ORG-thigh.L"].head, TH0), "ankle": _d(RW0 @ pb["ORG-shin.L"].tail, ANK0),
+                          "torso": _d(RW0 @ pb["torso"].head, P_T), "foot_ik": _d(RW0 @ pb["foot_ik.L"].head, FIK0),
+                          "MCH_ik_end": _d(RW0 @ pb["MCH-shin_ik.L"].tail, ANK0) if "MCH-shin_ik.L" in pb else None,
+                          "leg_len_pose_vs_rest": round(((RW0 @ pb["ORG-shin.L"].tail) - (RW0 @ pb["ORG-thigh.L"].head)).length * 100, 1),
+                          "leg_len_rest": round((ANK0 - TH0).length * 100, 1), "TH+SHN": round((TH + SHN) * 100, 1),
+                          "ik_bones": sorted(b.name for b in pb if "ik" in b.name.lower() and b.name.endswith(".L"))}
+print("GEOMETRY", json.dumps(log["new_moves_geometry"]), json.dumps(log["base_vs_rest_cm"]), flush=True)
 
 MOVES = {
     "squat":            dict(seconds=3.2, fn=lambda t: squat_pose(squat_phase(t)), yaw=40, fault=None),
@@ -403,6 +413,7 @@ def qa(name, frames, fault):
     def V(r, k): return Vector(r["_v"][k])
     checks = {"nothing through the floor (> -2.5 cm)": min(gaps) > -0.025}
     for k, (lo, hi) in LIMITS.items():
+        if k == "trunk_lean" and MOVES[name].get("box") and name != "split_squat": continue    # lying down
         vals = [v for kk, v in out_.items() if kk.split(".")[0] == k]
         if vals: checks[f"{k}<= {hi}"] = max(vals) <= hi
     if name.startswith("squat"):
@@ -447,6 +458,8 @@ def qa(name, frames, fault):
         checks["back knee clears the floor (joint >= 7 cm)"] = kb >= 0.07
         checks["trunk tall (lean < 20)"] = out_["trunk_lean"] < 20
         checks["feet planted (< 1.5 cm)"] = res["toe_slide_cm"] < 1.5
+    def legst(r): return round(max(r[f"stretch.{s}.{b}"] for s in "LR" for b in ("thigh", "shin")), 1)
+    res["leg_stretch_by_frame"] = [legst(r) for r in rows[::max(1, len(rows) // 12)]]
     res["checks"] = checks; res["pass"] = all(checks.values())
     return res
 
@@ -543,6 +556,7 @@ for name in want:
     log["moves"][name]["qa"] = qa(name, range(1, n + 1), M["fault"])
     print(name, json.dumps(log["moves"][name]["qa"]["checks"]), "PASS" if log["moves"][name]["qa"]["pass"] else "FAIL", flush=True)
     lap("keyed " + name)
+    if CLIP and "--qa-only" in FLAGS: continue
     if CLIP:
         cd = os.path.join(out, "clips", name); os.makedirs(cd, exist_ok=True); anc = {}
         for m_, f in mine:
