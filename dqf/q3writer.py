@@ -173,9 +173,12 @@ def episode(kind, o, number, moves, moment):
                "cells": [{"clip": c, "label": l, "icon": "x", "color": "red"} for c, _, l, _, _ in MISTAKES]
                + [{"clip": "squat", "label": "THE FIX", "icon": "check", "color": "green"}]}
     else:
-        segs = [{"kind": "move", "clip": "squat_slow", "title": "X-Ray Squat", "sub": "SLOW-MO SCAN", "slowmo": True, "min": 8.0,
+        # x-ray locked clips (2026-12-18): the scan that reversed every rep read to the AI viewer as pants turning into shorts
+        xs, xr = (("squat_slow_xray", "squat_xray") if (CLIPS / "squat_slow_xray" / "clip.json").exists()
+                  and (CLIPS / "squat_xray" / "clip.json").exists() else ("squat_slow", "squat"))
+        segs = [{"kind": "move", "clip": xs, "title": "X-Ray Squat", "sub": "SLOW-MO SCAN", "slowmo": True, "min": 8.0,
                  "callouts": [{"label": "QUADS", "at": "quads", "from": 2.2}, {"label": "GLUTES", "at": "glutes", "from": 3.4}], "say": says[0]},
-                {"kind": "move", "clip": "squat", "title": "Now Real Speed", "chips": ["10 REPS", "x3 SETS"], "reps": 2,
+                {"kind": "move", "clip": xr, "title": "Now Real Speed", "chips": ["10 REPS", "x3 SETS"], "reps": 2,
                  "callouts": [{"label": "QUADS", "at": "quads", "from": .6}, {"label": "GLUTES", "at": "glutes", "from": .9}], "say": says[1]}]
         fin = {"title": o["finale_title"].upper(), "line": "10 SQUATS · 3 SETS", "save": o["save_line"].upper(), "hero": "squat"}
     fin["say"] = o["finale_say"]

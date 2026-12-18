@@ -30,7 +30,7 @@
  "segs": [
   {
    "kind": "move",
-   "clip": "squat_slow",
+   "clip": "squat_slow_xray",
    "title": "X-Ray Squat",
    "sub": "SLOW-MO SCAN",
    "slowmo": true,
@@ -51,7 +51,7 @@
   },
   {
    "kind": "move",
-   "clip": "squat",
+   "clip": "squat_xray",
    "title": "Now Real Speed",
    "chips": [
     "10 REPS",
