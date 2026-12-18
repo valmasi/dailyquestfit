@@ -1,0 +1,99 @@
+{
+ "id": "20261219-16-3d",
+ "format": "quest3d",
+ "kind": "xray",
+ "moment": "queue popped",
+ "moves": [
+  "squat"
+ ],
+ "exercise": "squat",
+ "number": 14,
+ "title": "Squat Form Patch: Power Up Quads and Glutes",
+ "series": "DAILY QUEST #14",
+ "voice": "am_michael",
+ "hook": {
+  "lines": [
+   {
+    "text": "CHECK YOUR",
+    "size": 104
+   },
+   {
+    "text": "SQUAT FORM",
+    "size": 150,
+    "color": "gold"
+   }
+  ],
+  "say": "Scan your squat form with this rep.",
+  "images": {
+   "stand_lv1": "/assets/clips/hook_lv1.png",
+   "stand_lv99": "/assets/clips/hook_lv99.png"
+  }
+ },
+ "segs": [
+  {
+   "kind": "move",
+   "clip": "squat_slow_xray",
+   "title": "X-Ray Squat",
+   "sub": "SLOW-MO SCAN",
+   "slowmo": true,
+   "min": 8.0,
+   "callouts": [
+    {
+     "label": "QUADS",
+     "at": "quads",
+     "from": 2.2
+    },
+    {
+     "label": "GLUTES",
+     "at": "glutes",
+     "from": 3.4
+    }
+   ],
+   "say": "First your quads absorb the drop, then your glutes drive you straight back up."
+  },
+  {
+   "kind": "move",
+   "clip": "squat_xray",
+   "title": "Now Real Speed",
+   "chips": [
+    "10 REPS",
+    "x3 SETS"
+   ],
+   "reps": 2,
+   "callouts": [
+    {
+     "label": "QUADS",
+     "at": "quads",
+     "from": 0.6
+    },
+    {
+     "label": "GLUTES",
+     "at": "glutes",
+     "from": 0.9
+    }
+   ],
+   "say": "Ten reps now: sit back, keep heels down, chest high."
+  }
+ ],
+ "finale": {
+  "title": "QUEST COMPLETE",
+  "line": "10 SQUATS · 3 SETS",
+  "save": "SAVE FOR YOUR NEXT QUEUE",
+  "hero": "squat_xray",
+  "say": "Save this rep and subscribe for a new quest every day."
+ },
+ "description": "Master clean squat form for beginners by loading your quads and driving through your glutes. Build solid lower body strength with ten clean reps. Stop if anything hurts; ask a pro if you have an injury. #shorts #squats #quads #legworkout\nDaily Quest #14: a new quest every day. Subscribe so you don't miss #15.",
+ "tags": [
+  "squat form for beginners",
+  "squat form",
+  "how to do squats",
+  "squats at home",
+  "squat workout",
+  "squats",
+  "glute workout",
+  "quad workout",
+  "daily quest fit"
+ ],
+ "first_comment": "What level is your squat form: unranked, mid tier, or maxed out?",
+ "search_phrase": "squat form for beginners"
+}

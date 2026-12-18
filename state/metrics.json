@@ -10,11 +10,11 @@
   "avg_pct": 48.24,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.24705882352941178,
+  "engaged": 0.2441860465116279,
   "look": null,
   "hook": null,
-  "at": "2026-12-17",
-  "score": 0.353
+  "at": "2026-12-18",
+  "score": 0.348
  },
  "kc3vdJzCNdk": {
   "id": "20261208-16-pushup",
@@ -30,8 +30,8 @@
   "engaged": 0.25,
   "look": "headband",
   "hook": null,
-  "at": "2026-12-17",
-  "score": 0.218
+  "at": "2026-12-18",
+  "score": 0.217
  },
  "NmSDKOA-m7g": {
   "id": "20261209-16-pushup",
@@ -47,8 +47,8 @@
   "engaged": 0.5714285714285714,
   "look": "headset",
   "hook": null,
-  "at": "2026-12-17",
-  "score": 0.231
+  "at": "2026-12-18",
+  "score": 0.23
  },
  "DkNK93Qq-Kc": {
   "id": "20261211-16-pushup",
@@ -64,7 +64,7 @@
   "engaged": 0.1588235294117647,
   "look": "shades",
   "hook": null,
-  "at": "2026-12-17",
+  "at": "2026-12-18",
   "score": 0.516
  },
  "vK6FYx82NNQ": {
@@ -81,8 +81,8 @@
   "engaged": 0.325,
   "look": "backwards_cap",
   "hook": null,
-  "at": "2026-12-17",
-  "score": 0.273
+  "at": "2026-12-18",
+  "score": 0.271
  },
  "T-d-wdgg8g8": {
   "id": "20261214-16-pushup",
@@ -92,13 +92,30 @@
   "views": 63,
   "likes": 0,
   "comments": 0,
-  "avg_pct": 66.12,
+  "avg_pct": 53.97,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.34285714285714286,
+  "engaged": 0.4074074074074074,
   "look": "towel",
   "hook": "open_loop",
-  "at": "2026-12-17",
-  "score": 0.34
+  "at": "2026-12-18",
+  "score": 0.33
+ },
+ "TESoHo9X5H8": {
+  "id": "20261215-16-pushup",
+  "angle": "debuff",
+  "exercise": "pushup",
+  "title": "10 Push-Ups at Home: Slouch Debuff → LV.99",
+  "views": 53,
+  "likes": 0,
+  "comments": 0,
+  "avg_pct": 77.83,
+  "shares": 0,
+  "subs": 0,
+  "engaged": 0.1,
+  "look": "headband",
+  "hook": "open_loop",
+  "at": "2026-12-18",
+  "score": 0.283
  }
 }

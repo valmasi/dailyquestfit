@@ -1,0 +1,82 @@
+{
+ "pilot": "20261219-16-3d",
+ "pass": true,
+ "checks": {
+  "final.mp4 exists": true,
+  "1080x1920": true,
+  "30 fps": true,
+  "Shorts length 15-60 s": true,
+  "audio track": true,
+  "loudness -14 LUFS (+-1)": true,
+  "layout audit: all text inside the Shorts safe area": true,
+  "anatomy QA passed: squat_slow_xray": true,
+  "clip complete: squat_slow_xray (240 frames)": true,
+  "anatomy QA passed: squat_xray": true,
+  "clip complete: squat_xray (96 frames)": true,
+  "no black frames": true,
+  "no frozen picture > 1.6 s": true,
+  "captions cover every spoken word": true,
+  "captions short (<= 30 chars)": true,
+  "captions.srt written": true,
+  "narration ends before the video": true,
+  "monetisation-safe claims (no body-change/medical claims)": true,
+  "licences registered (MakeHuman CC0, Blender, Kokoro, fonts, Omni)": true,
+  "recurring cost under $1 (this Short $0.00)": true
+ },
+ "probe": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30.0,
+  "audio": true,
+  "seconds": 21.79
+ },
+ "audio": {
+  "lufs": -14.0,
+  "peak_db": -1.29
+ },
+ "usd": 0,
+ "clips": [
+  "squat_slow_xray",
+  "squat_xray"
+ ],
+ "passed": true,
+ "scenes": {
+  "duration": 21.79,
+  "marks": [
+   [
+    "hook",
+    0
+   ],
+   [
+    "move1",
+    2.33
+   ],
+   [
+    "move2",
+    10.33
+   ],
+   [
+    "finale",
+    16.73
+   ]
+  ]
+ },
+ "viewer": {
+  "hook_score": 78,
+  "muscle_info_clear": 82,
+  "form_correct": true,
+  "form_notes": "Squat mechanics follow proper guidelines: torso leans forward in balance with shin angle, spine remains neutral, and heels stay planted.",
+  "glitch_severity": 2,
+  "glitches": [
+   "00:10-00:16: 'GLUTES' and 'QUADS' callout tags remain frozen in space even when the character stands up, rather than tracking or fading out.",
+   "00:21: Overlapping ghost frame / visual glitch where the opening hook layer fades over the outro frame prematurely."
+  ],
+  "readability": 88,
+  "overall": 76,
+  "fixes": [
+   "Fix the transition cut at 00:21 to remove the transparent double-exposure glitch over the outro screen.",
+   "Fade out the 'Quads' and 'Glutes' tags once real speed starts so they don't linger static on the screen.",
+   "Add an on-screen rep counter (1/10, 2/10) or animate the full set instead of cutting after only two reps when advertising '10 REPS'."
+  ]
+ }
+}

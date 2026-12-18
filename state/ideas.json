@@ -789,6 +789,51 @@
    "day": "2026-12-18",
    "status": "done",
    "done": "2026-12-18 (cloud): main.with_mains used by the 3D and routine uploads; shout-out goes after the 'Daily Quest #N' line"
+  },
+  {
+   "idea": "Trigger a rapid 45-degree isometric camera angle snap with an arcade whoosh effect at second 3.8 to show the side alignment of the exercise.",
+   "where": "canvas engine",
+   "why": "Our per-scene retention data shows a severe cliff between 3 and 6 seconds (losing up to 57.1% of remaining viewers on FAYU07ddjh8 and 29.6% on DkNK93Qq-Kc); a dynamic perspective shift at second 3.8 breaks visual predictability right before viewers swipe away.",
+   "effort": "S",
+   "test": "Measure the 3-6 s scene watch drop rate in YouTube Analytics retention reports across 5 consecutive uploads against our historical baseline drop of 30-57%.",
+   "day": "2026-12-18",
+   "status": "new"
+  },
+  {
+   "idea": "Render a translucent neon cyan Ghost Runner avatar overlay executing the movement alongside the hero at the exact recommended eccentric and concentric tempo.",
+   "where": "canvas engine",
+   "why": "Gamers naturally fixate on racing ghosts (e.g., Trackmania, Mario Kart) to gauge pace and split times; giving them an on-screen target pacing body keeps visual engagement high through the repetitive middle reps.",
+   "effort": "M",
+   "test": "Track average percentage viewed (APV) and retention loss across scenes 6-10 s and 10-15 s on Shorts featuring the ghost runner versus standard single-avatar clips.",
+   "day": "2026-12-18",
+   "status": "new"
+  },
+  {
+   "idea": "Target competitive esports physical prep search queries (such as 'Valorant aim warmup routine', 'CS2 posture prep', 'gamer wrist and shoulder mobility') in video titles and descriptions without making medical or performance claims.",
+   "where": "seo",
+   "why": "Our search share for vK6FYx82NNQ reached 100% with a 61.6% average view duration, proving search visitors retain significantly better than cold feed swipers; esports gamers actively search YouTube for physical warmups to prepare for ranked matches.",
+   "effort": "S",
+   "test": "Monitor traffic source percentage from YouTube Search and search impression CTR over 14 days post-upload in YouTube Analytics.",
+   "day": "2026-12-18",
+   "status": "new"
+  },
+  {
+   "idea": "Replace generic outro callouts with a co-op share cue in the voiceover and caption: 'Send this quest to your ranked duo who sits like a shrimp.'",
+   "where": "writer",
+   "why": "Our published data shows 0.0 shares per 1k views across all initial Shorts; competitive gamers frequently share self-deprecating gamer posture memes to teammates on Discord, turning passive viewing into private-circle distribution.",
+   "effort": "S",
+   "test": "Evaluate shares_per_1k in analytics over the next 10 Shorts to verify if peer-to-peer sharing rises above the current zero baseline.",
+   "day": "2026-12-18",
+   "status": "new"
+  },
+  {
+   "idea": "Incorporate recognizable competitive gaming tier crests (e.g., a rusty Bronze rank badge morphing into an iridescent Radiant/Grandmaster crest) on Frame 0.",
+   "where": "thumbnail",
+   "why": "While early data shows initial kept_3s is around 1.0, engaged ratios remain low (15.9% to 25.0% on Shorts feed traffic); authentic competitive tier icons communicate progression instantly in the Shorts feed and grid.",
+   "effort": "S",
+   "test": "Compare the engaged ratio (viewed vs swiped away) on uploads displaying rank crests on Frame 0 against historical controls.",
+   "day": "2026-12-18",
+   "status": "new"
   }
  ]
 }
