@@ -1,0 +1,130 @@
+{
+ "title": "Floor-move layout check (test fixture, not for upload)",
+ "series": "DAILY QUEST \u00b7 3D",
+ "voice": "am_michael",
+ "hook": {
+  "lines": [
+   {
+    "text": "NO GYM?",
+    "size": 120
+   },
+   {
+    "text": "FLOOR QUEST",
+    "size": 140,
+    "color": "gold"
+   }
+  ],
+  "say": "No gym? Three floor moves.",
+  "images": {
+   "stand_lv1": "/assets/clips/hook_lv1.png",
+   "stand_lv99": "/assets/clips/hook_lv99.png"
+  },
+  "progress": {
+   "start": 2,
+   "goal": 5,
+   "unit": "ROUNDS",
+   "days": 30,
+   "minutes": 3
+  }
+ },
+ "segs": [
+  {
+   "kind": "move",
+   "clip": "split_squat",
+   "num": "#1",
+   "title": "Split Squats",
+   "sub": "QUADS \u00b7 GLUTES",
+   "chips": [
+    "8 EACH LEG",
+    "x3 SETS"
+   ],
+   "min": 4.2,
+   "callouts": [
+    {
+     "label": "QUADS",
+     "at": "quads",
+     "from": 1.3
+    },
+    {
+     "label": "GLUTES",
+     "at": "glutes",
+     "from": 1.9
+    }
+   ],
+   "say": "One. Split squats. Straight down, switch legs."
+  },
+  {
+   "kind": "move",
+   "clip": "push_up",
+   "num": "#2",
+   "title": "Push-Ups",
+   "sub": "CHEST \u00b7 TRICEPS",
+   "chips": [
+    "10 REPS",
+    "x3 SETS"
+   ],
+   "min": 3.6,
+   "callouts": [
+    {
+     "label": "CHEST",
+     "at": "chest",
+     "from": 1.0
+    },
+    {
+     "label": "TRICEPS",
+     "at": "triceps",
+     "from": 1.6
+    }
+   ],
+   "say": "Two. Push-ups. Body in one line."
+  },
+  {
+   "kind": "move",
+   "clip": "glute_bridge",
+   "num": "#3",
+   "title": "Glute Bridges",
+   "sub": "GLUTES \u00b7 HAMSTRINGS",
+   "chips": [
+    "12 REPS",
+    "x3 SETS"
+   ],
+   "min": 4.0,
+   "callouts": [
+    {
+     "label": "GLUTES",
+     "at": "glutes",
+     "from": 1.1
+    },
+    {
+     "label": "HAMSTRINGS",
+     "at": "hamstrings",
+     "from": 1.8
+    }
+   ],
+   "say": "Three. Glute bridges. Drive through the heels."
+  }
+ ],
+ "finale": {
+  "title": "FULL QUEST",
+  "line": "3 MOVES \u00b7 3 MIN",
+  "save": "SAVE THIS FOR LATER",
+  "cells": [
+   {
+    "clip": "split_squat",
+    "label": "1. SPLIT SQUATS",
+    "note": "8 EACH LEG \u00b7 x3"
+   },
+   {
+    "clip": "push_up",
+    "label": "2. PUSH-UPS",
+    "note": "10 REPS \u00b7 x3"
+   },
+   {
+    "clip": "glute_bridge",
+    "label": "3. GLUTE BRIDGES",
+    "note": "12 REPS \u00b7 x3"
+   }
+  ],
+  "say": "Save this, and subscribe for daily quests."
+ }
+}
