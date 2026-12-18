@@ -249,7 +249,7 @@ def _pu_setup():
         W.y = shoulder((top + bot) / 2).y + 0.02 * S
     y0, _, z1 = trunk_box(Q(X, 90 - top), pivot(top)); toe = fpos + turn(qf, TOE0 - FIK0)
     return dict(qf=qf, fpos=fpos, pivot=pivot, shoulder=shoulder, W=W, top=top, bot=bot, elbow_bot=elbow(bot),
-                clear=low_z(Q(X, 90 - bot), pivot(bot)) - floor_z, box=(y0, toe.y + 0.04, z1))
+                clear=low_z(Q(X, 90 - bot), pivot(bot)) - floor_z, box=(y0 - 0.14 * S, toe.y + 0.04, z1))   # hair + head scale stay in frame
 PU = _pu_setup()
 HD0 = (rp("ORG-hand.L", "tail") - rp("ORG-hand.L")).normalized()
 def pushup_pose(t):

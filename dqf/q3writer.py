@@ -34,7 +34,7 @@ MOVES = {
     # 2026-12-18 (owner: "Build new 3D moves")
     "push_up": {"title": "Push-Ups", "sub": "CHEST · TRICEPS", "chips": ["10 REPS", "x3 SETS"], "min": 3.6,
                 "callouts": [("CHEST", "chest", 1.0), ("TRICEPS", "triceps", 1.6)], "label": "PUSH-UPS", "note": "10 REPS · x3",
-                "name": "push up", "cue": "body in one line, chest to the floor"},
+                "name": "push up", "cue": "body in one line, lower with control"},
     "split_squat": {"title": "Split Squats", "sub": "QUADS · GLUTES", "chips": ["8 EACH LEG", "x3 SETS"], "min": 4.2,
                     "callouts": [("QUADS", "quads", 1.3), ("GLUTES", "glutes", 1.9)], "label": "SPLIT SQUATS", "note": "8 EACH LEG · x3",
                     "name": "split squat", "cue": "straight down, back knee toward the floor, switch legs"},
