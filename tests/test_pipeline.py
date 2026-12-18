@@ -709,7 +709,7 @@ def _q3_words(kind):
             "xray": ["Slow-mo scan: your quads light up first, then your glutes drive you up.", "Now ten reps. Sit back, heels down."]}[kind]
     return {"title": "Queue Popped? 3 Moves Before Ranked" if kind == "routine" else "3 Squat Mistakes Gamers Make (And The Fix)",
             "hook_small": "QUEUE TIMER", "hook_big": "RUNNING?", "hook_say": "Waiting for your match? Stand up.", "says": says,
-            "finale_title": "FULL QUEST", "save_line": "SAVE IT FOR YOUR NEXT QUEUE", "finale_say": "Save it, and subscribe for a new quest every day.",
+            "finale_title": "FULL QUEST", "save_line": "SAVE IT FOR YOUR NEXT QUEUE", "finale_say": "Save it, and subscribe for tomorrow's quest.",
             "description": "A quick home workout no equipment for gamers.\nStop if anything hurts; ask a pro if you have an injury. #shorts",
             "tags": ["home workout no equipment", "gamer workout"], "first_comment": "What are you queueing for right now?",
             "search_phrase": "home workout no equipment"}
@@ -803,3 +803,17 @@ def test_3d_and_routine_shorts_keep_the_mains_loop():
     desc2, comment2, shouted2 = main.with_mains(ep["description"], hist)
     assert desc2 == ep["description"] and comment2 == mains.QUESTION and shouted2 is None   # a shout-out is used once
     assert mains.with_shoutout("no series\nline two\nline three", "S").split("\n")[2] == "S"   # no series line: line 3
+
+
+def test_q3_snap_finale():
+    """2026-12-18 improvement task: the 3D finale was ~5 s of a ~22 s Short (14-word line + 1.5 s tail). The line is now
+    <= 9 words and the finale = max(3.2 s, line + 1.0 s), still long enough for the subscribe tap to land."""
+    from dqf import q3writer as W, quest3d as Q
+    o = _q3_words("xray")
+    assert W.check("xray", o, [], ("squat",)) == []
+    long = dict(o, finale_say="Save this rep and subscribe for a new quest every day.")   # the 12-19 line: 11 words
+    assert any("finale_say has 11 words" in e for e in W.check("xray", long, [], ("squat",)))
+    assert any("subscribe" in e for e in W.check("xray", dict(o, finale_say="Save it for your next queue."), [], ("squat",)))
+    assert Q.finale_len(4.06) < 4.06 + 1.5 and Q.finale_len(2.3) == 3.3 and Q.finale_len(1.0) == Q.FIN_MIN
+    # the subscribe button needs sub >= finale +0.9 and sub <= end -1.6 (tap at +0.7, then SUBSCRIBED shows)
+    assert Q.FIN_MIN >= .9 + 1.6

@@ -24,6 +24,7 @@ def fake_spec(ep):
 def newest_episode():
     for d in sorted((core.ROOT / "episodes").glob("2*/episode.json"), reverse=True):
         ep = json.loads(d.read_text(encoding="utf8"))
+        if "narration" not in ep: continue          # 3D (quest3d) episodes have their own engine and audit
         if (core.ROOT / "assets/sprites" / ep["exercise"] / ep.get("build", "lv99")).exists(): return ep
     pytest.skip("no episode with its sprite set in the checkout")
 

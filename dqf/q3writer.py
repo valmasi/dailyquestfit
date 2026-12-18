@@ -111,7 +111,7 @@ def check(kind, o, kw, moves=()):
     if kind != "routine" and "squat" not in o["title"].lower(): errs.append("title must say 'squat' (search)")
     for k, n in (("hook_small", 16), ("hook_big", 12), ("finale_title", 14), ("save_line", 28)):
         if not o.get(k) or len(o[k]) > n: errs.append(f"{k} must be 1-{n} characters (is {len(o.get(k) or '')})")
-    lim = {"hook_say": 8, "finale_say": 14}
+    lim = {"hook_say": 8, "finale_say": 9}   # finale 9 words (was 14): snap finale, 2026-12-18
     for k, n in lim.items():
         if _words(o[k]) > n: errs.append(f"{k} has {_words(o[k])} words (max {n})")
     if "subscrib" not in o["finale_say"].lower(): errs.append("finale_say must ask them to subscribe")
@@ -221,7 +221,7 @@ Write:
 - hook_say: <=8 words spoken over the first frame; talk to the viewer (you/your or a question), no filler opener.
 - says: as described above.
 - finale_title (<=14 chars, ALL CAPS) + save_line (<=28 chars, ALL CAPS, e.g. "SAVE IT FOR YOUR NEXT QUEUE").
-- finale_say: <=14 words, ask them to save it and subscribe for a new quest every day.
+- finale_say: <=9 words, ask them to save it and subscribe for tomorrow's quest (e.g. "Save it and subscribe for tomorrow's quest.").
 - search_phrase: ONE phrase copied exactly from the search list; the FIRST line of the description contains it word for word.
 - description: 1-2 short lines + "Stop if anything hurts; ask a pro if you have an injury." + 3-5 hashtags incl. #shorts.
 - tags: 8-12, starting with the search phrase.

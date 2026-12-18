@@ -834,6 +834,15 @@
    "test": "Compare the engaged ratio (viewed vs swiped away) on uploads displaying rank crests on Frame 0 against historical controls.",
    "day": "2026-12-18",
    "status": "new"
+  },
+  {
+   "idea": "Snap finale for the 3D Shorts: the spoken finale line max 9 words (was 14, e.g. 'Save it and subscribe for tomorrow's quest.') and the finale = max(3.2 s, line + 1.0 s) (was max(3.6 s, line + 1.5 s)); the move grid, save line and subscribe tap still land.",
+   "where": "3D writer + timeline (dqf/q3writer.py check/prompt, dqf/quest3d.py finale_len)",
+   "why": "The 3D format lost the 12-13 snap outro: the 12-19 x-ray Short spends 5.1 s of 21.8 s (23%) on the finale; insights: stop lengthy outros, rival Shorts ~19 s.",
+   "effort": "S",
+   "test": "Avg % viewed, finale retention and loops on 3D Shorts written from the 2026-12-19 run on vs the first 3D Shorts (pilots + 12-19); subscribers per 1k must not fall.",
+   "day": "2026-12-18",
+   "status": "done"
   }
  ]
 }

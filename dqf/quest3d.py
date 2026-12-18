@@ -5,7 +5,7 @@ An episode is pilots/<id>/episode.json (hand-written for the pilot; the writer w
   segs    [{kind: "move", clip, title, num?, sub?, chips?, badge?, callouts?, speed?, say, min?, reps?}
            {kind: "cine", shot: {prompt, seconds, ref}, label?, say?}]          cine = Gemini Omni (cached, usage-billed)
   finale  {title, line?, save, say, cells?: [{clip, label, icon?, color?, note?}], hero?}
-Layout: hook >= 1.7 s, each segment long enough for its line, finale >= 3.6 s. Captions are built from the spoken
+Layout: hook >= 1.7 s, each segment long enough for its line, finale >= 3.2 s (line + 1.0 s). Captions are built from the spoken
 words (max 4 words / 26 characters per caption) and also written as captions.srt for YouTube.
 
   python -m dqf.quest3d cine <id>             make the cinematic shots (paid, ~$0.22 per 3 s at 720p; cached)
@@ -18,7 +18,15 @@ from . import core, voice as V, sound, stage
 ROOT = core.ROOT
 CLIPS = ROOT / "assets/clips"
 CINE = ROOT / "assets/cine"
-HOOK_MIN, SEG_MIN, SEG_TAIL, FIN_MIN = 1.7, 3.0, 0.9, 3.6
+HOOK_MIN, SEG_MIN, SEG_TAIL, FIN_MIN, FIN_TAIL = 1.7, 3.0, 0.9, 3.2, 1.0
+# Snap finale (2026-12-18 improvement task): the 3D finale ran max(3.6 s, line + 1.5 s), ~5 s of a ~22 s Short (23%), with a
+# 14-word line; insights' "stop doing: lengthy outros" and the rival's ~19 s Shorts. Now the line is <= 9 words (q3writer)
+# and the tail 1.0 s, floor 3.2 s: the cells (+0.6 s), save line (+0.8 s) and subscribe tap (sub >= +0.9, tap +0.7) still land.
+
+
+def finale_len(say_s):
+    """seconds from the finale's start to the end of the Short; the spoken line starts at +0.3 s."""
+    return round(max(FIN_MIN, say_s + FIN_TAIL), 2)
 BANNED = re.compile(r"\b(fat|burn(s|ing)?|slim|lose weight|weight loss|belly|kg|pounds|lbs|tone up|cure|heal|injur\w*|pain|"
                     r"guarantee\w*|in \d+ days|by day \d+|doctor|medical|knee damage|ruin)\b", re.I)
 
@@ -98,7 +106,7 @@ def build(pid):
     fin = round(t, 2); F = dict(ep["finale"])
     for c in F.get("cells", []): clips.setdefault(c["clip"], clip_meta(c["clip"]))
     if F.get("hero"): clips.setdefault(F["hero"], clip_meta(F["hero"]))
-    dur = round(t + max(FIN_MIN, durs.get("finale", 0) + 1.5), 2); at["finale"] = fin + .3
+    dur = round(t + finale_len(durs.get("finale", 0)), 2); at["finale"] = fin + .3
     vr = V.speak([{"text": x, "at": at[k]} for k, x in parts if x], d / "voice.wav", voice=vo)
     core.save(d / "voice.json", vr)
     caps = caption_chunks(vr["words"]); srt(caps, d / "captions.srt")
