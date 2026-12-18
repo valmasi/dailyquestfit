@@ -22,7 +22,10 @@ function q3Draw(name, seg, t, box = Q3, alpha = 1, fixed = null) {
     const bw = c.ub[2] - c.ub[0], bh = c.ub[3] - c.ub[1]; s = Math.min(box.w / bw, box.h / bh);
     x0 = box.x + (box.w - bw * s) / 2 - c.ub[0] * s; y0 = box.y + box.h - bh * s - c.ub[1] * s;
   } else {
-    s = Q3S; x0 = W / 2 - im.width * s / 2; y0 = Q3_FLOOR - im.height * s;
+    // wide floor moves (push-up, bridge) must keep head and feet inside the frame: cap the scale by the clip's widest
+    // pose, and centre the figure itself (its union box), not the render frame
+    const uw = c.ub[2] - c.ub[0]; s = Math.min(Q3S, (W - 60) / uw);
+    x0 = W / 2 - (c.ub[0] + uw / 2) * s; y0 = Q3_FLOOR - im.height * s;
     if (c.ub[3] < c.h - 60) y0 += (c.h - 12 - c.ub[3]) * s;   // floor moves (push-up, bridge) are framed higher: drop the body onto the floor ring
   }
   ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(im, x0, y0, im.width * s, im.height * s); ctx.restore();
