@@ -78,6 +78,23 @@ Weaker, for the next iteration:
 - The music and sound effects are the synthesised set already used by the daily Shorts.
 - The AI viewer score (the paid Gemini review used by the daily pipeline) was not run on the pilots.
 
+## Weak spots fixed (owner 2026-12-18 "Fix weak spots first")
+Verified on a test branch first: four test Shorts (p1-p3 + `p4_floor_check` with push-up, split squat and glute
+bridge), all QA PASS (run 50282205019), reviewed by eye, then merged to main.
+
+| Weak spot | Fix |
+|---|---|
+| Hero only ~45% of the frame height | the clip is drawn up to 1.18x, with the feet on a lower floor line (y 1540) and a tighter header. The scale is capped by each clip's widest pose so the push-up and bridge stay in frame, and the figure is centred on its own bounding box. |
+| LV.1 vs LV.99 contrast in the hook | the hook LV.99 is pushed 45% past the build (shape key -0.45); the LV.1 slouch is kept |
+| Vest missing the 2D design details | copper diagonal across the front + double chevron on the left chest, drawn in the shader |
+| Small realistic eyes | cartoon eyeliner line on the upper lids |
+| 3-move finale had an empty 4th box | the 3rd box is centred |
+| Callout leader lines crossed (glute bridge) | labels on each side take the slot order whose lines do not cross |
+| Clips | all 10 moves re-rendered (run 50276475657), every joint QA PASS |
+
+Still open: the music is the shared synth set (better music needs licensed tracks with attribution); the calf raise
+stays a small movement.
+
 ## Incident found during the pilot
 PyTorch 2.16 (released between runs) breaks the Kokoro narration: spaCy's curated-transformers needs
 `torch.jit.script`. The daily push-up Shorts would also have failed at their next build. Both `daily.yml` and
