@@ -86,7 +86,7 @@ shadow.data.materials.append(sm)
 # ------------------------------------------------------------------ pose helpers
 base = {b.name: (b.rotation_mode, b.location.copy(), b.rotation_quaternion.copy(), b.rotation_euler.copy(), b.scale.copy()) for b in pb}
 # limb switches some moves change (push-up arms in IK with an elbow pole, bridge knees with a pole); keyed every frame
-PROPS0 = {(b, k): float(pb[b][k]) for b in ("upper_arm_parent.L", "upper_arm_parent.R", "thigh_parent.L", "thigh_parent.R")
+PROPS0 = {(b, k): pb[b][k] for b in ("upper_arm_parent.L", "upper_arm_parent.R", "thigh_parent.L", "thigh_parent.R")
           if b in pb for k in ("IK_FK", "pole_vector") if k in pb[b].keys()}
 def restore():
     for b in pb:
@@ -94,7 +94,7 @@ def restore():
         b.rotation_mode = m; b.location = l; b.rotation_quaternion = q; b.rotation_euler = e; b.scale = s
     for (b, k), v in PROPS0.items(): pb[b][k] = v
 def setp(b, k, v):
-    if (b, k) in PROPS0: pb[b][k] = v
+    if (b, k) in PROPS0: pb[b][k] = type(PROPS0[(b, k)])(v)       # pole_vector is a bool on this rig, IK_FK a float
 touched = set()
 def rest3(name): return pb[name].bone.matrix_local.to_3x3()
 def to_local(name, qw):
@@ -458,7 +458,9 @@ def new_actions(name):
         a = bpy.data.actions.new(f"{name}.{idb.name}"); a.use_fake_user = True; ad.action = a; acts[idb.name] = a
     return acts
 def key_frame(f, glow, xray, yaw, t, dist, zt, cy=0.0, up=0.25):
-    for (bn, k) in PROPS0: pb[bn].keyframe_insert(f'["{k}"]', frame=f)
+    for (bn, k) in PROPS0:
+        try: pb[bn].keyframe_insert(f'["{k}"]', frame=f)
+        except (TypeError, RuntimeError): pass        # not animatable: it is set per move before that move renders
     for n in touched:
         b = pb[n]; b.keyframe_insert("location", frame=f)
         b.keyframe_insert("rotation_quaternion" if b.rotation_mode == "QUATERNION" else "rotation_euler", frame=f)

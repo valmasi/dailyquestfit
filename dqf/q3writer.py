@@ -31,6 +31,16 @@ MOVES = {
     "squat_slow": {"title": "Tempo Squats", "sub": "QUADS · GLUTES", "chips": ["5 SLOW REPS", "x3 SETS"], "min": 5.0,
                    "callouts": [("QUADS", "quads", 2.2), ("GLUTES", "glutes", 3.0)], "label": "TEMPO SQUATS", "note": "5 SLOW · x3",
                    "name": "tempo squat", "cue": "three seconds down, heels down, back flat"},
+    # 2026-12-18 (owner: "Build new 3D moves")
+    "push_up": {"title": "Push-Ups", "sub": "CHEST · TRICEPS", "chips": ["10 REPS", "x3 SETS"], "min": 3.6,
+                "callouts": [("CHEST", "chest", 1.0), ("TRICEPS", "triceps", 1.6)], "label": "PUSH-UPS", "note": "10 REPS · x3",
+                "name": "push up", "cue": "body in one line, chest to the floor"},
+    "split_squat": {"title": "Split Squats", "sub": "QUADS · GLUTES", "chips": ["8 EACH LEG", "x3 SETS"], "min": 4.2,
+                    "callouts": [("QUADS", "quads", 1.3), ("GLUTES", "glutes", 1.9)], "label": "SPLIT SQUATS", "note": "8 EACH LEG · x3",
+                    "name": "split squat", "cue": "straight down, back knee toward the floor, switch legs"},
+    "glute_bridge": {"title": "Glute Bridges", "sub": "GLUTES · HAMSTRINGS", "chips": ["12 REPS", "x3 SETS"], "min": 4.0,
+                     "callouts": [("GLUTES", "glutes", 1.1), ("HAMSTRINGS", "hamstrings", 1.8)], "label": "GLUTE BRIDGES",
+                     "note": "12 REPS · x3", "name": "glute bridge", "cue": "drive through the heels, squeeze at the top"},
 }
 # calf_raise is out until its clip is fixed (2026-12-18 AI viewer: the stiff shoe pivots like the whole foot floats)
 BLOCKED = {"calf_raise"}
