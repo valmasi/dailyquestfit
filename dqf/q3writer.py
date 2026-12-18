@@ -180,7 +180,7 @@ def episode(kind, o, number, moves, moment):
                  "callouts": [{"label": "QUADS", "at": "quads", "from": 2.2}, {"label": "GLUTES", "at": "glutes", "from": 3.4}], "say": says[0]},
                 {"kind": "move", "clip": xr, "title": "Now Real Speed", "chips": ["10 REPS", "x3 SETS"], "reps": 2,
                  "callouts": [{"label": "QUADS", "at": "quads", "from": .6}, {"label": "GLUTES", "at": "glutes", "from": .9}], "say": says[1]}]
-        fin = {"title": o["finale_title"].upper(), "line": "10 SQUATS · 3 SETS", "save": o["save_line"].upper(), "hero": "squat"}
+        fin = {"title": o["finale_title"].upper(), "line": "10 SQUATS · 3 SETS", "save": o["save_line"].upper(), "hero": xr}   # the locked x-ray clip here too (AI viewer saw the finale flicker)
     fin["say"] = o["finale_say"]
     desc = o["description"].strip() + f"\nDaily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}."
     return {"format": "quest3d", "kind": kind, "moment": moment, "moves": list(moves), "exercise": moves[0], "number": number,
