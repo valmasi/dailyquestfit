@@ -18,6 +18,8 @@ function q3Draw(name, seg, t, box = Q3, alpha = 1, fixed = null) {
   if (box !== Q3) {        // small cells: fit the union box of the visible pixels
     const bw = c.ub[2] - c.ub[0], bh = c.ub[3] - c.ub[1]; s = Math.min(box.w / bw, box.h / bh);
     x0 = box.x + (box.w - bw * s) / 2 - c.ub[0] * s; y0 = box.y + box.h - bh * s - c.ub[1] * s;
+  } else if (c.ub[3] < c.h - 60) {
+    y0 += c.h - 12 - c.ub[3];   // floor moves (push-up, bridge) are framed higher: drop the body onto the arena floor ring
   }
   ctx.save(); ctx.globalAlpha *= alpha; ctx.drawImage(im, x0, y0, im.width * s, im.height * s); ctx.restore();
   return { i, s, x0, y0, a: c.anchors[i] };
@@ -55,7 +57,7 @@ function q3Callouts(seg, t, fr) {
   if (!fr || !seg.callouts) return;
   const items = seg.callouts.map((c, k) => {
     const p = fr.a[c.at]; if (!p) return null;
-    const ax = Q3.x + p[0], ay = Q3.y + p[1], st = seg.t0 + (c.from != null ? c.from : .6 + .25 * k);
+    const ax = fr.x0 + p[0] * fr.s, ay = fr.y0 + p[1] * fr.s, st = seg.t0 + (c.from != null ? c.from : .6 + .25 * k);
     return { ...c, ax, ay, st, side: ax < Q3.x + Q3.w / 2 ? 'L' : 'R' };
   }).filter(Boolean).filter(c => t >= c.st);
   // keep the labels apart: per side, sort by anchor height and push down where they would overlap

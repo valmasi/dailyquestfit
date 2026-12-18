@@ -34,6 +34,10 @@ The daily Shorts are 3D quest Shorts (config publish.format: quest3d): dqf/q3wri
 code from the QA-passed motion library assets/clips/motion.json), dqf/quest3d.py renders it and runs the 3D QA gate, then
 the AI viewer (dqf.main.viewer_check). Kinds rotate routine, form_check, routine, xray. A held 3D Short falls back to the
 old single push-up Short, so no day is empty; the old 2D sprite-library builds are off while quest3d is on.
+- 3D move library (2026-12-18, owner "Build new 3D moves"): jumping_jack, squat (+ slow, 3 wrong-form), calf_raise (shoes
+  bend at the toes now), push_up (knuckle, IK arms), split_squat, glute_bridge. Routines rotate q3writer.ORDERS, using
+  only orders whose clips are in assets/clips and passed joint QA. Floor clips are dropped onto the arena ring by the engine.
+  Iterate poses fast with blender-clips `extra=--qa-only` (no renders, ~3 min).
 - New moves come from blender/motion.py (joint QA on every frame) rendered by .github/workflows/blender-clips.yml; merge
   the clip folders into assets/clips and the move's entry into assets/clips/motion.json (never overwrite the whole file).
 - Test a 3D Short: write one with `dqf.q3writer.write('_test-x', hist, n)`, then `python -m dqf.quest3d make _test-x --stills`,

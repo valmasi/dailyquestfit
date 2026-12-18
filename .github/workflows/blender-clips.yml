@@ -48,7 +48,7 @@ jobs:
           [ "$N" -gt 20 ] && N=20
           mkdir -p out
           xvfb-run -a -s "-screen 0 1920x1080x24" ~/blender/blender -b --factory-startup --python blender/motion.py -- "$PWD/out" \
-            --clip --moves="$MOVES" --chunk="$CHUNK/$N" $EXTRA 2>&1 | grep -E "^\[|PASS|FAIL|SUMMARY|chunk|Error|Traceback|File \"" | tail -60
+            --clip --moves="$MOVES" --chunk="$CHUNK/$N" $EXTRA 2>&1 | grep -E "^\[|PASS|FAIL|SUMMARY|GEOMETRY|chunk|Error|Traceback|File \"" | tail -60
       - uses: actions/upload-artifact@v4
         with: {name: "chunk-${{ matrix.chunk }}", path: "out/clips\nout/hook_*.png\nout/motion.json\nout/motion_library.blend", retention-days: 3, if-no-files-found: error}
   merge:

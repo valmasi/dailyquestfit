@@ -4,7 +4,7 @@ Owner 2026-12-18: "route 1" = the daily Shorts switch to the 3D format of the th
 structure (which clips, callouts, chips, sets, finale grid) is fixed in code from the QA-passed motion library
 (assets/clips/motion.json); Gemini writes only the words inside hard limits checked here. Three kinds rotate:
 
-  routine     3 moves (jumping jacks, squats, calf raises) in a gamer moment ("queue popped", "respawn timer"...)
+  routine     3 moves (jumping jacks, squats, push-ups, split squats, glute bridges...) in a gamer moment ("queue popped", "respawn timer"...)
   form_check  3 squat mistakes (red WRONG) + the slow-mo fix (green RIGHT)
   xray        slow-mo x-ray squat (quads, then glutes) + 10 real-speed reps
 
@@ -31,12 +31,41 @@ MOVES = {
     "squat_slow": {"title": "Tempo Squats", "sub": "QUADS · GLUTES", "chips": ["5 SLOW REPS", "x3 SETS"], "min": 5.0,
                    "callouts": [("QUADS", "quads", 2.2), ("GLUTES", "glutes", 3.0)], "label": "TEMPO SQUATS", "note": "5 SLOW · x3",
                    "name": "tempo squat", "cue": "three seconds down, heels down, back flat"},
+    # 2026-12-18 (owner: "Build new 3D moves")
+    "push_up": {"title": "Push-Ups", "sub": "CHEST · TRICEPS", "chips": ["10 REPS", "x3 SETS"], "min": 3.6,
+                "callouts": [("CHEST", "chest", 1.0), ("TRICEPS", "triceps", 1.6)], "label": "PUSH-UPS", "note": "10 REPS · x3",
+                "name": "push up", "cue": "body in one line, lower with control"},
+    "split_squat": {"title": "Split Squats", "sub": "QUADS · GLUTES", "chips": ["8 EACH LEG", "x3 SETS"], "min": 4.2,
+                    "callouts": [("QUADS", "quads", 1.3), ("GLUTES", "glutes", 1.9)], "label": "SPLIT SQUATS", "note": "8 EACH LEG · x3",
+                    "name": "split squat", "cue": "straight down, back knee toward the floor, switch legs"},
+    "glute_bridge": {"title": "Glute Bridges", "sub": "GLUTES · HAMSTRINGS", "chips": ["12 REPS", "x3 SETS"], "min": 4.0,
+                     "callouts": [("GLUTES", "glutes", 1.1), ("HAMSTRINGS", "hamstrings", 1.8)], "label": "GLUTE BRIDGES",
+                     "note": "12 REPS · x3", "name": "glute bridge", "cue": "drive through the heels, squeeze at the top"},
 }
-# calf_raise is out until its clip is fixed (2026-12-18 AI viewer: the stiff shoe pivots like the whole foot floats)
-BLOCKED = {"calf_raise"}
-ORDERS = tuple(o for o in (("jumping_jack", "squat", "squat_slow"), ("squat", "jumping_jack", "squat_slow"),
-                           ("jumping_jack", "squat_slow", "squat"), ("jumping_jack", "squat", "calf_raise"))
-               if not BLOCKED & set(o))
+# Routines rotate through these (2026-12-18: push-ups, split squats and glute bridges joined; calf raises back once
+# the trainers bend at the toes). An order is used only when every clip in it is in the library and passed joint QA.
+BLOCKED = set()
+ORDERS = (("jumping_jack", "push_up", "squat"), ("split_squat", "push_up", "glute_bridge"),
+          ("jumping_jack", "squat", "push_up"), ("squat_slow", "push_up", "glute_bridge"),
+          ("jumping_jack", "split_squat", "push_up"), ("squat", "glute_bridge", "calf_raise"),
+          ("jumping_jack", "squat", "squat_slow"), ("push_up", "split_squat", "calf_raise"))
+CLIPS = core.ROOT / "assets" / "clips"
+
+
+def available(orders=ORDERS):
+    """the orders whose clips are all present and QA-passed (assets/clips/motion.json)."""
+    try: lib = json.loads((CLIPS / "motion.json").read_text(encoding="utf8")).get("moves", {})
+    except Exception: lib = {}
+    ok = {m for m, v in lib.items() if (v.get("qa") or {}).get("pass") and (CLIPS / m / "clip.json").exists()}
+    return [o for o in orders if set(o) <= ok and not BLOCKED & set(o)] or [("jumping_jack", "squat", "squat_slow")]
+
+
+def order_for(hist):
+    """next routine's moves: by how many 3D routines were already made, so back-to-back routines differ."""
+    n = sum(1 for e in hist if e.get("format") == "quest3d" and e.get("kind") == "routine" and e.get("status") in ("scheduled", "made"))
+    av = available(); return av[n % len(av)]
+
+
 MISTAKES = (  # clip, segment title, red callout, anchor, words the spoken fix must contain (one of)
     ("squat_knees_in", "Knees Cave In", "KNEES IN", "knees", ("knee",)),
     ("squat_heels_up", "Heels Lift", "HEELS UP", "heels", ("heel", "foot", "feet")),
@@ -159,7 +188,7 @@ def episode(kind, o, number, moves, moment):
 def write(ep_id, hist, number, recent_titles=()):
     kind, made = kind_for(hist)
     moment = moment_for(hist)
-    moves = ORDERS[(made // len(CYCLE)) % len(ORDERS)] if kind == "routine" else ("squat",)
+    moves = order_for(hist) if kind == "routine" else ("squat",)
     kw = keywords(kind)
     ins = core.load(core.STATE / "insights.json", {}) or {}
     notes = ("What our channel's numbers say (follow it unless it breaks a rule): " + " ".join(ins.get("writer_notes", [])[:6])) if ins.get("writer_notes") else ""
