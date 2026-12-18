@@ -165,6 +165,10 @@ def squat_pose(p, fault=None):
     if fault == "heels_up":
         for s in "LR": rot_local(f"foot_heel_ik.{s}", (1, 0, 0), HEEL_SIGN * 24 * p)
     return {"quads": p, "glutes": 0.85 * p, "lower_back": (0.9 * p if fault == "back_round" else 0.0), "_xray": ease(p / 0.45)}
+def xray_lock(g):
+    g = dict(g); g["_xray"] = 1.0
+    g["quads"] = max(g.get("quads", 0), 0.5); g["glutes"] = max(g.get("glutes", 0), 0.45)
+    return g
 VALGUS_SIGN, HEEL_SIGN = float(opt("valgus_sign", "1")), float(opt("heel_sign", "1"))
 
 def jj_pose(t):
@@ -348,6 +352,10 @@ MOVES = {
     "jumping_jack":     dict(seconds=1.6, fn=jj_pose, yaw=15, fault=None),
     "calf_raise":       dict(seconds=2.6, fn=calf_pose, yaw=84, fault=None),       # side-on: the heel lift reads
     # slow motion: the same phase function over a 2.5x longer loop (keyed on every frame, so it stays smooth)
+    # x-ray mode locked on (2026-12-18): the scan wipe that reversed on every rep read as "pants toggling to shorts" to the
+    # AI viewer; here the joggers stay scanned away and the quads/glutes stay lit, so the anatomy view never flickers
+    "squat_xray":       dict(seconds=3.2, fn=lambda t: xray_lock(squat_pose(squat_phase(t))), yaw=40, fault=None),
+    "squat_slow_xray":  dict(seconds=8.0, fn=lambda t: xray_lock(squat_pose(squat_phase(t))), yaw=40, fault=None),
     "squat_slow":       dict(seconds=8.0, fn=lambda t: squat_pose(squat_phase(t)), yaw=40, fault=None),
     # 2026-12-18 new moves: box = (min y, max y, max z) of the move for the camera (floor moves are framed sideways)
     "push_up":          dict(seconds=2.6, fn=pushup_pose, yaw=66, fault=None, box=PU["box"]),
