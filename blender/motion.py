@@ -240,7 +240,8 @@ def _pu_setup():
     dmax = math.sqrt(UA * UA + FA * FA - 2 * UA * FA * math.cos(math.radians(180 - 125)))
     for _ in range(3):
         top = bisect(lambda b: (shoulder(b) - W).length - 0.975 * (UA + FA), 1, 60)
-        bot_e = bisect(lambda b: (shoulder(b) - W).length - dmax, 0, top)            # elbow limit 125 deg
+        fe = lambda b: (shoulder(b) - W).length - dmax                               # elbow limit 125 deg
+        bot_e = bisect(fe, 0, top) if fe(0) < 0 else 0.0
         bot = max(bot_e, bisect(lambda b: low_z(Q(X, 90 - b), pivot(b)) - floor_z - CHEST_GAP, 0, top))
         W.y = shoulder((top + bot) / 2).y + 0.02 * S
     y0, _, z1 = trunk_box(Q(X, 90 - top), pivot(top)); toe = fpos + turn(qf, TOE0 - FIK0)
@@ -373,7 +374,10 @@ def measure():
         v[f"sh.{s}"], v[f"wr.{s}"], v[f"hip.{s}"] = P(f"ORG-upper_arm.{s}"), P(f"ORG-hand.{s}"), P(f"ORG-thigh.{s}")
         v[f"knee.{s}"], v[f"ank.{s}"], v[f"knuck.{s}"] = P(f"ORG-shin.{s}"), P(f"ORG-shin.{s}", "tail"), P(f"ORG-f_middle.01.{s}")
         for bn in ("thigh", "shin", "upper_arm", "forearm"):
-            b_ = f"ORG-{bn}.{s}"; m[f"stretch.{s}.{bn}"] = abs((P(b_, "tail") - P(b_)).length / blen(b_) - 1) * 100
+            b_ = f"ORG-{bn}.{s}"; m[f"_bonelen.{s}.{bn}"] = abs((P(b_, "tail") - P(b_)).length / blen(b_) - 1) * 100
+        # real over-reach (what IK stretch does): joint-to-joint distance longer than the straight limb
+        m[f"reach.{s}.leg"] = ((P(f"ORG-shin.{s}", "tail") - P(f"ORG-thigh.{s}")).length / (TH + SHN) - 1) * 100
+        m[f"reach.{s}.arm"] = ((P(f"ORG-forearm.{s}", "tail") - P(f"ORG-upper_arm.{s}")).length / (UA + FA) - 1) * 100
     sh, hp = (v["sh.L"] + v["sh.R"]) / 2, (v["hip.L"] + v["hip.R"]) / 2
     an, kn = (v["ank.L"] + v["ank.R"]) / 2, (v["knee.L"] + v["knee.R"]) / 2
     m["body_line"] = ang(hp - sh, an - hp)          # 0 = shoulders-hips-ankles in one line (plank)
@@ -392,7 +396,7 @@ def lowest_mesh_z():
         oe.to_mesh_clear()
     return lo
 LIMITS = {"knee_flex": (0, 145), "hip_flex": (0, 130), "elbow_flex": (0, 150), "trunk_lean": (0, 60), "spine_bend": (0, 45),
-          "stretch": (0, 2.0)}
+          "reach": (-100, 1.0)}
 
 def qa(name, frames, fault):
     rows = []
@@ -458,8 +462,9 @@ def qa(name, frames, fault):
         checks["back knee clears the floor (joint >= 7 cm)"] = kb >= 0.07
         checks["trunk tall (lean < 20)"] = out_["trunk_lean"] < 20
         checks["feet planted (< 1.5 cm)"] = res["toe_slide_cm"] < 1.5
-    def legst(r): return round(max(r[f"stretch.{s}.{b}"] for s in "LR" for b in ("thigh", "shin")), 1)
-    res["leg_stretch_by_frame"] = [legst(r) for r in rows[::max(1, len(rows) // 12)]]
+    def legst(r): return round(max(r[f"_bonelen.{s}.{b}"] for s in "LR" for b in ("thigh", "shin")), 1)
+    res["bonelen_by_frame"] = [legst(r) for r in rows[::max(1, len(rows) // 12)]]
+    res["reach_max"] = {k: round(v, 1) for k, v in out_.items() if k.startswith("reach")}
     res["checks"] = checks; res["pass"] = all(checks.values())
     return res
 
