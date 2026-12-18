@@ -366,8 +366,25 @@ def vest_cut(nt, x, y, z):
     f_top = node_math(nt, "SUBTRACT", map_range(nt, ax, 0.065, 0.085, z_sh + 0.06, z_sh + 0.012), z)  # stand collar
     f = node_math(nt, "MINIMUM", node_math(nt, "MINIMUM", f_bot, f_arm), f_top)
     trim = node_math(nt, "LESS_THAN", f, 0.010)
-    zip_ = node_math(nt, "MULTIPLY", node_math(nt, "LESS_THAN", ax, 0.0035), node_math(nt, "LESS_THAN", y, y_mid))
-    return node_math(nt, "GREATER_THAN", f, 0.0), node_math(nt, "MAXIMUM", trim, zip_)
+    front = node_math(nt, "LESS_THAN", y, y_mid)
+    zip_ = node_math(nt, "MULTIPLY", node_math(nt, "LESS_THAN", ax, 0.0035), front)
+    # 2D-design details (owner's character sheet): a copper diagonal across the front, rising to his left (+x),
+    # and a double chevron badge on his left chest
+    U = z_sh - z_hip
+    zl = node_math(nt, "MULTIPLY_ADD", x, 0.35 * U / 0.32, z_hip + (0.2 + 0.35 * 0.15 / 0.32) * U)   # line through (-0.15, .2U) and (.17, .55U)
+    diag = node_math(nt, "MULTIPLY", node_math(nt, "LESS_THAN", node_math(nt, "ABSOLUTE", node_math(nt, "SUBTRACT", z, zl)), 0.0055), front)
+    diag = node_math(nt, "MULTIPLY", diag, node_math(nt, "GREATER_THAN", ax, 0.006))                  # the zip stays one clean line
+    cx, cz = 0.085, z_hip + 0.74 * U
+    dxa = node_math(nt, "ABSOLUTE", node_math(nt, "SUBTRACT", x, cx))
+    chev = None
+    for off in (0.0, -0.022):                       # two V's pointing down, one under the other
+        fv = node_math(nt, "SUBTRACT", node_math(nt, "SUBTRACT", z, cz + off), node_math(nt, "MULTIPLY", dxa, 0.9))
+        band = node_math(nt, "MULTIPLY", node_math(nt, "GREATER_THAN", fv, -0.0001), node_math(nt, "LESS_THAN", fv, 0.0095))
+        v = node_math(nt, "MULTIPLY", band, node_math(nt, "LESS_THAN", dxa, 0.026))
+        chev = v if chev is None else node_math(nt, "MAXIMUM", chev, v)
+    chev = node_math(nt, "MULTIPLY", chev, front)
+    acc = node_math(nt, "MAXIMUM", node_math(nt, "MAXIMUM", trim, zip_), node_math(nt, "MAXIMUM", diag, chev))
+    return node_math(nt, "GREATER_THAN", f, 0.0), acc
 vest_region = body & (zrel > z_hip - 0.01) & (zrel < z_sh + 0.09) & (ax_ < 0.2) & ~(arm_dom & (ax_ > 0.155))
 vest = piece("vest", vest_region, 0.018, cloth_mat("vest", TEAL, COPPER, vest_cut, wipe=(z_hip - 0.03, z_sh + 0.12)))
 # joggers: continuous angle around each leg's centre line (per 1.5 cm slice) -> the copper side stripe is drawn at angle 0
@@ -508,6 +525,8 @@ brow = np.zeros(N)
 for c, _ in centres.values():
     dx = x - c[0]; sg = np.sign(c[0]) * dx
     brow[body & (sg > -0.016) & (sg < 0.03) & (ny_ < -0.4) & (z > c[2] + 0.017 - 0.12 * dx * dx / 0.03) & (z < c[2] + 0.034 - 0.2 * dx * dx / 0.03)] = 1
+    # cartoon eyeliner: a dark upper-lid line makes the small realistic eyes read at Shorts size
+    brow[body & (np.abs(dx) < 0.017) & (ny_ < -0.3) & (y < c[1] - 0.004) & (z > c[2] + 0.006 - 0.25 * dx * dx / 0.017) & (z < c[2] + 0.0125 - 0.25 * dx * dx / 0.017)] = 1
 brow = smooth(brow, 1)
 soft["brow"] = brow
 soft["face"] = smooth((head & (co[:, 1] < eye_y + 0.05) & (co[:, 2] < eye_z + 0.07)).astype(float), 3)

@@ -612,12 +612,12 @@ if "--hook" in FLAGS and ck == 0:
     cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.lens = 50
     for g in GROUPS: skin.node_tree.nodes["act_" + g].outputs[0].default_value = 0.0     # no glow / x-ray left over
     for mn in ("joggers", "vest"): bpy.data.materials[mn].node_tree.nodes["xray"].outputs[0].default_value = 0.0
-    for tag, lv in (("hook_lv1", 1.0), ("hook_lv99", 0.0)):
+    for tag, lv in (("hook_lv1", 1.0), ("hook_lv99", -0.45)):     # hook LV.99 pushed 45% past the build (key slider min -1)
         restore(); touched.clear()
         for o in sc.objects:
             if o.data and getattr(o.data, "shape_keys", None) and "LV1" in o.data.shape_keys.key_blocks:
-                o.data.shape_keys.key_blocks["LV1"].value = lv
-        if lv:
+                kb_ = o.data.shape_keys.key_blocks["LV1"]; kb_.slider_min = -1.0; kb_.value = lv
+        if lv > 0:
             rot("torso", Q(X, 6)); rot("chest", Q(X, 24)); rot("hips", Q(X, -8))      # slumped gamer posture
             if "neck" in pb: rot("neck", Q(X, 22))
             arms(abd=-6, flex=14)
@@ -625,7 +625,7 @@ if "--hook" in FLAGS and ck == 0:
             rot("chest", Q(X, -6)); arms(abd=22)
             for s_, sg in (("L", 1), ("R", -1)): move(f"foot_ik.{s_}", (0.05 * sg, 0, 0))
         bpy.context.view_layer.update()
-        V = FIG * 1.16; d = V / (2 * math.tan(VFOV / 2)); a = math.radians(18 if lv else -14)
+        V = FIG * 1.16; d = V / (2 * math.tan(VFOV / 2)); a = math.radians(18 if lv > 0 else -14)
         zc = floor_z - 0.04 * FIG + V / 2
         cam.location = Vector((math.sin(a) * d, -math.cos(a) * d, zc + 0.1))
         cam.rotation_euler = (Vector((0, 0, zc)) - cam.location).to_track_quat("-Z", "Y").to_euler()
