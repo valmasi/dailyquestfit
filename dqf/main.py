@@ -98,11 +98,13 @@ def routine_slot(slot, at, hist, n, up):
     if up:
         d = core.ROOT / "episodes" / ep_id
         desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(core.CFG["publish"]["hashtags"]))
+        desc, comment, shouted = with_mains(desc, hist)
+        if shouted: entry["shouted_for"] = shouted
         vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
         thumb = YT.thumbnail(vid, d / "thumb.jpg")
         voice = core.load(d / "voice.json", {}) or {}
         cap = YT.captions(vid, seo.srt(voice["words"])) if voice.get("words") else None
-        entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=ep["first_comment"])
+        entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=comment, mains=True)
         core.log(f"scheduled routine https://youtube.com/shorts/{vid} for {at}")
     record(entry); hist.append(entry)
     return True
@@ -110,6 +112,16 @@ def routine_slot(slot, at, hist, n, up):
 
 def quest3d_on():
     return core.CFG["publish"].get("format", "single") == "quest3d"
+
+
+def with_mains(desc, hist):
+    """The gamer-mains loop for the routine and 3D formats too (2026-12-18, cloud): the first 3D Shorts used the writer's
+    own one-off comment question, so the mains tally (which reads only Shorts marked mains=True) and the description
+    shout-out stopped the day the format changed. -> (description with the shout-out on line 3 if a winner is waiting,
+    first comment = the mains question, the video shouted out for or None)."""
+    shout = mains.unused(hist)
+    if shout: desc = mains.with_shoutout(desc, mains.shoutout_line(shout["top"], shout.get("number")))
+    return desc, mains.QUESTION, shout and shout["video"]
 
 
 SQUAT_NOTE = ("Squat standard (NSCA/ACE): a forward trunk lean with the back flat and the torso roughly parallel to the shins is "
@@ -155,10 +167,12 @@ def quest3d_slot(slot, at, hist, n, up):
     if up:
         d = core.ROOT / "episodes" / ep_id
         desc = ep["description"] + ("" if "#shorts" in ep["description"].lower() else "\n" + " ".join(core.CFG["publish"]["hashtags"]))
+        desc, comment, shouted = with_mains(desc, hist)
+        if shouted: entry["shouted_for"] = shouted
         vid = YT.upload(str(d / "final.mp4"), {"title": ep["title"], "description": desc, "tags": ep["tags"]}, publish_at=at)
         thumb = YT.thumbnail(vid, d / "thumb.jpg")
         cap = YT.captions(vid, (d / "captions.srt").read_text(encoding="utf8")) if (d / "captions.srt").exists() else None
-        entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=ep["first_comment"])
+        entry.update(status="scheduled", video=vid, thumb=thumb, captions=bool(cap), first_comment=comment, mains=True)
         core.log(f"scheduled 3D https://youtube.com/shorts/{vid} for {at}")
     record(entry); hist.append(entry)
     return True

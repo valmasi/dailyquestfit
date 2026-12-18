@@ -67,10 +67,12 @@ def shoutout_line(games, number):
 
 
 def with_shoutout(desc, line):
-    """Put the shout-out on line 3 (line 1 = search phrase, line 2 = series line)."""
+    """Put the shout-out right after the series line ("Daily Quest #N: ..."), line 2 in the single format but the LAST
+    line in the 3D format; line 3 if there is no series line (line 1 = search phrase)."""
     if not line: return desc
     lines = desc.strip().split("\n")
-    return "\n".join(lines[:2] + [line] + lines[2:])
+    at = next((i + 1 for i, l in enumerate(lines) if l.startswith("Daily Quest #")), 2)
+    return "\n".join(lines[:at] + [line] + lines[at:])
 
 
 def pending(hist, now, hours=20):

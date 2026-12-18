@@ -3,10 +3,12 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (56)
+## New (54)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
+| 2026-12-10 | Render dynamic fighting-game hitbox wireframes over the avatar during form cues, using green collision capsules for correct joint alignment and red hurtboxes for mechanical flaws. | engine | M | Analyze scene retention during the form breakdown window (seconds 4 to 12) targeting an improvement over the 45.17 percent average percentage viewed baseline from Short #1. |
+| 2026-12-10 | Hide an intentional visual glitch easter egg in the background canvas, such as a magenta-black missing texture cube or a t-posing background NPC, with a pinned comment asking players to spot the bug. | engine | S | Track rewatch rate and comments per 1,000 views across 5 glitch-tagged uploads against the current 12.0 comments per 1k baseline. |
 | 2026-12-10 | Style the on-screen pacing tracker as an authentic LiveSplit speedrun timer HUD with real-time green delta splits and a gold split banner on rep 10. | engine | M | Compare the 100 percent completion rate and average watch seconds between LiveSplit HUD variants and traditional rep counter variants. |
 | 2026-12-10 | Trigger a punchy retro 8-bit game-over sound bite precisely when the LV.1 form flaw flashes, instantly cutting back to the full phonk bassline upon the LV.99 correction. | sound | S | Measure the engaged view ratio (viewed versus swiped away) targeting an increase above the 27.5 percent benchmark on Short #1. |
 | 2026-12-10 | Display a darkened silhouette card of tomorrow's quest boss in the final 1.5 seconds labeled 'Next Raid Boss Unlocks in 24h: Subscribe to Equip Your Party'. | writer | S | Evaluate subscriber conversion per 1,000 views over a 7-day upload sequence against the current baseline of zero subscribers across initial uploads. |
@@ -42,13 +44,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-16 | Integrate a real-time arcade Combo Streak Multiplier in the upper canvas that scales from 1x to 10x with escalating color tiers synchronized to the phonk turnaround tempo. | canvas engine | S | Average percentage viewed (avg_pct) across published Shorts, aiming to lift channel baseline from ~46%-48% to over 60%. |
 | 2026-12-16 | End the Quest Complete card with an official Server Rank Benchmark challenge asking viewers to comment their current continuous PR to be assigned Bronze, Gold, or Diamond rank tier. | writer | S | Comments per 1,000 views, targeting a shift from our current 0.0 baseline toward the rival benchmark of 0.2 to 0.5 comments per 1k. |
 | 2026-12-16 | Display an animated RPG Skill Tree constellation in the final 1.5 seconds that illuminates today's node and draws a pulsing electric branch to tomorrow's locked movement node. | canvas engine | M | Subscribers gained per 1,000 views, benchmarking whether visual skill branches lift channel subscription conversion above 0. |
-| 2026-12-17 | Add timestamped routine chapter markers to the video description for each distinct exercise move to trigger Google and YouTube Key Moments indexing in search results. | seo | S | Compare YouTube search impressions and search traffic percentage across 5 uploads with description timestamps against the historical 25% baseline. |
 | 2026-12-17 | Shift the scheduled upload window from 16:00 UTC to 21:00 UTC to intersect peak evening gaming wind-down and mobile viewing hours. | upload | S | Track initial 2-hour Shorts feed impressions and engaged view ratio across 5 uploads published at 21:00 UTC versus our 16:00 UTC baseline. |
 | 2026-12-17 | Pin a low-friction session check-in comment prompting viewers to post their daily gaming grind time to claim their daily recovery XP. | comments | S | Measure comments per 1k views and unique commenters over the next 5 Shorts to break the current channel flatline of 0.0 comments per 1k. |
 | 2026-12-17 | Organize multi-move routines into distinct RPG Class Specialization playlists with dedicated keyword-rich playlist descriptions. | series | M | Monitor YouTube Studio playlist start counts, playlist view count, and average watch time per playlist over a 14-day observation window. |
-| 2026-12-17 | Build an internal analytics report correlating inbound search terms with 3-second retention and average percentage viewed to identify high-retention keyword themes. | insights | M | Identify the top 3 query clusters with above-average retention and test their inclusion in upcoming titles, measuring kept_3s and average view duration. |
 
-## Done (25)
+## Done (27)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -77,10 +77,13 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-16 | Count only VIEWER comments in insights and the angle learner: our own pinned first comment was counted as engagement on every Short. | insights | S | docs/INSIGHTS.md Comments/1k reads 0 for Shorts with no viewer comments; the angle learner metrics exclude our own comments. |
 | 2026-12-16 | Search terms that found us: read the real YouTube search terms that brought viewers (Analytics insightTrafficSourceDetail), show them in docs/INSIGHTS.md and the analyst prompt, and put proven workout terms for the exercise (2+ views, no game/gear searches) FIRST in the writer's search phrases. | insights / seo | S | Search share and search-sourced views on Shorts written from 2026-12-17 on; how often search_phrase is a proven term. |
 | 2026-12-17 | Brainstorm that knows what is built and buildable: it sees EVERY built idea (not the last 60 texts), the rejected ones and the backlog, drops near-verbatim repeats in code, and while CLAUDE.md has the owner's OVERHAUL IN PROGRESS freeze it asks only for ideas the improvement task may build (SEO, upload, comments, series, insights) that still work after the rebuild. | insights | S | Share of new ideas in docs/IDEAS.md that are buildable under the freeze (where = seo/upload/comments/series/insights) and that the next improvement tasks pick from the backlog instead of their own. |
+| 2026-12-17 | Build an internal analytics report correlating inbound search terms with 3-second retention and average percentage viewed to identify high-retention keyword themes. | insights | M | Identify the top 3 query clusters with above-average retention and test their inclusion in upcoming titles, measuring kept_3s and average view duration. |
+| 2026-12-18 | Keep the gamer-mains loop in the 3D (and routine) format: first comment = 'What's your main right now?' (tallied ~20 h later) and the next Short's description shouts out the most-named main right after the series line. | comments / upload (dqf/main.py with_mains, dqf/mains.py with_shoutout) | S | Comments per 1k views and commenters per Short on 3D Shorts (first public 2026-12-19); 'mains' records with counts in state/history.jsonl and 'shouted_for' on 3D Shorts. |
 
-## Rejected (2)
+## Rejected (3)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
 | 2026-12-15 | Link each quest directly to a complementary movement quest using YouTube Shorts native Related Video metadata, supported by an end-card verbal bridge: Tap below to start Phase 2. | upload/seo | S | Track click-through rate on the Related Video link within YouTube Studio Analytics and measure if subs_per_1k and total channel session duration increase. |
 | 2026-12-16 | Render an overarching PvE Boss Health Bar across the top HUD (e.g., 'Boss: Desk Neck') that visibly takes chunk damage on each rep and shatters upon rep 10 lockout. | canvas engine | M | Scene retention across the 10-15s and 15-20s windows, measuring whether mid-video drop-off reduces to below 5% lost per scene. |
+| 2026-12-17 | Add timestamped routine chapter markers to the video description for each distinct exercise move to trigger Google and YouTube Key Moments indexing in search results. | seo | S | Compare YouTube search impressions and search traffic percentage across 5 uploads with description timestamps against the historical 25% baseline. |

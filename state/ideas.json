@@ -779,6 +779,16 @@
    "day": "2026-12-17",
    "status": "done",
    "done": "2026-12-17: per-Short search terms + aimed vs found + term avg % viewed (dqf.insights.search_by_short/term_themes)"
+  },
+  {
+   "idea": "Keep the gamer-mains loop in the 3D (and routine) format: first comment = 'What's your main right now?' (tallied ~20 h later) and the next Short's description shouts out the most-named main right after the series line.",
+   "where": "comments / upload (dqf/main.py with_mains, dqf/mains.py with_shoutout)",
+   "why": "The 3D format went live on 2026-12-18 with the writer's own one-off comment question and no mains=True flag, so the mains tally and the description shout-out (our only comment reward loop) silently stopped the day the format changed.",
+   "effort": "S",
+   "test": "Comments per 1k views and commenters per Short on 3D Shorts (first public 2026-12-19); 'mains' records with counts in state/history.jsonl and 'shouted_for' on 3D Shorts.",
+   "day": "2026-12-18",
+   "status": "done",
+   "done": "2026-12-18 (cloud): main.with_mains used by the 3D and routine uploads; shout-out goes after the 'Daily Quest #N' line"
   }
  ]
 }

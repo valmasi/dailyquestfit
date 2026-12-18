@@ -761,3 +761,23 @@ def test_quest3d_slot_falls_back_when_held(monkeypatch):
     assert rec[0]["status"] == "held" and rec[0]["format"] == "quest3d"
     monkeypatch.setitem(core.CFG["publish"], "format", "single")
     assert M.quest3d_slot(slot, "x", [], 11, False) is False and len(rec) == 1
+
+
+def test_3d_and_routine_shorts_keep_the_mains_loop():
+    """2026-12-18 (cloud): the 3D format used the writer's one-off comment, so the mains tally and shout-out stopped."""
+    from dqf import main, mains, q3writer
+    o = {"description": "Squat form for beginners: three bugs, one fix.\nStop if anything hurts; ask a pro if you have an injury.\n#shorts #squat",
+         "title": "t", "hook_small": "a", "hook_big": "b", "hook_say": "c", "says": ["w", "x", "y", "z"], "finale_title": "f", "save_line": "s",
+         "finale_say": "Subscribe.", "tags": ["squat form for beginners"], "first_comment": "Rank?", "search_phrase": "squat form for beginners"}
+    ep = q3writer.episode("form_check", o, 11, ("squat",), "queue popped")
+    hist = [{"status": "scheduled", "video": "v10", "number": 10, "mains": True},
+            {"status": "mains", "video": "v10", "number": 10, "top": ["Elden Ring"]}]
+    desc, comment, shouted = main.with_mains(ep["description"], hist)
+    lines = desc.split("\n")
+    assert lines[0].startswith("Squat form for beginners")                   # search phrase stays on line 1
+    assert lines[-2].startswith("Daily Quest #11") and lines[-1] == mains.shoutout_line(["Elden Ring"], 10)
+    assert comment == mains.QUESTION and shouted == "v10"
+    hist.append({"status": "scheduled", "video": "v11", "shouted_for": "v10", "mains": True})
+    desc2, comment2, shouted2 = main.with_mains(ep["description"], hist)
+    assert desc2 == ep["description"] and comment2 == mains.QUESTION and shouted2 is None   # a shout-out is used once
+    assert mains.with_shoutout("no series\nline two\nline three", "S").split("\n")[2] == "S"   # no series line: line 3
