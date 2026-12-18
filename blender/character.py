@@ -406,7 +406,16 @@ shoes = bpy.data.objects.new("shoes", shoes_me); bpy.context.scene.collection.ob
 shoes.parent = rig; shoes.matrix_parent_inverse = rig.matrix_world.inverted()
 sco = np.array([v.co[:] for v in shoes_me.vertices])
 for s_, sgn in (("L", 1), ("R", -1)):
-    g = shoes.vertex_groups.new(name=f"DEF-foot.{s_}"); g.add([int(i) for i in np.nonzero(np.sign(sco[:, 0]) == sgn)[0]], 1.0, "REPLACE")
+    # 2026-12-18 (AI viewer: the stiff shoe made the calf raise look like floating): the toe box follows DEF-toe,
+    # blended over 4 cm across the ball of the foot, so the trainer bends at the toes when the heel lifts
+    idx = np.nonzero(np.sign(sco[:, 0]) == sgn)[0]
+    tb = bone(f"DEF-toe.{s_}")
+    wt = np.zeros(len(idx)) if tb is None else np.clip((tb[0][1] + 0.01 - sco[idx, 1]) / 0.04, 0, 1)
+    wt = wt * wt * (3 - 2 * wt)
+    gf = shoes.vertex_groups.new(name=f"DEF-foot.{s_}"); gt = shoes.vertex_groups.new(name=f"DEF-toe.{s_}")
+    for i, w in zip(idx, wt):
+        if w < 1: gf.add([int(i)], float(1 - w), "REPLACE")
+        if w > 0: gt.add([int(i)], float(w), "REPLACE")
 ra = shoes_me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); ra.data.foreach_set("vector", sco.astype(np.float32).ravel())
 am = shoes.modifiers.new("rig", "ARMATURE"); am.object = rig
 sh_s = shoes.modifiers.new("smooth", "SUBSURF"); sh_s.levels = 1; sh_s.render_levels = 3
