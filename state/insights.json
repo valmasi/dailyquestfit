@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T15:53+00:00",
+ "at": "2026-12-19T15:05+00:00",
  "ours": [
   {
    "video": "FAYU07ddjh8",
@@ -12,10 +12,10 @@
    "seconds": 25.63,
    "published": "2026-12-07T16:00:00Z",
    "views": 87,
-   "engaged_ratio": 0.244,
-   "avg_pct": 48.2,
+   "engaged_ratio": 0.253,
+   "avg_pct": 46.2,
    "avg_seconds": 12,
-   "kept_3s": 1.048,
+   "kept_3s": 1,
    "search_share": 0.26,
    "likes_per_1k": 0.0,
    "comments_per_1k": 0.0,
@@ -26,7 +26,7 @@
    "hook": "FIX YOUR FORM / LV.99 PUSH-UP",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 22,
+    "YT_SEARCH": 23,
     "SHORTS": 64
    },
    "search_phrase": null,
@@ -35,64 +35,64 @@
      "scene": "0-1.5 s",
      "from": 0.0,
      "to": 0.059,
-     "watch_start": 1.19,
-     "watch_end": 1.143,
-     "lost": 0.048,
-     "vs_similar": 0.448
+     "watch_start": 1.182,
+     "watch_end": 1.136,
+     "lost": 0.045,
+     "vs_similar": 0.443
     },
     {
      "scene": "1.5-3 s",
      "from": 0.059,
      "to": 0.117,
-     "watch_start": 1.143,
-     "watch_end": 1.048,
-     "lost": 0.095,
-     "vs_similar": 0.34
+     "watch_start": 1.091,
+     "watch_end": 1,
+     "lost": 0.091,
+     "vs_similar": 0.335
     },
     {
      "scene": "3-6 s",
      "from": 0.117,
      "to": 0.234,
-     "watch_start": 1.048,
-     "watch_end": 0.476,
-     "lost": 0.571,
-     "vs_similar": 0.248
+     "watch_start": 1,
+     "watch_end": 0.455,
+     "lost": 0.545,
+     "vs_similar": 0.244
     },
     {
      "scene": "6-10 s",
      "from": 0.234,
      "to": 0.39,
-     "watch_start": 0.476,
-     "watch_end": 0.381,
-     "lost": 0.095,
-     "vs_similar": 0.229
+     "watch_start": 0.455,
+     "watch_end": 0.364,
+     "lost": 0.091,
+     "vs_similar": 0.227
     },
     {
      "scene": "10-15 s",
      "from": 0.39,
      "to": 0.585,
-     "watch_start": 0.381,
-     "watch_end": 0.333,
-     "lost": 0.048,
-     "vs_similar": 0.305
+     "watch_start": 0.364,
+     "watch_end": 0.318,
+     "lost": 0.045,
+     "vs_similar": 0.301
     },
     {
      "scene": "15-20 s",
      "from": 0.585,
      "to": 0.78,
-     "watch_start": 0.333,
-     "watch_end": 0.333,
+     "watch_start": 0.318,
+     "watch_end": 0.318,
      "lost": 0.0,
-     "vs_similar": 0.533
+     "vs_similar": 0.527
     },
     {
      "scene": "20 s-end",
      "from": 0.78,
      "to": 1.0,
-     "watch_start": 0.333,
-     "watch_end": 0.238,
-     "lost": 0.095,
-     "vs_similar": 0.587
+     "watch_start": 0.318,
+     "watch_end": 0.227,
+     "lost": 0.091,
+     "vs_similar": 0.585
     }
    ],
    "search_terms": [
@@ -122,11 +122,11 @@
    "seconds": 25.03,
    "published": "2026-12-08T16:00:00Z",
    "views": 37,
-   "engaged_ratio": 0.25,
-   "avg_pct": 44.1,
+   "engaged_ratio": 0.27,
+   "avg_pct": 43.0,
    "avg_seconds": 11,
-   "kept_3s": null,
-   "search_share": 0.25,
+   "kept_3s": 0.9,
+   "search_share": 0.24,
    "likes_per_1k": 0.0,
    "comments_per_1k": 0.0,
    "viewer_comments": 0,
@@ -136,13 +136,77 @@
    "hook": "LV.1 TO LV.99 / PUSH-UP CHALLENGE",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 1,
+    "YT_CHANNEL": 2,
     "YT_SEARCH": 9,
     "YT_OTHER_PAGE": 0,
     "SHORTS": 26
    },
    "search_phrase": "push-up challenge",
-   "retention": null,
+   "retention": [
+    {
+     "scene": "0-1.5 s",
+     "from": 0.0,
+     "to": 0.06,
+     "watch_start": 1.1,
+     "watch_end": 1,
+     "lost": 0.1,
+     "vs_similar": 0.304
+    },
+    {
+     "scene": "1.5-3 s",
+     "from": 0.06,
+     "to": 0.12,
+     "watch_start": 1,
+     "watch_end": 0.9,
+     "lost": 0.1,
+     "vs_similar": 0.201
+    },
+    {
+     "scene": "3-6 s",
+     "from": 0.12,
+     "to": 0.24,
+     "watch_start": 0.9,
+     "watch_end": 0.7,
+     "lost": 0.2,
+     "vs_similar": 0.134
+    },
+    {
+     "scene": "6-10 s",
+     "from": 0.24,
+     "to": 0.4,
+     "watch_start": 0.7,
+     "watch_end": 0.4,
+     "lost": 0.3,
+     "vs_similar": 0.106
+    },
+    {
+     "scene": "10-15 s",
+     "from": 0.4,
+     "to": 0.599,
+     "watch_start": 0.4,
+     "watch_end": 0.3,
+     "lost": 0.1,
+     "vs_similar": 0.091
+    },
+    {
+     "scene": "15-20 s",
+     "from": 0.599,
+     "to": 0.799,
+     "watch_start": 0.3,
+     "watch_end": 0.2,
+     "lost": 0.1,
+     "vs_similar": 0.083
+    },
+    {
+     "scene": "20 s-end",
+     "from": 0.799,
+     "to": 1.0,
+     "watch_start": 0.2,
+     "watch_end": 0.1,
+     "lost": 0.1,
+     "vs_similar": 0.161
+    }
+   ],
    "search_terms": [
     {
      "term": "gods of pushups gameplay",
@@ -165,12 +229,12 @@
    "format": "single",
    "seconds": 24.77,
    "published": "2026-12-09T16:00:00Z",
-   "views": 8,
-   "engaged_ratio": 0.571,
-   "avg_pct": 57.6,
-   "avg_seconds": 14,
+   "views": 9,
+   "engaged_ratio": 0.625,
+   "avg_pct": 51.5,
+   "avg_seconds": 12,
    "kept_3s": null,
-   "search_share": 0.86,
+   "search_share": 0.75,
    "likes_per_1k": 0.0,
    "comments_per_1k": 0.0,
    "viewer_comments": 0,
@@ -180,7 +244,7 @@
    "hook": "LV.1 DESK SITTER / UPGRADE TO LV.99",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "YT_CHANNEL": 1,
+    "YT_CHANNEL": 2,
     "YT_SEARCH": 6
    },
    "search_phrase": "push-ups for beginners",
@@ -199,8 +263,8 @@
    "seconds": 25.77,
    "published": "2026-12-11T16:00:00Z",
    "views": 171,
-   "engaged_ratio": 0.159,
-   "avg_pct": 44,
+   "engaged_ratio": 0.164,
+   "avg_pct": 43.4,
    "avg_seconds": 11,
    "kept_3s": 1,
    "search_share": 0.11,
@@ -213,6 +277,7 @@
    "hook": "BRONZE TIER TO / DIAMOND GLOW UP",
    "sources": {
     "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 1,
     "YT_SEARCH": 18,
     "SHORTS": 152
    },
@@ -222,18 +287,18 @@
      "scene": "0-1.5 s",
      "from": 0.0,
      "to": 0.058,
-     "watch_start": 1.037,
-     "watch_end": 1.037,
+     "watch_start": 1.036,
+     "watch_end": 1.036,
      "lost": 0.0,
-     "vs_similar": 0.224
+     "vs_similar": 0.223
     },
     {
      "scene": "1.5-3 s",
      "from": 0.058,
      "to": 0.116,
-     "watch_start": 1.037,
+     "watch_start": 1.036,
      "watch_end": 1,
-     "lost": 0.037,
+     "lost": 0.036,
      "vs_similar": 0.144
     },
     {
@@ -241,45 +306,45 @@
      "from": 0.116,
      "to": 0.233,
      "watch_start": 1,
-     "watch_end": 0.704,
-     "lost": 0.296,
-     "vs_similar": 0.106
+     "watch_end": 0.714,
+     "lost": 0.286,
+     "vs_similar": 0.105
     },
     {
      "scene": "6-10 s",
      "from": 0.233,
      "to": 0.388,
-     "watch_start": 0.704,
-     "watch_end": 0.407,
-     "lost": 0.296,
+     "watch_start": 0.714,
+     "watch_end": 0.393,
+     "lost": 0.321,
      "vs_similar": 0.094
     },
     {
      "scene": "10-15 s",
      "from": 0.388,
      "to": 0.582,
-     "watch_start": 0.37,
-     "watch_end": 0.296,
-     "lost": 0.074,
+     "watch_start": 0.357,
+     "watch_end": 0.286,
+     "lost": 0.071,
      "vs_similar": 0.073
     },
     {
      "scene": "15-20 s",
      "from": 0.582,
      "to": 0.776,
-     "watch_start": 0.296,
-     "watch_end": 0.259,
-     "lost": 0.037,
-     "vs_similar": 0.053
+     "watch_start": 0.286,
+     "watch_end": 0.25,
+     "lost": 0.036,
+     "vs_similar": 0.052
     },
     {
      "scene": "20 s-end",
      "from": 0.776,
      "to": 1.0,
-     "watch_start": 0.222,
-     "watch_end": 0.074,
-     "lost": 0.148,
-     "vs_similar": 0.087
+     "watch_start": 0.214,
+     "watch_end": 0.071,
+     "lost": 0.143,
+     "vs_similar": 0.085
     }
    ],
    "search_terms": [
@@ -329,11 +394,11 @@
    "seconds": 26.9,
    "published": "2026-12-12T16:00:00Z",
    "views": 41,
-   "engaged_ratio": 0.325,
-   "avg_pct": 61.6,
-   "avg_seconds": 16,
-   "kept_3s": 1.077,
-   "search_share": 1.0,
+   "engaged_ratio": 0.341,
+   "avg_pct": 64.1,
+   "avg_seconds": 17,
+   "kept_3s": 1.071,
+   "search_share": 0.98,
    "likes_per_1k": 0.0,
    "comments_per_1k": 0.0,
    "viewer_comments": 0,
@@ -343,6 +408,7 @@
    "hook": "YOUR CHEST IS LV.1 / UPGRADE IT NOW",
    "sources": {
     "NO_LINK_OTHER": 0,
+    "YT_CHANNEL": 1,
     "YT_SEARCH": 40
    },
    "search_phrase": "push ups a day",
@@ -351,64 +417,64 @@
      "scene": "0-1.5 s",
      "from": 0.0,
      "to": 0.056,
-     "watch_start": 1.154,
-     "watch_end": 1.077,
-     "lost": 0.077,
-     "vs_similar": 0.498
+     "watch_start": 1.143,
+     "watch_end": 1.071,
+     "lost": 0.072,
+     "vs_similar": 0.491
     },
     {
      "scene": "1.5-3 s",
      "from": 0.056,
      "to": 0.112,
-     "watch_start": 1.077,
-     "watch_end": 1.077,
+     "watch_start": 1.071,
+     "watch_end": 1.071,
      "lost": 0.0,
-     "vs_similar": 0.402
+     "vs_similar": 0.396
     },
     {
      "scene": "3-6 s",
      "from": 0.112,
      "to": 0.223,
-     "watch_start": 1.077,
-     "watch_end": 0.846,
-     "lost": 0.231,
-     "vs_similar": 0.319
+     "watch_start": 1.071,
+     "watch_end": 0.857,
+     "lost": 0.214,
+     "vs_similar": 0.311
     },
     {
      "scene": "6-10 s",
      "from": 0.223,
      "to": 0.372,
-     "watch_start": 0.846,
-     "watch_end": 0.923,
-     "lost": -0.077,
-     "vs_similar": 0.286
+     "watch_start": 0.857,
+     "watch_end": 0.929,
+     "lost": -0.072,
+     "vs_similar": 0.276
     },
     {
      "scene": "10-15 s",
      "from": 0.372,
      "to": 0.558,
-     "watch_start": 0.923,
-     "watch_end": 0.538,
-     "lost": 0.385,
+     "watch_start": 0.929,
+     "watch_end": 0.571,
+     "lost": 0.357,
      "vs_similar": 0.185
     },
     {
      "scene": "15-20 s",
      "from": 0.558,
      "to": 0.743,
-     "watch_start": 0.538,
-     "watch_end": 0.385,
-     "lost": 0.154,
-     "vs_similar": 0.147
+     "watch_start": 0.571,
+     "watch_end": 0.429,
+     "lost": 0.143,
+     "vs_similar": 0.153
     },
     {
      "scene": "20 s-end",
      "from": 0.743,
      "to": 1.0,
-     "watch_start": 0.385,
-     "watch_end": 0.154,
-     "lost": 0.231,
-     "vs_similar": 0.2
+     "watch_start": 0.429,
+     "watch_end": 0.143,
+     "lost": 0.286,
+     "vs_similar": 0.192
     }
    ],
    "search_terms": [
@@ -434,11 +500,11 @@
    "seconds": 22.7,
    "published": "2026-12-14T16:00:00Z",
    "views": 63,
-   "engaged_ratio": 0.407,
-   "avg_pct": 54.0,
+   "engaged_ratio": 0.429,
+   "avg_pct": 55.4,
    "avg_seconds": 12,
-   "kept_3s": 1.091,
-   "search_share": 0.44,
+   "kept_3s": 1.074,
+   "search_share": 0.43,
    "likes_per_1k": 0.0,
    "comments_per_1k": 0.0,
    "viewer_comments": 0,
@@ -448,8 +514,8 @@
    "hook": "SCIENCE SAYS / FIX YOUR ANGLE",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 24,
-    "SHORTS": 30
+    "YT_SEARCH": 27,
+    "SHORTS": 36
    },
    "search_phrase": "push-up form",
    "retention": [
@@ -457,74 +523,70 @@
      "scene": "0-1.5 s",
      "from": 0.0,
      "to": 0.066,
-     "watch_start": 1.091,
-     "watch_end": 1.136,
-     "lost": -0.046,
-     "vs_similar": 0.4
+     "watch_start": 1.111,
+     "watch_end": 1.111,
+     "lost": 0.0,
+     "vs_similar": 0.392
     },
     {
      "scene": "1.5-3 s",
      "from": 0.066,
      "to": 0.132,
-     "watch_start": 1.136,
-     "watch_end": 1.091,
-     "lost": 0.046,
-     "vs_similar": 0.313
+     "watch_start": 1.111,
+     "watch_end": 1.074,
+     "lost": 0.037,
+     "vs_similar": 0.291
     },
     {
      "scene": "3-6 s",
      "from": 0.132,
      "to": 0.264,
-     "watch_start": 1.091,
-     "watch_end": 0.773,
-     "lost": 0.318,
-     "vs_similar": 0.288
+     "watch_start": 1.074,
+     "watch_end": 0.778,
+     "lost": 0.296,
+     "vs_similar": 0.25
     },
     {
      "scene": "6-10 s",
      "from": 0.264,
      "to": 0.441,
-     "watch_start": 0.727,
-     "watch_end": 0.5,
-     "lost": 0.227,
-     "vs_similar": 0.331
+     "watch_start": 0.741,
+     "watch_end": 0.518,
+     "lost": 0.222,
+     "vs_similar": 0.282
     },
     {
      "scene": "10-15 s",
      "from": 0.441,
      "to": 0.661,
-     "watch_start": 0.5,
-     "watch_end": 0.318,
-     "lost": 0.182,
-     "vs_similar": 0.38
+     "watch_start": 0.518,
+     "watch_end": 0.333,
+     "lost": 0.185,
+     "vs_similar": 0.326
     },
     {
      "scene": "15-20 s",
      "from": 0.661,
      "to": 0.881,
-     "watch_start": 0.273,
-     "watch_end": 0.227,
-     "lost": 0.045,
-     "vs_similar": 0.422
+     "watch_start": 0.296,
+     "watch_end": 0.259,
+     "lost": 0.037,
+     "vs_similar": 0.387
     },
     {
      "scene": "20 s-end",
      "from": 0.881,
      "to": 1.0,
-     "watch_start": 0.182,
-     "watch_end": 0.136,
-     "lost": 0.045,
-     "vs_similar": 0.565
+     "watch_start": 0.222,
+     "watch_end": 0.148,
+     "lost": 0.074,
+     "vs_similar": 0.561
     }
    ],
    "search_terms": [
     {
      "term": "gods of pushups gameplay",
      "views": 5
-    },
-    {
-     "term": "gods of pushups",
-     "views": 1
     },
     {
      "term": "push up asmr",
@@ -548,11 +610,11 @@
    "seconds": 23.13,
    "published": "2026-12-15T16:00:00Z",
    "views": 53,
-   "engaged_ratio": 0.1,
-   "avg_pct": 77.8,
-   "avg_seconds": 18,
+   "engaged_ratio": 0.143,
+   "avg_pct": 174.3,
+   "avg_seconds": 41,
    "kept_3s": null,
-   "search_share": 0.05,
+   "search_share": 0.06,
    "likes_per_1k": 0.0,
    "comments_per_1k": 0.0,
    "viewer_comments": 0,
@@ -562,13 +624,23 @@
    "hook": "DEBUFF: DESK HUNCH / CLEANSED",
    "sources": {
     "NO_LINK_OTHER": 0,
-    "YT_SEARCH": 1,
-    "SHORTS": 18
+    "YT_SEARCH": 3,
+    "YT_OTHER_PAGE": 1,
+    "SHORTS": 44
    },
    "search_phrase": "push-ups at home",
    "retention": null,
-   "search_terms": [],
-   "target_hit": null
+   "search_terms": [
+    {
+     "term": "if you can do 10 push ups",
+     "views": 1
+    },
+    {
+     "term": "slouch",
+     "views": 1
+    }
+   ],
+   "target_hit": false
   },
   {
    "video": "z3d8Bd_c7Ls",
@@ -581,11 +653,11 @@
    "seconds": 23.23,
    "published": "2026-12-16T16:00:00Z",
    "views": 485,
-   "engaged_ratio": null,
-   "avg_pct": null,
-   "avg_seconds": null,
-   "kept_3s": null,
-   "search_share": null,
+   "engaged_ratio": 0.221,
+   "avg_pct": 55.1,
+   "avg_seconds": 13,
+   "kept_3s": 1.127,
+   "search_share": 0.06,
    "likes_per_1k": 0.0,
    "comments_per_1k": 0.0,
    "viewer_comments": 0,
@@ -593,9 +665,117 @@
    "shares_per_1k": 0.0,
    "subs": 0,
    "hook": "PATCH 1.08 UPDATE / ELBOW HITBOX FIX",
-   "sources": {},
+   "sources": {
+    "NO_LINK_OTHER": 0,
+    "YT_SEARCH": 26,
+    "YT_OTHER_PAGE": 4,
+    "SHORTS": 432
+   },
    "search_phrase": "push-up form",
-   "retention": null
+   "retention": [
+    {
+     "scene": "0-1.5 s",
+     "from": 0.0,
+     "to": 0.065,
+     "watch_start": 1.147,
+     "watch_end": 1.118,
+     "lost": 0.029,
+     "vs_similar": 0.43
+    },
+    {
+     "scene": "1.5-3 s",
+     "from": 0.065,
+     "to": 0.129,
+     "watch_start": 1.127,
+     "watch_end": 1.127,
+     "lost": 0.0,
+     "vs_similar": 0.354
+    },
+    {
+     "scene": "3-6 s",
+     "from": 0.129,
+     "to": 0.258,
+     "watch_start": 1.127,
+     "watch_end": 0.804,
+     "lost": 0.324,
+     "vs_similar": 0.33
+    },
+    {
+     "scene": "6-10 s",
+     "from": 0.258,
+     "to": 0.43,
+     "watch_start": 0.775,
+     "watch_end": 0.52,
+     "lost": 0.255,
+     "vs_similar": 0.348
+    },
+    {
+     "scene": "10-15 s",
+     "from": 0.43,
+     "to": 0.646,
+     "watch_start": 0.52,
+     "watch_end": 0.343,
+     "lost": 0.177,
+     "vs_similar": 0.391
+    },
+    {
+     "scene": "15-20 s",
+     "from": 0.646,
+     "to": 0.861,
+     "watch_start": 0.343,
+     "watch_end": 0.274,
+     "lost": 0.069,
+     "vs_similar": 0.465
+    },
+    {
+     "scene": "20 s-end",
+     "from": 0.861,
+     "to": 1.0,
+     "watch_start": 0.265,
+     "watch_end": 0.147,
+     "lost": 0.118,
+     "vs_similar": 0.594
+    }
+   ],
+   "search_terms": [
+    {
+     "term": "arthur low honor edit",
+     "views": 1
+    },
+    {
+     "term": "cătălina",
+     "views": 1
+    },
+    {
+     "term": "gods of pushups gameplay",
+     "views": 1
+    },
+    {
+     "term": "jim carrey grinch",
+     "views": 1
+    },
+    {
+     "term": "marvel rivals",
+     "views": 1
+    },
+    {
+     "term": "pixel paisagem",
+     "views": 1
+    },
+    {
+     "term": "push up assist device",
+     "views": 1
+    },
+    {
+     "term": "rivals",
+     "views": 1
+    },
+    {
+     "term": "siebe aura",
+     "views": 1
+    }
+   ],
+   "target_hit": false
   },
   {
    "video": "AriUN8kAdIg",
@@ -607,7 +787,34 @@
    "format": "single",
    "seconds": 23.36,
    "published": "2026-12-17T16:00:00Z",
-   "views": 62,
+   "views": 93,
+   "engaged_ratio": null,
+   "avg_pct": null,
+   "avg_seconds": null,
+   "kept_3s": null,
+   "search_share": null,
+   "likes_per_1k": 10.8,
+   "comments_per_1k": 0.0,
+   "viewer_comments": 0,
+   "commenters": 0,
+   "shares_per_1k": 0.0,
+   "subs": 0,
+   "hook": "LV.1 TO LV.99 / STRENGTH UPGRADE",
+   "sources": {},
+   "search_phrase": "push-ups every day",
+   "retention": null
+  },
+  {
+   "video": "UZ-j30V2QvQ",
+   "id": "20261218-16-pushup",
+   "title": "Push-Ups at Home: Desk Hunch → LV.99 Armor",
+   "angle": "debuff",
+   "look": "shades",
+   "exercise": "pushup",
+   "format": "single",
+   "seconds": 24.71,
+   "published": "2026-12-18T16:00:00Z",
+   "views": 13,
    "engaged_ratio": null,
    "avg_pct": null,
    "avg_seconds": null,
@@ -619,26 +826,26 @@
    "commenters": 0,
    "shares_per_1k": 0.0,
    "subs": 0,
-   "hook": "LV.1 TO LV.99 / STRENGTH UPGRADE",
+   "hook": "DEBUFF: DESK HUNCH / CLEANSED",
    "sources": {},
-   "search_phrase": "push-ups every day",
+   "search_phrase": "push-ups at home",
    "retention": null
   }
  ],
  "rival": {
   "handle": "@Workout4D",
   "subscribers": 4880000,
-  "videos_total": 3881,
-  "median_views": 3568.0,
-  "median_likes_per_1k": 24.15,
-  "median_comments_per_1k": 0.175,
+  "videos_total": 3884,
+  "median_views": 3561.5,
+  "median_likes_per_1k": 24.0,
+  "median_comments_per_1k": 0.255,
   "median_seconds": 19.0,
   "shorts_in_last": "34 of 50",
   "top": [
    {
     "title": "This Bed Workout Destroys Hanging Belly Fat - Waist Snatch",
-    "views": 16360,
-    "likes_per_1k": 12.7,
+    "views": 16403,
+    "likes_per_1k": 12.6,
     "comments_per_1k": 0.12,
     "seconds": 13,
     "hour_utc": 17,
@@ -646,7 +853,7 @@
    },
    {
     "title": "Flatter Belly Under Your Sweater",
-    "views": 12817,
+    "views": 12831,
     "likes_per_1k": 22.5,
     "comments_per_1k": 0.16,
     "seconds": 19,
@@ -655,8 +862,8 @@
    },
    {
     "title": "Back Rolls Smooth Out Before You Get Up",
-    "views": 10584,
-    "likes_per_1k": 22.8,
+    "views": 10600,
+    "likes_per_1k": 22.7,
     "comments_per_1k": 0.19,
     "seconds": 19,
     "hour_utc": 21,
@@ -664,7 +871,7 @@
    },
    {
     "title": "Saggy Upper Arms Tighten With Bottles",
-    "views": 10281,
+    "views": 10295,
     "likes_per_1k": 20.0,
     "comments_per_1k": 0.49,
     "seconds": 19,
@@ -673,8 +880,8 @@
    },
    {
     "title": "The 10-Minute Liquid Facelift De-Puff Your Face, Define Jawline & Tighten Neck",
-    "views": 9572,
-    "likes_per_1k": 15.3,
+    "views": 9586,
+    "likes_per_1k": 15.2,
     "comments_per_1k": 0.1,
     "seconds": 13,
     "hour_utc": 17,
@@ -682,8 +889,8 @@
    },
    {
     "title": "Day 3 Of 6 One Towel Is All It Takes To Smooth Cellulite & Saddlebags",
-    "views": 9541,
-    "likes_per_1k": 41.1,
+    "views": 9556,
+    "likes_per_1k": 41.0,
     "comments_per_1k": 0.1,
     "seconds": 62,
     "hour_utc": 17,
@@ -691,7 +898,7 @@
    },
    {
     "title": "Heavy Thighs Slim Down Lying Flat",
-    "views": 8735,
+    "views": 8751,
     "likes_per_1k": 20.5,
     "comments_per_1k": 0.23,
     "seconds": 19,
@@ -700,8 +907,8 @@
    },
    {
     "title": "Face Fat Melts Into A V Shape",
-    "views": 8542,
-    "likes_per_1k": 14.8,
+    "views": 8557,
+    "likes_per_1k": 14.7,
     "comments_per_1k": 0.0,
     "seconds": 19,
     "hour_utc": 21,
@@ -709,7 +916,7 @@
    },
    {
     "title": "Flatten Cortisol Belly & Melt Stress 12-Min Yoga Reset For Women",
-    "views": 7985,
+    "views": 7995,
     "likes_per_1k": 18.4,
     "comments_per_1k": 0.0,
     "seconds": 13,
@@ -718,8 +925,8 @@
    },
    {
     "title": "Eliminate 5 Stubborn Trouble Areas At Once 20-Min Standing Full Body Reset",
-    "views": 7493,
-    "likes_per_1k": 20.4,
+    "views": 7504,
+    "likes_per_1k": 20.7,
     "comments_per_1k": 0.53,
     "seconds": 13,
     "hour_utc": 17,
@@ -734,7 +941,7 @@
  "search_terms": [
   {
    "term": "gods of pushups gameplay",
-   "views": 15
+   "views": 16
   },
   {
    "term": "cocomelon",
@@ -761,6 +968,10 @@
    "views": 1
   },
   {
+   "term": "arthur low honor edit",
+   "views": 1
+  },
+  {
    "term": "best training packs for diamond to champ",
    "views": 1
   },
@@ -769,11 +980,27 @@
    "views": 1
   },
   {
+   "term": "cătălina",
+   "views": 1
+  },
+  {
    "term": "diy push up board build",
    "views": 1
   },
   {
-   "term": "gods of pushups",
+   "term": "if you can do 10 push ups",
+   "views": 1
+  },
+  {
+   "term": "jim carrey grinch",
+   "views": 1
+  },
+  {
+   "term": "marvel rivals",
+   "views": 1
+  },
+  {
+   "term": "pixel paisagem",
    "views": 1
   },
   {
@@ -785,7 +1012,23 @@
    "views": 1
   },
   {
+   "term": "push up assist device",
+   "views": 1
+  },
+  {
    "term": "push up battle",
+   "views": 1
+  },
+  {
+   "term": "rivals",
+   "views": 1
+  },
+  {
+   "term": "siebe aura",
+   "views": 1
+  },
+  {
+   "term": "slouch",
    "views": 1
   },
   {
@@ -793,40 +1036,39 @@
    "views": 1
   }
  ],
- "summary": "Initial traction is modest with our best video hitting 485 views on the patch-notes concept, but overall views and engagement remain low. Audience retention plummets sharply between seconds 3 and 10, showing viewers lose interest during the static quest intro before physical exercise begins. Mismatched search traffic from mobile game titles also drags down watch time, while genuine fitness searches yield significantly higher completion rates.",
- "verdict_vs_rival": "@Workout4D drastically outperforms us by delivering immediate, rapid 13-19 second visual routines, while our 23-27 second pacing and slow quest setup lose viewers before the workout starts.",
+ "summary": "We have low overall traction with our peak Short reaching 485 views via the 'patch' angle, while engaged ratios remain weak (14-43%). Retention curves reveal catastrophic drop-offs between 3s and 10s (quest card into form transition losing 20-55% of viewers), though late retention holds up relatively well. Intent match is poor due to accidental indexing on mobile gaming queries ('gods of pushups gameplay') rather than genuine workout intent.",
+ "verdict_vs_rival": "Workout4D operates in a completely different volume class with 4.88M subscribers and 3.5k+ median views using rapid 13-19s Shorts, while we currently struggle for reach below 500 views per upload.",
  "writer_notes": [
-  "Start rep movement and spoken coaching immediately at 0.0s instead of lingering on quest title cards.",
-  "Frame video game terminology around universal fitness intent (e.g., 'Hitbox Fix' or 'Form Patch') rather than obscure RPG references.",
-  "Target concrete fitness intent phrases in titles like 'How to Increase Push-Ups' rather than gamer jargon.",
-  "Add an explicit prompt for viewer interaction (e.g., 'What level is your form? Comment below') to break the 0-comment drought.",
-  "Trim script word count to target a 15-18 second total duration to match pacing standards.",
-  "Keep hooks focused on physical capability and mechanical alignment, avoiding unfulfillable transformation promises."
+  "Cut spoken intro filler; hook must directly introduce the physical movement and quest objective within 1.5 seconds.",
+  "Eliminate passive quest card reading in narration; weave instructions straight into rep cues.",
+  "Add a explicit, low-friction comment prompt (e.g., 'What level are your push-ups right now? Comment below') to break our 0-comment streak.",
+  "Target specific beginner workout terms in title and narration ('10 push ups', 'increase your push ups') which yielded our highest retention (64.1% avg_pct).",
+  "Keep full script under 18 seconds total duration to match pacing dynamics seen in top short-form fitness content."
  ],
  "scene_fixes": [
-  "quest: Compress the quest card graphic to an overlay under 1 second so movement begins by second 2.",
-  "form: Bring the primary form cue and first completed repetition directly into the 3-6 second window where drop-off currently peaks.",
-  "scan: Integrate muscle highlight graphics directly over active exercise repetitions instead of pausing the action.",
-  "outro: Eliminate slow outro sequences; cut cleanly immediately following the final rep to encourage seamless looping."
+  "quest: Compress or overlay quest card directly over physical action instead of a static 1.5-3s pause to prevent the 20-55% drop seen at 3-6s.",
+  "form: Begin rep demonstration immediately at second 2.5 rather than delaying behind introductory framing.",
+  "fact: Remove or shorten the lore/fact scene (10-15s window), which currently loses another 10-35% of remaining retention.",
+  "outro: Cut outro duration to under 2 seconds; loop ending rep back to hook to prevent the 10-28% drop in the final scene."
  ],
  "title_patterns": [
-  "Push-Up Form Patch [Version]: [Specific Fix] → [Target Tier]",
-  "[Number] Push-Ups a Day: [Level 1 Starting Point] → [Level 99 Goal]",
-  "How to Level Up Your [Exercise]: [Common Form Error] Fix",
-  "[Exercise] Hitbox Fix: [Mechanical Flaw] Cleansed"
+  "Push-Up Form Patch [Version]: [Specific Form Fix] -> LV.99",
+  "[Number] Push-Ups a Day: LV.1 [Starting Rank] -> LV.99 [Goal Rank]",
+  "Push-Ups: LV.1 [Problem] -> LV.99 [Benefit]",
+  "[Number] [Exercise] at Home: [Status Effect] -> LV.99"
  ],
- "best_hour_utc": -1,
+ "best_hour_utc": 16,
  "lean_into": [
-  "Patch notes and mechanical hitbox angles (Patch 1.08 achieved 485 views).",
-  "Tight 15-18 second durations closer to top performer benchmarks.",
-  "Clear, form-driven fitness keywords (e.g., 'how to increase push ups').",
-  "Headband and headset creator visual branding."
+  "Patch notes and glitch/fix framing (Patch 1.08 brought 485 views)",
+  "Headband look (features in our top views and longest loop times)",
+  "Shorts length under 22 seconds",
+  "Specific searchable workout volume titles (e.g. '10 Push-Ups a Day')"
  ],
  "stop_doing": [
-  "Static quest introduction screens that delay exercise demonstration past 3 seconds.",
-  "Lengthy outro and lore sequences after the physical demonstration concludes.",
-  "Vague transformation titles that attract irrelevant gaming search queries.",
-  "Producing single-exercise Shorts exceeding 22 seconds."
+  "Static quest cards that freeze visual movement at 3-6s",
+  "Vague RPG titles like 'Bronze Tier -> Diamond' that pull irrelevant gaming and cartoon search traffic",
+  "Videos exceeding 24 seconds without rapid scene transitions",
+  "Passive outro slides without engaging viewer question CTAs"
  ],
  "confidence": "low"
 }

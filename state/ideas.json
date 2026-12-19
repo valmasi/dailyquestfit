@@ -852,6 +852,51 @@
    "test": "Search share and search-sourced views on 3D routine Shorts written from the 2026-12-19 run on vs the first 3D routine (pilot 'Queue Popped? 3 Moves Before Your Match'); Hit = yes in 'Search: aimed vs found'.",
    "day": "2026-12-19",
    "status": "done"
+  },
+  {
+   "idea": "Render real-time RPG floating combat text numbers (+20 Tension, -15 Joint Strain) rising from the prime-mover muscles on the concentric phase of each rep.",
+   "where": "engine",
+   "why": "Gamers are conditioned to track floating combat numbers as visual reward feedback; displaying them anchors eyes to the avatar and combats the steep 3-6 second retention dropoff.",
+   "effort": "M",
+   "test": "Measure second 3-10 retention loss on Shorts with floating stat numbers against historical control videos.",
+   "day": "2026-12-19",
+   "status": "new"
+  },
+  {
+   "idea": "Frame form-check mistakes as an esports 'Whiffed Input / Replay Review' complete with a split-second pause-and-scan rewind visual.",
+   "where": "writer",
+   "why": "Reframes instructional fitness correction into familiar competitive gaming vod-review vernacular, removing perceived preachiness and engaging competitive curiosity.",
+   "effort": "S",
+   "test": "Compare average percentage viewed and 3-second hold rate on form-check Shorts scripted as whiffed inputs versus standard mistake framing.",
+   "day": "2026-12-19",
+   "status": "new"
+  },
+  {
+   "idea": "Render 3D wireframe collision hitboxes around critical joint angles that flash red and buckle when misaligned, snapping into solid green geometry when corrected.",
+   "where": "engine",
+   "why": "Translates complex biomechanical joint-stacking cues into intuitive gaming hitbox mechanics that nerd and gamer audiences immediately decode without medical jargon.",
+   "effort": "M",
+   "test": "Track scene retention across seconds 6-10 during the technical form cue breakdown on videos featuring wireframe hitboxes.",
+   "day": "2026-12-19",
+   "status": "new"
+  },
+  {
+   "idea": "Synthesize a bright 8-bit retro level-up fanfare and chiptune audio flourish at the exact transition frame from the LV.1 mistake to the LV.99 correction.",
+   "where": "sound",
+   "why": "An iconic, dopamine-triggering audio reward at second 3 snaps wandering viewer attention back to the screen right at our steepest historic audience dropoff point.",
+   "effort": "S",
+   "test": "Evaluate retention drop between seconds 3.0 and 6.0 on Shorts utilizing the level-up stinger compared to baseline phonk-only tracks.",
+   "day": "2026-12-19",
+   "status": "new"
+  },
+  {
+   "idea": "Include a standardized 'Quest Biomechanics Metadata' block in the description defining exercise movement patterns, joint targets, and bodyweight equipment tags.",
+   "where": "upload",
+   "why": "Inbound search analytics show algorithm confusion with mobile gaming queries like 'gods of pushups gameplay'; structured taxonomy signals YouTube's semantic index to pair the 3D aesthetic with real fitness traffic.",
+   "effort": "S",
+   "test": "Monitor YouTube Search term accuracy and search-driven view share (search_share) over a 14-day sample following description metadata standardization.",
+   "day": "2026-12-19",
+   "status": "new"
   }
  ]
 }

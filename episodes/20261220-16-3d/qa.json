@@ -1,0 +1,89 @@
+{
+ "pilot": "20261220-16-3d",
+ "pass": true,
+ "checks": {
+  "final.mp4 exists": true,
+  "1080x1920": true,
+  "30 fps": true,
+  "Shorts length 15-60 s": true,
+  "audio track": true,
+  "loudness -14 LUFS (+-1)": true,
+  "layout audit: all text inside the Shorts safe area": true,
+  "anatomy QA passed: glute_bridge": true,
+  "clip complete: glute_bridge (90 frames)": true,
+  "anatomy QA passed: push_up": true,
+  "clip complete: push_up (78 frames)": true,
+  "anatomy QA passed: split_squat": true,
+  "clip complete: split_squat (96 frames)": true,
+  "no black frames": true,
+  "no frozen picture > 1.6 s": true,
+  "captions cover every spoken word": true,
+  "captions short (<= 30 chars)": true,
+  "captions.srt written": true,
+  "narration ends before the video": true,
+  "monetisation-safe claims (no body-change/medical claims)": true,
+  "licences registered (MakeHuman CC0, Blender, Kokoro, fonts, Omni)": true,
+  "recurring cost under $1 (this Short $0.00)": true
+ },
+ "probe": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30.0,
+  "audio": true,
+  "seconds": 20.26
+ },
+ "audio": {
+  "lufs": -14.0,
+  "peak_db": -1.32
+ },
+ "usd": 0,
+ "clips": [
+  "glute_bridge",
+  "push_up",
+  "split_squat"
+ ],
+ "passed": true,
+ "scenes": {
+  "duration": 20.26,
+  "marks": [
+   [
+    "hook",
+    0
+   ],
+   [
+    "move1",
+    2.83
+   ],
+   [
+    "move2",
+    7.54
+   ],
+   [
+    "move3",
+    12.07
+   ],
+   [
+    "finale",
+    16.6
+   ]
+  ]
+ },
+ "viewer": {
+  "hook_score": 78,
+  "muscle_info_clear": 88,
+  "form_correct": true,
+  "form_notes": "All exercises show safe and effective form. Push-ups maintain a neutral spine and proper depth, split squats keep an upright posture, and glute bridges reach full hip extension.",
+  "glitch_severity": 1,
+  "glitches": [
+   "00:08 - Feet in push-up animation appear slightly stiff/awkwardly angled against the grid circle",
+   "00:12 - Hand placement during glute bridge rests slightly awkwardly on the pelvis rather than flat on the floor"
+  ],
+  "readability": 90,
+  "overall": 85,
+  "fixes": [
+   "Place the character's arms flat along the floor during the glute bridge for standard cueing.",
+   "Add subtle sound effects on reps or rep counters to reinforce the gaming HUD theme.",
+   "Improve the foot anchor animation during push-ups to show proper toe flex."
+  ]
+ }
+}
