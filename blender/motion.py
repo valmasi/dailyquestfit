@@ -307,7 +307,7 @@ def open_hands():
     C["set_fists"](FINGER_FLAT)
     for s, sg in (("L", 1), ("R", -1)):
         b = pb.get(f"thumb.01.{s}")
-        if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(THUMB_FLAT[0]), 0, math.radians(THUMB_FLAT[1]))
+        if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(THUMB_FLAT[0]), 0, math.radians(THUMB_FLAT[1]) * sg)   # mirrored: z flips
     bpy.context.view_layer.update()
 def _frame(d, n):
     d = d.normalized(); n = (n - d * n.dot(d)).normalized(); c = d.cross(n)
@@ -475,9 +475,9 @@ def measure():
         m[f"_wrist_ext.{s}"] = ang(P(f"ORG-forearm.{s}", "tail") - P(f"ORG-forearm.{s}"), hv)
         m[f"_finger_curl.{s}"] = ang(P(f"ORG-f_middle.01.{s}", "tail") - P(f"ORG-f_middle.01.{s}"),
                                      P(f"ORG-f_middle.03.{s}", "tail") - P(f"ORG-f_middle.03.{s}"))
-    # trunk clearance: everything but the hands and the legs (points behind the hips, toward the feet)
+    # trunk clearance: chest, belly, head (inside the shoulder width, ahead of the hips); hands and arms left out
     hip_y = (v["hip.L"][1] + v["hip.R"][1]) / 2
-    tr = pts[~hmask & (pts[:, 1] < hip_y)]
+    tr = pts[~hmask & (pts[:, 1] < hip_y) & (np.abs(pts[:, 0]) < 0.8 * abs(SH0.x))]
     m["_chest_gap"] = (float(tr[:, 2].min()) - floor_z) if len(tr) else 1e9
     return m
 DRESS = [o for o in (C.get("human"), bpy.data.objects.get("vest"), bpy.data.objects.get("joggers"), bpy.data.objects.get("shoes")) if o]
