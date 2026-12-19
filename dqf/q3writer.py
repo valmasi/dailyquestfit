@@ -90,16 +90,50 @@ def moment_for(hist):
     return min(MOMENTS, key=lambda m: (used.count(m), -max((i for i, u in enumerate(used) if u == m), default=-1)))
 
 
-def keywords(kind):
-    """Search phrases for the writer: squat phrases for the squat Shorts, home-workout phrases for routines."""
+ROUTINE_SEEDS = ("home workout no equipment", "quick workout", "gamer workout", "workout at home")
+MOVE_SEEDS = ("{n}s", "{n}s at home", "{n}s for beginners")
+
+
+def _squash(s): return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def _keys(m):
+    """the words a title or search phrase can use to name a move ('Push-Ups' / 'push ups' -> 'pushup'; tempo squat -> squat)."""
+    n = MOVES[m]["name"]
+    return {_squash(n), _squash(n.split()[-1])}
+
+
+def names_a_move(text, moves):
+    t = _squash(text)
+    return any(k in t for m in moves for k in _keys(m))
+
+
+def keywords(kind, moves=()):
+    """Search phrases for the writer: squat phrases for the squat Shorts; for routines, phrases that name today's moves
+    (2026-12-19: routine titles named no move, e.g. 'Queue Popped? 3 Moves Before Your Match', so nobody searching
+    'push ups at home' could find them) first, then home-workout phrases. Terms that already found us go first."""
     try:
         if kind == "routine":
             from .rwriter import keywords as rk
-            return rk("q3routine", {"search_seeds": ["home workout no equipment", "quick workout", "gamer workout", "workout at home"]})
+            from .seo import proven
+            seeds = [f.format(n=MOVES[m]["name"]) for m in moves for f in MOVE_SEEDS] + list(ROUTINE_SEEDS)
+            ranked = rk("q3routine:" + "+".join(moves) if moves else "q3routine", {"search_seeds": seeds})
+            top = [p for m in moves for p in proven(MOVES[m]["name"])]
+            out = list(dict.fromkeys(top + [k for k in ranked if names_a_move(k, moves)] + ranked))
+            return out
         from .seo import keywords as sk
         return sk("squat")
     except Exception as e:
         core.log(f"  q3 keywords unavailable: {str(e)[:120]}"); return []
+
+
+def lead_tags(tags, phrase, n=12):
+    """tags lead with the exact search phrase (CLAUDE.md SEO rule), no duplicates, max n."""
+    out, seen = [], set()
+    for t in ([phrase] if phrase else []) + list(tags or []):
+        t = " ".join(str(t).split()); k = t.lower()
+        if t and k not in seen: seen.add(k); out.append(t)
+    return out[:n]
 
 
 def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s or ""))
@@ -109,6 +143,8 @@ def check(kind, o, kw, moves=()):
     errs = []
     if not (20 <= len(o["title"]) <= 60): errs.append(f"title must be 20-60 characters (is {len(o['title'])})")
     if kind != "routine" and "squat" not in o["title"].lower(): errs.append("title must say 'squat' (search)")
+    if kind == "routine" and moves and not names_a_move(o["title"], moves):   # 2026-12-19: searchable routine titles
+        errs.append("title must name at least one of the moves (e.g. " + " / ".join(MOVES[m]["title"] for m in moves) + ") so search can find it")
     for k, n in (("hook_small", 16), ("hook_big", 12), ("finale_title", 14), ("save_line", 28)):
         if not o.get(k) or len(o[k]) > n: errs.append(f"{k} must be 1-{n} characters (is {len(o.get(k) or '')})")
     lim = {"hook_say": 8, "finale_say": 9}   # finale 9 words (was 14): snap finale, 2026-12-18
@@ -185,14 +221,14 @@ def episode(kind, o, number, moves, moment):
     desc = o["description"].strip() + f"\nDaily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}."
     return {"format": "quest3d", "kind": kind, "moment": moment, "moves": list(moves), "exercise": moves[0], "number": number,
             "title": o["title"], "series": f"DAILY QUEST #{number}", "voice": "am_michael", "hook": hook, "segs": segs, "finale": fin,
-            "description": desc, "tags": o["tags"][:12], "first_comment": o["first_comment"].strip(), "search_phrase": o["search_phrase"]}
+            "description": desc, "tags": lead_tags(o["tags"], o.get("search_phrase")), "first_comment": o["first_comment"].strip(), "search_phrase": o["search_phrase"]}
 
 
 def write(ep_id, hist, number, recent_titles=()):
     kind, made = kind_for(hist)
     moment = moment_for(hist)
     moves = order_for(hist) if kind == "routine" else ("squat",)
-    kw = keywords(kind)
+    kw = keywords(kind, moves)
     ins = core.load(core.STATE / "insights.json", {}) or {}
     notes = ("What our channel's numbers say (follow it unless it breaks a rule): " + " ".join(ins.get("writer_notes", [])[:6])) if ins.get("writer_notes") else ""
     what = {
@@ -216,13 +252,13 @@ says = 2 lines: the slow-mo scan (max 20 words, names the quads and the glutes i
 Recent titles to avoid repeating: {list(recent_titles)[-8:]}
 Search phrases people type on YouTube today: {kw[:20]}
 Write:
-- title: 20-60 chars, catchy, says what it trains{' and the word squat' if kind != 'routine' else ''}, gamer flavour welcome (no other game's name).
+- title: 20-60 chars, catchy, says what it trains{' and the word squat' if kind != 'routine' else ' and names at least one move (e.g. ' + ' / '.join(MOVES[m]['title'] for m in moves) + ') so search finds it'}, gamer flavour welcome (no other game's name).
 - hook_small (<=16 chars) + hook_big (<=12 chars): the first-frame headline, ALL CAPS, the two lines read as ONE thought about this Short's moment or mistake (e.g. "QUEUE TIMER" / "RUNNING?").
 - hook_say: <=8 words spoken over the first frame; talk to the viewer (you/your or a question), no filler opener.
 - says: as described above.
 - finale_title (<=14 chars, ALL CAPS) + save_line (<=28 chars, ALL CAPS, e.g. "SAVE IT FOR YOUR NEXT QUEUE").
 - finale_say: <=9 words, ask them to save it and subscribe for tomorrow's quest (e.g. "Save it and subscribe for tomorrow's quest.").
-- search_phrase: ONE phrase copied exactly from the search list; the FIRST line of the description contains it word for word.
+- search_phrase: ONE phrase copied exactly from the search list (for a routine, prefer one that names a move); the FIRST line of the description contains it word for word.
 - description: 1-2 short lines + "Stop if anything hurts; ask a pro if you have an injury." + 3-5 hashtags incl. #shorts.
 - tags: 8-12, starting with the search phrase.
 - first_comment: one easy question gamers can answer in a word or two (max 120 chars, ends with '?')."""

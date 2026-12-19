@@ -707,7 +707,7 @@ def _q3_words(kind):
             "form_check": ["Knees caving in? Push your knees out.", "Heels lifting? Keep your whole foot down.", "Back rounding? Chest up, back flat.",
                            "The fix: knees over toes, heels down, chest up."],
             "xray": ["Slow-mo scan: your quads light up first, then your glutes drive you up.", "Now ten reps. Sit back, heels down."]}[kind]
-    return {"title": "Queue Popped? 3 Moves Before Ranked" if kind == "routine" else "3 Squat Mistakes Gamers Make (And The Fix)",
+    return {"title": "Queue Popped? Jacks + Squats Before Ranked" if kind == "routine" else "3 Squat Mistakes Gamers Make (And The Fix)",
             "hook_small": "QUEUE TIMER", "hook_big": "RUNNING?", "hook_say": "Waiting for your match? Stand up.", "says": says,
             "finale_title": "FULL QUEST", "save_line": "SAVE IT FOR YOUR NEXT QUEUE", "finale_say": "Save it, and subscribe for tomorrow's quest.",
             "description": "A quick home workout no equipment for gamers.\nStop if anything hurts; ask a pro if you have an injury. #shorts",
@@ -817,3 +817,29 @@ def test_q3_snap_finale():
     assert Q.finale_len(4.06) < 4.06 + 1.5 and Q.finale_len(2.3) == 3.3 and Q.finale_len(1.0) == Q.FIN_MIN
     # the subscribe button needs sub >= finale +0.9 and sub <= end -1.6 (tap at +0.7, then SUBSCRIBED shows)
     assert Q.FIN_MIN >= .9 + 1.6
+
+
+def test_q3_routine_titles_name_a_move_and_tags_lead_with_the_phrase(monkeypatch):
+    """2026-12-19: routine titles like 'Queue Popped? 3 Moves Before Your Match' named no move, so a search for
+    'push ups at home' could never find them. A routine title must name one of its moves, search phrases naming
+    today's moves come first, and tags always lead with the exact search phrase."""
+    from dqf import q3writer as W, rwriter, seo
+    moves = ("split_squat", "push_up", "glute_bridge")
+    o = dict(_q3_words("routine"), title="Queue Popped? 3 Moves Before Your Match",
+             says=["One. Split squats. Back knee down.", "Two. Push-ups. Body in one line.", "Three. Glute bridges. Squeeze up top."])
+    assert any("must name at least one of the moves" in e for e in W.check("routine", o, ["home workout no equipment"], moves))
+    for t in ("Push-Ups Before Ranked: Queue Pop Quest", "Queue Pop Quest: Split Squat Speedrun", "3 Glute Bridges Moves Before Ranked",
+              "Pushups While The Queue Pops Fast"):
+        assert W.check("routine", dict(o, title=t), ["home workout no equipment"], moves) == [], t
+    assert W.names_a_move("Tempo Squats For The Lobby", ("squat_slow",)) and not W.names_a_move("Lobby Workout", ("squat_slow",))
+    seen = {}
+    monkeypatch.setattr(rwriter, "keywords", lambda tid, t: seen.setdefault("seeds", t["search_seeds"]) and
+                        ["home workout no equipment", "quick workout", "push ups at home", "glute bridges for beginners"])
+    monkeypatch.setattr(seo, "proven", lambda name, terms=None, n=3: ["10 push ups"] if name == "push up" else [])
+    kw = W.keywords("routine", moves)
+    assert "push ups at home" in seen["seeds"] and "home workout no equipment" in seen["seeds"]
+    assert kw[:3] == ["10 push ups", "push ups at home", "glute bridges for beginners"] and "quick workout" in kw
+    ep = W.episode("routine", dict(o, tags=["gamer workout", "Home Workout No Equipment", "push ups"], search_phrase="home workout no equipment"),
+                   15, moves, "queue popped")
+    assert ep["tags"] == ["home workout no equipment", "gamer workout", "push ups"]
+    assert len(W.lead_tags([f"t{i}" for i in range(20)], "p")) == 12

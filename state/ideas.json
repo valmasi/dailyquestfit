@@ -843,6 +843,15 @@
    "test": "Avg % viewed, finale retention and loops on 3D Shorts written from the 2026-12-19 run on vs the first 3D Shorts (pilots + 12-19); subscribers per 1k must not fall.",
    "day": "2026-12-18",
    "status": "done"
+  },
+  {
+   "idea": "Searchable 3D routine titles: a routine title must name at least one of its moves (e.g. 'Push-Ups', 'Split Squats'), the writer's search phrases for routines come from today's moves ('push ups at home', 'glute bridges for beginners', plus terms that already found us) before the generic home-workout phrases, and the tags always lead with the exact search phrase (fixed in code, not left to the model).",
+   "where": "3D writer + seo (dqf/q3writer.py keywords/check/lead_tags)",
+   "why": "The 3D routine titles named no move ('Queue Popped? 3 Moves Before Your Match'), breaking the 'title names the exercise' SEO rule; insights: genuine exercise searches watch longest (61.6%) and none of our aimed generic phrases has brought a search view yet.",
+   "effort": "S",
+   "test": "Search share and search-sourced views on 3D routine Shorts written from the 2026-12-19 run on vs the first 3D routine (pilot 'Queue Popped? 3 Moves Before Your Match'); Hit = yes in 'Search: aimed vs found'.",
+   "day": "2026-12-19",
+   "status": "done"
   }
  ]
 }

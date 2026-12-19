@@ -48,7 +48,7 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-18 | Replace generic outro callouts with a co-op share cue in the voiceover and caption: 'Send this quest to your ranked duo who sits like a shrimp.' | writer | S | Evaluate shares_per_1k in analytics over the next 10 Shorts to verify if peer-to-peer sharing rises above the current zero baseline. |
 | 2026-12-18 | Incorporate recognizable competitive gaming tier crests (e.g., a rusty Bronze rank badge morphing into an iridescent Radiant/Grandmaster crest) on Frame 0. | thumbnail | S | Compare the engaged ratio (viewed vs swiped away) on uploads displaying rank crests on Frame 0 against historical controls. |
 
-## Done (28)
+## Done (29)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -80,6 +80,7 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-17 | Build an internal analytics report correlating inbound search terms with 3-second retention and average percentage viewed to identify high-retention keyword themes. | insights | M | Identify the top 3 query clusters with above-average retention and test their inclusion in upcoming titles, measuring kept_3s and average view duration. |
 | 2026-12-18 | Keep the gamer-mains loop in the 3D (and routine) format: first comment = 'What's your main right now?' (tallied ~20 h later) and the next Short's description shouts out the most-named main right after the series line. | comments / upload (dqf/main.py with_mains, dqf/mains.py with_shoutout) | S | Comments per 1k views and commenters per Short on 3D Shorts (first public 2026-12-19); 'mains' records with counts in state/history.jsonl and 'shouted_for' on 3D Shorts. |
 | 2026-12-18 | Snap finale for the 3D Shorts: the spoken finale line max 9 words (was 14, e.g. 'Save it and subscribe for tomorrow's quest.') and the finale = max(3.2 s, line + 1.0 s) (was max(3.6 s, line + 1.5 s)); the move grid, save line and subscribe tap still land. | 3D writer + timeline (dqf/q3writer.py check/prompt, dqf/quest3d.py finale_len) | S | Avg % viewed, finale retention and loops on 3D Shorts written from the 2026-12-19 run on vs the first 3D Shorts (pilots + 12-19); subscribers per 1k must not fall. |
+| 2026-12-19 | Searchable 3D routine titles: a routine title must name at least one of its moves (e.g. 'Push-Ups', 'Split Squats'), the writer's search phrases for routines come from today's moves ('push ups at home', 'glute bridges for beginners', plus terms that already found us) before the generic home-workout phrases, and the tags always lead with the exact search phrase (fixed in code, not left to the model). | 3D writer + seo (dqf/q3writer.py keywords/check/lead_tags) | S | Search share and search-sourced views on 3D routine Shorts written from the 2026-12-19 run on vs the first 3D routine (pilot 'Queue Popped? 3 Moves Before Your Match'); Hit = yes in 'Search: aimed vs found'. |
 
 ## Rejected (3)
 
