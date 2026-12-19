@@ -269,12 +269,25 @@ def _palm_rest():
     n = (RW0.to_3x3() @ rest3("ORG-hand.L")).normalized() @ loc; n = (n - HD0 * n.dot(HD0)).normalized()
     restore(); C["set_fists"](75); return n, loc
 PALM0, PALM_LOC = _palm_rest()
+def _finger_flat():
+    """finger curl (master control, deg; < 0 = straighten) that puts the fingertips on the palm plane: the rest fingers
+    bend down from the knuckles, so a level palm pushed the fingertips into the floor and lifted the wrist 6 cm."""
+    best = None
+    for c in range(-45, 21):
+        restore(); C["set_fists"](c)
+        Mh = (RW0.to_3x3() @ pb["ORG-hand.L"].matrix.to_3x3()).normalized(); n = Mh @ PALM_LOC
+        tip, kn = RW0 @ pb["ORG-f_middle.03.L"].tail, RW0 @ pb["ORG-f_middle.01.L"].head
+        e = abs((tip - kn).dot(n) - 0.006 * S)
+        if best is None or e < best[0]: best = (e, c)
+    restore(); C["set_fists"](75); log["finger_flat"] = {"curl": best[1], "err_cm": round(best[0] * 100, 2)}
+    return best[1]
+FINGER_FLAT = _finger_flat()
 def _thumb_flat():
     """open hand: turn the thumb's base (FK control, local x and z) so the thumb tip lies in the palm plane at the
     height of the middle fingertip, spread out to the side (the open thumb hangs palm-ward and went into the floor)."""
     b = pb.get("thumb.01.L")
     if b is None: log.setdefault("missing", []).append("thumb.01.L"); return (0.0, 0.0)
-    restore(); C["set_fists"](0); best = None
+    restore(); C["set_fists"](FINGER_FLAT); best = None
     Mh = (RW0.to_3x3() @ pb["ORG-hand.L"].matrix.to_3x3()).normalized(); n = Mh @ PALM_LOC
     for ax in range(-70, 71, 5):
         for az in range(-70, 71, 5):
@@ -282,7 +295,8 @@ def _thumb_flat():
             th, mid, ix = (RW0 @ pb[k].tail for k in ("ORG-thumb.03.L", "ORG-f_middle.03.L", "ORG-f_index.03.L"))
             base = RW0 @ pb["ORG-thumb.01.L"].head
             spread = (th - ix).length; reach = (th - base).length
-            cost = abs((th - mid).dot(n)) + 2 * max(0.0, 0.045 * S - spread) + 0.3 * max(0.0, 0.04 * S - reach)
+            cost = (abs((th - mid).dot(n)) + 2 * max(0.0, 0.045 * S - spread) + max(0.0, spread - 0.10 * S)
+                    + 0.3 * max(0.0, 0.04 * S - reach) + 0.0001 * (abs(ax) + abs(az)))     # stay near the rest thumb
             if best is None or cost < best[0]: best = (cost, ax, az, round(spread * 100, 1))
     restore(); C["set_fists"](75); bpy.context.view_layer.update()
     log["thumb_flat"] = {"cost_cm": round(best[0] * 100, 2), "x": best[1], "z": best[2], "spread_cm": best[3]}
@@ -290,7 +304,7 @@ def _thumb_flat():
 THUMB_FLAT = _thumb_flat()
 def open_hands():
     """flat hands for floor moves: fingers straight, thumbs turned into the palm plane (not keyed: same every frame)."""
-    C["set_fists"](0)
+    C["set_fists"](FINGER_FLAT)
     for s, sg in (("L", 1), ("R", -1)):
         b = pb.get(f"thumb.01.{s}")
         if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(THUMB_FLAT[0]), 0, math.radians(THUMB_FLAT[1]))
@@ -450,7 +464,7 @@ def measure():
     m["_floor_gap"] = float(pts[:, 2].min()) - floor_z
     for s in "LR":
         wr, kn_ = P(f"ORG-hand.{s}"), P(f"ORG-f_middle.01.{s}")
-        lo_, n_hand = hand_low(pts, s)
+        lo_, n_hand, hm = hand_low(pts, s); hmask = hm if s == "L" else (hmask | hm)
         m[f"_hand_gap.{s}"] = lo_ - floor_z                                     # lowest skin point of the hand vs the floor
         m[f"_hand_pts.{s}"] = n_hand
         m[f"_wrist_z.{s}"] = wr.z - floor_z; m[f"_knuck_z.{s}"] = kn_.z - floor_z
@@ -461,6 +475,10 @@ def measure():
         m[f"_wrist_ext.{s}"] = ang(P(f"ORG-forearm.{s}", "tail") - P(f"ORG-forearm.{s}"), hv)
         m[f"_finger_curl.{s}"] = ang(P(f"ORG-f_middle.01.{s}", "tail") - P(f"ORG-f_middle.01.{s}"),
                                      P(f"ORG-f_middle.03.{s}", "tail") - P(f"ORG-f_middle.03.{s}"))
+    # trunk clearance: everything but the hands and the legs (points behind the hips, toward the feet)
+    hip_y = (v["hip.L"][1] + v["hip.R"][1]) / 2
+    tr = pts[~hmask & (pts[:, 1] < hip_y)]
+    m["_chest_gap"] = (float(tr[:, 2].min()) - floor_z) if len(tr) else 1e9
     return m
 DRESS = [o for o in (C.get("human"), bpy.data.objects.get("vest"), bpy.data.objects.get("joggers"), bpy.data.objects.get("shoes")) if o]
 def mesh_world():
@@ -483,7 +501,7 @@ def hand_low(pts, s):
         ab = b - a; t = np.clip(((pts - a) @ ab) / max(float(ab @ ab), 1e-9), 0, 1)
         keep |= np.linalg.norm(pts - (a + t[:, None] * ab), axis=1) < rad * S
     sel = pts[keep]
-    return (float(sel[:, 2].min()) if len(sel) else 1e9), int(len(sel))
+    return (float(sel[:, 2].min()) if len(sel) else 1e9), int(len(sel)), keep
 LIMITS = {"knee_flex": (0, 145), "hip_flex": (0, 130), "elbow_flex": (0, 150), "trunk_lean": (0, 60), "spine_bend": (0, 45),
           "reach": (-100, 1.0)}
 
@@ -535,7 +553,7 @@ def qa(name, frames, fault):
                    palm_knuckle_z_cm=[x * 100 for x in rng("_knuck_z", 3)], hand_pitch=rng("_hand_pitch"), palm_down=rng("_palm_down"),
                    wrist_ext=rng("_wrist_ext"), finger_curl=rng("_finger_curl"), hand_pts=rng("_hand_pts", 0))
         checks["hands on the floor plane every frame (-1..+1 cm)"] = min(hg) > -0.01 and max(hg) < 0.01 and res["hand_pts"][0] > 50
-        res["thumb_flat"] = log.get("thumb_flat")
+        res["thumb_flat"] = log.get("thumb_flat"); res["finger_flat"] = log.get("finger_flat")
         checks["palm flat: wrist-knuckle line level (< 15 deg)"] = res["hand_pitch"][1] < 15
         checks["palm faces the floor (< 25 deg)"] = res["palm_down"][1] < 25
         checks["knuckles down: palm base <= 3 cm"] = res["palm_knuckle_z_cm"][1] <= 3.0
@@ -550,7 +568,8 @@ def qa(name, frames, fault):
         checks["body in one line (< 15)"] = out_["body_line"] < 15
         checks["hands planted (< 1.5 cm)"] = wslide < 0.015
         checks["toes planted (< 1.5 cm)"] = res["toe_slide_cm"] < 1.5
-        checks["chest clears the floor (> 1 cm)"] = min(gaps) > 0.01 or min(kn) < 0.035   # the hands are the lowest point
+        cg = min(r["_chest_gap"] for r in rows); res["chest_gap_cm"] = round(cg * 100, 1)
+        checks["chest clears the floor (> 1 cm)"] = cg > 0.01          # trunk + head + arms, the hands left out
     if name == "glute_bridge":
         hz = [(V(r, "hip.L").z + V(r, "hip.R").z) / 2 for r in rows]; top = rows[hz.index(max(hz))]
         res.update(hip_lift_cm=round((max(hz) - min(hz)) * 100, 1), top={k: round(top[k], 1) for k in ("bridge_line", "knee_flex.L", "hip_flex.L")})
@@ -687,7 +706,7 @@ for name in want:
     sc.frame_start, sc.frame_end = 1, n
     log["moves"][name] = {"frames": n, "seconds": round(n / FPS, 2), "fault": M["fault"], "controls": sorted(touched)}
     log["moves"][name]["qa"] = qa(name, range(1, n + 1), M["fault"])
-    if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm", "thumb_flat")}), flush=True)
+    if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm", "thumb_flat", "finger_flat", "chest_gap_cm")}), flush=True)
     print(name, json.dumps(log["moves"][name]["qa"]["checks"]), "PASS" if log["moves"][name]["qa"]["pass"] else "FAIL", flush=True)
     lap("keyed " + name)
     if CLIP and "--dbg" in FLAGS and ck == 0:
