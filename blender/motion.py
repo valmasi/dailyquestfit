@@ -269,6 +269,7 @@ def _palm_rest():
     n = (RW0.to_3x3() @ rest3("ORG-hand.L")).normalized() @ loc; n = (n - HD0 * n.dot(HD0)).normalized()
     restore(); C["set_fists"](75); return n, loc
 PALM0, PALM_LOC = _palm_rest()
+TIP_DROP = float(opt("tip_drop", "0.017"))          # fingertip below the knuckle line (m, on a 1.9 m figure): pads touch
 def _finger_flat():
     """finger curl (master control, deg; < 0 = straighten) that puts the fingertips on the palm plane: the rest fingers
     bend down from the knuckles, so a level palm pushed the fingertips into the floor and lifted the wrist 6 cm."""
@@ -277,7 +278,7 @@ def _finger_flat():
         restore(); C["set_fists"](c)
         Mh = (RW0.to_3x3() @ pb["ORG-hand.L"].matrix.to_3x3()).normalized(); n = Mh @ PALM_LOC
         tip, kn = RW0 @ pb["ORG-f_middle.03.L"].tail, RW0 @ pb["ORG-f_middle.01.L"].head
-        e = abs((tip - kn).dot(n) - 0.006 * S)
+        e = abs((tip - kn).dot(n) - TIP_DROP * S)
         if best is None or e < best[0]: best = (e, c)
     restore(); C["set_fists"](75); log["finger_flat"] = {"curl": best[1], "err_cm": round(best[0] * 100, 2)}
     return best[1]
