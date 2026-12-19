@@ -269,6 +269,32 @@ def _palm_rest():
     n = (RW0.to_3x3() @ rest3("ORG-hand.L")).normalized() @ loc; n = (n - HD0 * n.dot(HD0)).normalized()
     restore(); C["set_fists"](75); return n, loc
 PALM0, PALM_LOC = _palm_rest()
+def _thumb_flat():
+    """open hand: turn the thumb's base (FK control, local x and z) so the thumb tip lies in the palm plane at the
+    height of the middle fingertip, spread out to the side (the open thumb hangs palm-ward and went into the floor)."""
+    b = pb.get("thumb.01.L")
+    if b is None: log.setdefault("missing", []).append("thumb.01.L"); return (0.0, 0.0)
+    restore(); C["set_fists"](0); best = None
+    Mh = (RW0.to_3x3() @ pb["ORG-hand.L"].matrix.to_3x3()).normalized(); n = Mh @ PALM_LOC
+    for ax in range(-70, 71, 5):
+        for az in range(-70, 71, 5):
+            b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(ax), 0, math.radians(az)); bpy.context.view_layer.update()
+            th, mid, ix = (RW0 @ pb[k].tail for k in ("ORG-thumb.03.L", "ORG-f_middle.03.L", "ORG-f_index.03.L"))
+            base = RW0 @ pb["ORG-thumb.01.L"].head
+            spread = (th - ix).length; reach = (th - base).length
+            cost = abs((th - mid).dot(n)) + 2 * max(0.0, 0.045 * S - spread) + 0.3 * max(0.0, 0.04 * S - reach)
+            if best is None or cost < best[0]: best = (cost, ax, az, round(spread * 100, 1))
+    restore(); C["set_fists"](75); bpy.context.view_layer.update()
+    log["thumb_flat"] = {"cost_cm": round(best[0] * 100, 2), "x": best[1], "z": best[2], "spread_cm": best[3]}
+    return best[1], best[2]
+THUMB_FLAT = _thumb_flat()
+def open_hands():
+    """flat hands for floor moves: fingers straight, thumbs turned into the palm plane (not keyed: same every frame)."""
+    C["set_fists"](0)
+    for s, sg in (("L", 1), ("R", -1)):
+        b = pb.get(f"thumb.01.{s}")
+        if b: b.rotation_mode = "XYZ"; b.rotation_euler = (math.radians(THUMB_FLAT[0]), 0, math.radians(THUMB_FLAT[1]))
+    bpy.context.view_layer.update()
 def _frame(d, n):
     d = d.normalized(); n = (n - d * n.dot(d)).normalized(); c = d.cross(n)
     return Matrix(((d.x, n.x, c.x), (d.y, n.y, c.y), (d.z, n.z, c.z)))
@@ -282,6 +308,7 @@ def pushup_pose(t):
     p = rep_phase(t); b = PU["top"] + (PU["bot"] - PU["top"]) * p
     qt = Q(X, 90 - b); piv = PU["pivot"](b)
     place("torso", piv, qt)
+    open_hands()
     rot("neck", Q(X, -16)); rot("head", Q(X, -6))          # neutral neck: head in line with the body, eyes to the floor
     for s, sg in (("L", 1), ("R", -1)):
         place(f"foot_ik.{s}", Vector((PU["fpos"].x * sg, PU["fpos"].y, PU["fpos"].z)), PU["qf"])
@@ -448,10 +475,14 @@ def mesh_world():
     return np.concatenate(out_)
 def lowest_mesh_z(): return float(mesh_world()[:, 2].min())
 def hand_low(pts, s):
-    """lowest point of the skin within the hand (a capsule from the wrist joint to the middle fingertip)."""
-    a = np.array(RW @ pb[f"ORG-hand.{s}"].head); b = np.array(RW @ pb[f"ORG-f_middle.03.{s}"].tail)
-    ab = b - a; t = np.clip(((pts - a) @ ab) / max(float(ab @ ab), 1e-9), 0, 1)
-    d = np.linalg.norm(pts - (a + t[:, None] * ab), axis=1); sel = pts[d < 0.055 * S]
+    """lowest point of the skin within the hand: capsules from the wrist joint to each fingertip and along the thumb."""
+    a0 = np.array(RW @ pb[f"ORG-hand.{s}"].head); keep = np.zeros(len(pts), bool)
+    segs = [(a0, np.array(RW @ pb[f"ORG-{f}.03.{s}"].tail), 0.035) for f in ("f_index", "f_middle", "f_ring", "f_pinky")]
+    segs.append((np.array(RW @ pb[f"ORG-thumb.01.{s}"].head), np.array(RW @ pb[f"ORG-thumb.03.{s}"].tail), 0.025))
+    for a, b, rad in segs:
+        ab = b - a; t = np.clip(((pts - a) @ ab) / max(float(ab @ ab), 1e-9), 0, 1)
+        keep |= np.linalg.norm(pts - (a + t[:, None] * ab), axis=1) < rad * S
+    sel = pts[keep]
     return (float(sel[:, 2].min()) if len(sel) else 1e9), int(len(sel))
 LIMITS = {"knee_flex": (0, 145), "hip_flex": (0, 130), "elbow_flex": (0, 150), "trunk_lean": (0, 60), "spine_bend": (0, 45),
           "reach": (-100, 1.0)}
@@ -504,11 +535,13 @@ def qa(name, frames, fault):
                    palm_knuckle_z_cm=[x * 100 for x in rng("_knuck_z", 3)], hand_pitch=rng("_hand_pitch"), palm_down=rng("_palm_down"),
                    wrist_ext=rng("_wrist_ext"), finger_curl=rng("_finger_curl"), hand_pts=rng("_hand_pts", 0))
         checks["hands on the floor plane every frame (-1..+1 cm)"] = min(hg) > -0.01 and max(hg) < 0.01 and res["hand_pts"][0] > 50
+        res["thumb_flat"] = log.get("thumb_flat")
         checks["palm flat: wrist-knuckle line level (< 15 deg)"] = res["hand_pitch"][1] < 15
         checks["palm faces the floor (< 25 deg)"] = res["palm_down"][1] < 25
         checks["knuckles down: palm base <= 3 cm"] = res["palm_knuckle_z_cm"][1] <= 3.0
         checks["fingers open, not curled (< 25 deg)"] = res["finger_curl"][1] < 25
-        checks["wrist extension within 60-100 deg"] = 60 <= res["wrist_ext"][0] and res["wrist_ext"][1] <= 100
+        checks["wrist extension within 30-95 deg (anatomical)"] = 30 <= res["wrist_ext"][0] and res["wrist_ext"][1] <= 95
+        checks["thumb not through the floor (> -1 cm)"] = min(r["_floor_gap"] for r in rows) > -0.01
         wslide = max(max((V(r, f"wr.{s}") - V(r0, f"wr.{s}")).length for r in rows) for s in "LR")
         kn = [min(V(r, "knuck.L").z, V(r, "knuck.R").z) - floor_z for r in rows]
         res.update(wrist_slide_cm=round(wslide * 100, 1), knuckle_z_cm=[round(min(kn) * 100, 1), round(max(kn) * 100, 1)])
@@ -547,7 +580,7 @@ def _calib_wrist():
     for _ in range(3):
         gs = []
         for t in (0.0, 0.5):
-            restore(); C["set_fists"](0); pushup_pose(t); bpy.context.view_layer.update()
+            restore(); pushup_pose(t); bpy.context.view_layer.update()
             pts = mesh_world(); gs += [hand_low(pts, s)[0] - floor_z for s in "LR"]
         err = sum(gs) / len(gs) - 0.003
         WRIST_H -= err; PU = _pu_setup()
@@ -654,7 +687,7 @@ for name in want:
     sc.frame_start, sc.frame_end = 1, n
     log["moves"][name] = {"frames": n, "seconds": round(n / FPS, 2), "fault": M["fault"], "controls": sorted(touched)}
     log["moves"][name]["qa"] = qa(name, range(1, n + 1), M["fault"])
-    if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm")}), flush=True)
+    if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm", "thumb_flat")}), flush=True)
     print(name, json.dumps(log["moves"][name]["qa"]["checks"]), "PASS" if log["moves"][name]["qa"]["pass"] else "FAIL", flush=True)
     lap("keyed " + name)
     if CLIP and "--dbg" in FLAGS and ck == 0:
@@ -665,11 +698,11 @@ for name in want:
                   "wrist.L", [round(x * 100, 1) for x in P("ORG-hand.L")], "thumb tip.L", [round(x * 100, 1) for x in P("ORG-thumb.03.L", "tail")], flush=True)
             sc.render.filepath = os.path.join(out, f"hook_dbg_{name}_{tag}.png"); bpy.ops.render.render(write_still=True)
             for side, sg in (("L", 1), ("R", -1)):
-                c = P(f"ORG-hand.{side}", "tail"); keep = (cam.location.copy(), cam.rotation_euler.copy())
+                c = P(f"ORG-hand.{side}", "tail"); keep = (cam.location.copy(), cam.rotation_euler.copy()); ca = cam.animation_data.action; cam.animation_data.action = None
                 for vw, off in (("side", Vector((0.0, 0.0, 0.0)) + Vector((0.55 * sg, 0.05, 0.06))), ("front", Vector((0.08 * sg, -0.55, 0.10)))):
                     cam.location = c + off; cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
                     sc.render.filepath = os.path.join(out, f"hook_dbg_{name}_{tag}_{side}_{vw}.png"); bpy.ops.render.render(write_still=True)
-                cam.location, cam.rotation_euler = keep
+                cam.location, cam.rotation_euler = keep; cam.animation_data.action = ca
     if CLIP and "--qa-only" in FLAGS: continue
     if CLIP:
         cd = os.path.join(out, "clips", name); os.makedirs(cd, exist_ok=True); anc = {}
