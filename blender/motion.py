@@ -657,6 +657,19 @@ for name in want:
     if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm")}), flush=True)
     print(name, json.dumps(log["moves"][name]["qa"]["checks"]), "PASS" if log["moves"][name]["qa"]["pass"] else "FAIL", flush=True)
     lap("keyed " + name)
+    if CLIP and "--dbg" in FLAGS and ck == 0:
+        # debug stills (blender-clips extra="--qa-only --dbg"): clip camera at the top / bottom + hand close-ups
+        for tag, f in (("top", 1), ("bot", 1 + int(0.55 * n))):
+            sc.frame_set(f); pts = mesh_world(); i = int(pts[:, 2].argmin())
+            print("GEOMETRY dbg", name, tag, "lowest", [round(float(x) * 100, 1) for x in pts[i]],
+                  "wrist.L", [round(x * 100, 1) for x in P("ORG-hand.L")], "thumb tip.L", [round(x * 100, 1) for x in P("ORG-thumb.03.L", "tail")], flush=True)
+            sc.render.filepath = os.path.join(out, f"hook_dbg_{name}_{tag}.png"); bpy.ops.render.render(write_still=True)
+            for side, sg in (("L", 1), ("R", -1)):
+                c = P(f"ORG-hand.{side}", "tail"); keep = (cam.location.copy(), cam.rotation_euler.copy())
+                for vw, off in (("side", Vector((0.0, 0.0, 0.0)) + Vector((0.55 * sg, 0.05, 0.06))), ("front", Vector((0.08 * sg, -0.55, 0.10)))):
+                    cam.location = c + off; cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+                    sc.render.filepath = os.path.join(out, f"hook_dbg_{name}_{tag}_{side}_{vw}.png"); bpy.ops.render.render(write_still=True)
+                cam.location, cam.rotation_euler = keep
     if CLIP and "--qa-only" in FLAGS: continue
     if CLIP:
         cd = os.path.join(out, "clips", name); os.makedirs(cd, exist_ok=True); anc = {}
