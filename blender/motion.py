@@ -467,6 +467,13 @@ def measure():
         lo_, n_hand, hm = hand_low(pts, s); hmask = hm if s == "L" else (hmask | hm)
         m[f"_hand_gap.{s}"] = lo_ - floor_z                                     # lowest skin point of the hand vs the floor
         m[f"_hand_pts.{s}"] = n_hand
+        def cap_low(a, b, rad):
+            a, b = np.array(a), np.array(b); ab = b - a; t = np.clip(((pts - a) @ ab) / max(float(ab @ ab), 1e-9), 0, 1)
+            sel = pts[np.linalg.norm(pts - (a + t[:, None] * ab), axis=1) < rad * S]
+            return (float(sel[:, 2].min()) - floor_z) if len(sel) else 1e9
+        # skin contact at both ends of the palm: the heel of the hand (wrist half) and the middle fingertip
+        m[f"_heel_gap.{s}"] = cap_low(wr, wr + (kn_ - wr) * 0.5, 0.035)
+        m[f"_tip_gap.{s}"] = cap_low(P(f"ORG-f_middle.03.{s}"), P(f"ORG-f_middle.03.{s}", "tail"), 0.02)
         m[f"_wrist_z.{s}"] = wr.z - floor_z; m[f"_knuck_z.{s}"] = kn_.z - floor_z
         hv = kn_ - wr; m[f"_hand_pitch.{s}"] = math.degrees(math.asin(max(-1, min(1, abs(hv.z) / max(hv.length, 1e-6)))))
         Mh = (RW.to_3x3() @ pb[f"ORG-hand.{s}"].matrix.to_3x3()).normalized()
@@ -556,7 +563,10 @@ def qa(name, frames, fault):
         res["thumb_flat"] = log.get("thumb_flat"); res["finger_flat"] = log.get("finger_flat")
         checks["palm flat: wrist-knuckle line level (< 15 deg)"] = res["hand_pitch"][1] < 15
         checks["palm faces the floor (< 25 deg)"] = res["palm_down"][1] < 25
-        checks["knuckles down: palm base <= 3 cm"] = res["palm_knuckle_z_cm"][1] <= 3.0
+        res.update(heel_gap_cm=[x * 100 for x in rng("_heel_gap", 3)], tip_gap_cm=[x * 100 for x in rng("_tip_gap", 3)])
+        checks["palm heel on the floor (skin < 1.5 cm)"] = res["heel_gap_cm"][1] < 1.5
+        checks["fingertips on the floor (skin < 1.5 cm)"] = res["tip_gap_cm"][1] < 1.5
+        checks["knuckles level with the wrist (< 1.5 cm)"] = max(abs(r[f"_knuck_z.{s}"] - r[f"_wrist_z.{s}"]) for r in rows for s in "LR") < 0.015
         checks["fingers open, not curled (< 25 deg)"] = res["finger_curl"][1] < 25
         checks["wrist extension within 30-95 deg (anatomical)"] = 30 <= res["wrist_ext"][0] and res["wrist_ext"][1] <= 95
         checks["thumb not through the floor (> -1 cm)"] = min(r["_floor_gap"] for r in rows) > -0.01
@@ -706,7 +716,7 @@ for name in want:
     sc.frame_start, sc.frame_end = 1, n
     log["moves"][name] = {"frames": n, "seconds": round(n / FPS, 2), "fault": M["fault"], "controls": sorted(touched)}
     log["moves"][name]["qa"] = qa(name, range(1, n + 1), M["fault"])
-    if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm", "thumb_flat", "finger_flat", "chest_gap_cm")}), flush=True)
+    if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm", "thumb_flat", "finger_flat", "chest_gap_cm", "heel_gap_cm", "tip_gap_cm")}), flush=True)
     print(name, json.dumps(log["moves"][name]["qa"]["checks"]), "PASS" if log["moves"][name]["qa"]["pass"] else "FAIL", flush=True)
     lap("keyed " + name)
     if CLIP and "--dbg" in FLAGS and ck == 0:
