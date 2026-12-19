@@ -125,7 +125,14 @@ function q3Finale(t) {
   const F = S.finale, d = t - F.t0, a = easeOut(clamp(d / .35));
   ctx.save(); ctx.globalAlpha = a;
   text(F.title, W / 2 - 50, 300, { size: 104, fill: C.gold, stroke: '#1a0d00', sw: 14, glow: 'rgba(255,201,74,.7)', maxW: 860, name: 'fin_title' });
-  if (F.line) text(F.line, W / 2 - 50, 362, { size: 38, fam: 'Orbitron', wt: 900, fill: C.cyan, glow: C.cyan, maxW: 860, name: 'fin_line' });
+  // 'next quest' teaser (2026-12-19): the summary line shows for 1.1 s, then flips (0.25 s) to the next Short's quest in gold,
+  // pulsing, so the spoken "subscribe for tomorrow's quest" has something concrete to miss
+  const nx = F.next ? easeOut(clamp((d - 1.1) / .25)) : 0;
+  if (F.line && nx < 1) { ctx.save(); ctx.globalAlpha *= 1 - nx;
+    text(F.line, W / 2 - 50, 362, { size: 38, fam: 'Orbitron', wt: 900, fill: C.cyan, glow: C.cyan, maxW: 860, name: 'fin_line' }); ctx.restore(); }
+  if (nx > 0) { ctx.save(); ctx.globalAlpha *= nx; ctx.translate(0, (1 - nx) * 14);
+    text(F.next, W / 2 - 50, 364, { size: 40, fam: 'Orbitron', wt: 900, fill: C.gold, glow: 'rgba(255,201,74,' + (.45 + .3 * Math.sin(t * 9)).toFixed(2) + ')', maxW: 840, name: 'fin_next' });
+    ctx.restore(); }
   ctx.restore();
   const cells = F.cells || [], pos = cells.length <= 2 ? [[70, 420], [500, 420]] : cells.length === 3 ? [[70, 420], [500, 420], [285, 800]]   // 3 moves: no empty 4th box
     : [[70, 420], [500, 420], [70, 800], [500, 800]];

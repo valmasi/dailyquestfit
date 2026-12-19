@@ -184,7 +184,20 @@ def check(kind, o, kw, moves=()):
     return errs
 
 
-def episode(kind, o, number, moves, moment):
+NEXT_LABEL = {"form_check": "SQUAT FORM CHECK", "xray": "X-RAY SQUAT"}
+
+
+def next_quest(hist, kind, moves):
+    """What the NEXT 3D Short will be (2026-12-19 improvement task: 'next quest' teaser on the finale). The rotation is
+    fixed in code (kind_for / order_for count the 3D Shorts made), so pretend this one is made and ask the same functions.
+    A held Short does not advance the count, so the teased quest comes on the next made day: 'NEXT', never 'TOMORROW'."""
+    h = list(hist) + [{"format": "quest3d", "kind": kind, "moves": list(moves), "status": "made"}]
+    nk, _ = kind_for(h)
+    if nk != "routine": return NEXT_LABEL[nk]
+    return f"{MOVES[order_for(h)[0]]['label']} + 2 MORE"
+
+
+def episode(kind, o, number, moves, moment, nxt=None):
     """The quest3d episode shape (see dqf/quest3d.py) from the writer's words + the fixed structure."""
     hook = {"lines": [{"text": o["hook_small"].upper(), "size": 104}, {"text": o["hook_big"].upper(), "size": 150, "color": "gold"}],
             "say": o["hook_say"], "images": dict(HOOK_IMG)}
@@ -218,7 +231,9 @@ def episode(kind, o, number, moves, moment):
                  "callouts": [{"label": "QUADS", "at": "quads", "from": .6}, {"label": "GLUTES", "at": "glutes", "from": .9}], "say": says[1]}]
         fin = {"title": o["finale_title"].upper(), "line": "10 SQUATS · 3 SETS", "save": o["save_line"].upper(), "hero": xr}   # the locked x-ray clip here too (AI viewer saw the finale flicker)
     fin["say"] = o["finale_say"]
-    desc = o["description"].strip() + f"\nDaily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}."
+    if nxt: fin["next"] = f"NEXT #{number + 1}: {nxt}"          # the engine swaps the summary line for this teaser
+    desc = o["description"].strip() + f"\nDaily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}" \
+        + (f" ({nxt.title().replace('X-Ray', 'X-ray')})." if nxt else ".")
     return {"format": "quest3d", "kind": kind, "moment": moment, "moves": list(moves), "exercise": moves[0], "number": number,
             "title": o["title"], "series": f"DAILY QUEST #{number}", "voice": "am_michael", "hook": hook, "segs": segs, "finale": fin,
             "description": desc, "tags": lead_tags(o["tags"], o.get("search_phrase")), "first_comment": o["first_comment"].strip(), "search_phrase": o["search_phrase"]}
@@ -269,7 +284,7 @@ Write:
         errs = check(kind, o, kw, moves)
         if not errs: break
     if errs: raise core.Hold(f"3D writer broke rules three times: {errs}")
-    ep = {"id": ep_id, **episode(kind, o, number, moves, moment)}
+    ep = {"id": ep_id, **episode(kind, o, number, moves, moment, next_quest(hist, kind, moves))}
     d = core.ROOT / "episodes" / ep_id; d.mkdir(parents=True, exist_ok=True)
     (d / "episode.json").write_text(json.dumps(ep, indent=1, ensure_ascii=False), encoding="utf8")
     core.log(f"wrote 3D {kind} {ep_id}: {ep['title']} (${core.spent['usd']:.3f})")

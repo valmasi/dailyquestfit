@@ -764,6 +764,27 @@ def test_q3writer_routine_orders_follow_the_library(tmp_path, monkeypatch):
     assert W.available() == [("jumping_jack", "squat", "squat_slow")]               # empty library: safe default
 
 
+def test_q3writer_next_quest_teaser(monkeypatch):
+    """2026-12-19: the finale teases the NEXT 3D Short, computed from the same rotation the writer will use."""
+    from dqf import q3writer as W
+    o = {"description": "Push ups at home.\nStop if anything hurts; ask a pro if you have an injury.\n#shorts", "title": "t",
+         "hook_small": "a", "hook_big": "b", "hook_say": "c", "says": ["w", "x", "y"], "finale_title": "f", "save_line": "s",
+         "finale_say": "Subscribe.", "tags": ["push ups at home"], "first_comment": "Rank?", "search_phrase": "push ups at home"}
+    q = lambda k, n=1: [{"format": "quest3d", "kind": k, "status": "scheduled"}] * n
+    # 3 made -> this one is CYCLE[3] = xray, the next is CYCLE[0] = a routine (its order = routines made so far)
+    av = W.available()
+    nxt = W.next_quest(q("routine", 3), "xray", ("squat",))
+    assert nxt == f"{W.MOVES[av[3 % len(av)][0]]['label']} + 2 MORE"
+    assert W.next_quest(q("xray", 4), "routine", ("squat",)) == "SQUAT FORM CHECK"        # made 5 -> CYCLE[1]
+    assert W.next_quest(q("xray", 6), "routine", ("squat",)) == "X-RAY SQUAT"             # made 7 -> CYCLE[3]
+    for o_ in av:                                                                           # fits the finale line
+        assert len(f"NEXT #999: {W.MOVES[o_[0]]['label']} + 2 MORE") <= 36
+    ep = W.episode("routine", o, 15, ("jumping_jack", "push_up", "squat"), "respawn timer", "SQUAT FORM CHECK")
+    assert ep["finale"]["next"] == "NEXT #16: SQUAT FORM CHECK"
+    assert ep["description"].endswith("Subscribe so you don't miss #16 (Squat Form Check).")
+    assert "next" not in W.episode("routine", o, 15, ("jumping_jack", "push_up", "squat"), "x")["finale"]
+
+
 def test_quest3d_scene_marks():
     from dqf import insights as I
     sp = {"format": "quest3d", "duration": 22.0, "segs": [{"t0": 1.8}, {"t0": 5.0}, {"t0": 9.2}], "finale": {"t0": 15.5}, "moves": None}

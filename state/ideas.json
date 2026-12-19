@@ -262,7 +262,9 @@
    "effort": "S",
    "test": "Evaluate subscriber conversion per 1,000 views over a 7-day upload sequence against the current baseline of zero subscribers across initial uploads.",
    "day": "2026-12-10",
-   "status": "new"
+   "status": "done",
+   "built": "2026-12-19",
+   "note": "Built for the 3D format as an honest NEXT QUEST teaser (no boss silhouette, no '24h' promise: a held Short delays it): the finale's summary line flips at +1.1 s to 'NEXT #N: SQUAT FORM CHECK' / 'X-RAY SQUAT' / '<first move> + 2 MORE', computed from the writer's own rotation (q3writer.next_quest); the description's series line names it too."
   },
   {
    "idea": "Title search match: the title must contain one real long-tail YouTube search-suggest phrase (e.g. 'push-ups for beginners', 'push-up form', 'push ups a day'), not just the bare exercise name; soft rule (drives the writer's retry, never blocks a Short).",
