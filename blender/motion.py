@@ -229,8 +229,11 @@ def rep_phase(t, down=0.42, hold=0.08, up=0.30, start=0.08):
     if t < start + down + hold + up: return 1.0 - ease((t - start - down - hold) / up)
     return 0.0
 
-# push-up: rigid plank turning about the ankles, knuckles on the floor under the shoulders, elbows ~45 deg back
-WRIST_H = float(opt("wrist_h", "0.145")) * S
+# push-up: rigid plank turning about the ankles, palms flat on the floor under the shoulders, elbows ~45 deg back
+# 2026-12-19: knuckle push-up -> flat palms (AI viewer: "hand hovering above the floor with curled wrist and fingers").
+# WRIST_H is only the first guess: the wrist height is calibrated from the hand mesh below (palm on the floor plane).
+WRIST_H = float(opt("wrist_h", "0.035")) * S
+FINGER_OUT = float(opt("finger_out", "10"))       # fingers point forward, turned a little out (natural hand position)
 FOOT_PITCH = 72
 CHEST_GAP = float(opt("chest_gap", "0.07"))
 ELBOW_MAX = float(opt("elbow_max", "118"))
@@ -256,6 +259,25 @@ def _pu_setup():
                 clear=low_z(Q(X, 90 - bot), pivot(bot)) - floor_z, box=(y0 - 0.14 * S, toe.y + 0.04, z1))   # hair + head scale stay in frame
 PU = _pu_setup()
 HD0 = (rp("ORG-hand.L", "tail") - rp("ORG-hand.L")).normalized()
+def _palm_rest():
+    """palm normal (palm side) of the left hand in its rest orientation, from the way the fingers curl, plus that
+    normal in the ORG-hand bone's own axes (to measure the posed palm in QA)."""
+    restore(); C["set_fists"](0); a = RW0 @ pb["ORG-f_middle.03.L"].tail
+    Mh = (RW0.to_3x3() @ pb["ORG-hand.L"].matrix.to_3x3()).normalized()
+    C["set_fists"](75); b = RW0 @ pb["ORG-f_middle.03.L"].tail
+    loc = (Mh.inverted() @ (b - a)); d_loc = Vector((0, 1, 0)); loc = (loc - d_loc * loc.dot(d_loc)).normalized()
+    n = (RW0.to_3x3() @ rest3("ORG-hand.L")).normalized() @ loc; n = (n - HD0 * n.dot(HD0)).normalized()
+    restore(); C["set_fists"](75); return n, loc
+PALM0, PALM_LOC = _palm_rest()
+def _frame(d, n):
+    d = d.normalized(); n = (n - d * n.dot(d)).normalized(); c = d.cross(n)
+    return Matrix(((d.x, n.x, c.x), (d.y, n.y, c.y), (d.z, n.z, c.z)))
+def palm_down_q(sg):
+    """world rotation taking the rest hand to: palm flat on the floor, fingers forward (-y, toward the head), turned
+    FINGER_OUT deg out to the side."""
+    d0, n0 = Vector((HD0.x * sg, HD0.y, HD0.z)), Vector((PALM0.x * sg, PALM0.y, PALM0.z))
+    a = math.radians(FINGER_OUT); dt = Vector((math.sin(a) * sg, -math.cos(a), 0))
+    return (_frame(dt, Vector((0, 0, -1))) @ _frame(d0, n0).inverted()).to_quaternion()
 def pushup_pose(t):
     p = rep_phase(t); b = PU["top"] + (PU["bot"] - PU["top"]) * p
     qt = Q(X, 90 - b); piv = PU["pivot"](b)
@@ -264,9 +286,8 @@ def pushup_pose(t):
     for s, sg in (("L", 1), ("R", -1)):
         place(f"foot_ik.{s}", Vector((PU["fpos"].x * sg, PU["fpos"].y, PU["fpos"].z)), PU["qf"])
         setp(f"upper_arm_parent.{s}", "IK_FK", 0.0); setp(f"upper_arm_parent.{s}", "pole_vector", 1.0)
-        hd = Vector((HD0.x * sg, HD0.y, HD0.z))
         W = Vector((PU["W"].x * sg, PU["W"].y, PU["W"].z))
-        place(f"hand_ik.{s}", W, hd.rotation_difference(Vector((0, 0, -1))))
+        place(f"hand_ik.{s}", W, palm_down_q(sg))
         sh = piv + turn(qt, Vector((SH0.x * sg, SH0.y, SH0.z)) - P_T)
         place(f"upper_arm_ik_target.{s}", (sh + W) / 2 + Vector((0.16 * S * sg, 0.34 * S, 0.02 * S)))
     return {"pecs": p, "triceps": 0.9 * p, "delts": 0.5 * p, "abs": 0.3, "_xray": 0.0}
@@ -358,7 +379,7 @@ MOVES = {
     "squat_slow_xray":  dict(seconds=8.0, fn=lambda t: xray_lock(squat_pose(squat_phase(t))), yaw=40, fault=None),
     "squat_slow":       dict(seconds=8.0, fn=lambda t: squat_pose(squat_phase(t)), yaw=40, fault=None),
     # 2026-12-18 new moves: box = (min y, max y, max z) of the move for the camera (floor moves are framed sideways)
-    "push_up":          dict(seconds=2.6, fn=pushup_pose, yaw=66, fault=None, box=PU["box"]),
+    "push_up":          dict(seconds=2.6, fn=pushup_pose, yaw=66, fault=None, box=PU["box"], fist=0),     # open, flat hands
     "glute_bridge":     dict(seconds=3.0, fn=bridge_pose, yaw=72, fault=None, box=GB["box"]),
     "split_squat":      dict(seconds=3.2, fn=split_pose, yaw=78, fault=None, box=SS["box"]),
 }
@@ -398,18 +419,40 @@ def measure():
     m["body_line"] = ang(hp - sh, an - hp)          # 0 = shoulders-hips-ankles in one line (plank)
     m["bridge_line"] = ang(hp - sh, kn - hp)        # 0 = shoulders-hips-knees in one line (bridge top)
     m["_v"] = {k: tuple(x) for k, x in v.items()}
-    m["_floor_gap"] = lowest_mesh_z() - floor_z
+    pts = mesh_world()
+    m["_floor_gap"] = float(pts[:, 2].min()) - floor_z
+    for s in "LR":
+        wr, kn_ = P(f"ORG-hand.{s}"), P(f"ORG-f_middle.01.{s}")
+        lo_, n_hand = hand_low(pts, s)
+        m[f"_hand_gap.{s}"] = lo_ - floor_z                                     # lowest skin point of the hand vs the floor
+        m[f"_hand_pts.{s}"] = n_hand
+        m[f"_wrist_z.{s}"] = wr.z - floor_z; m[f"_knuck_z.{s}"] = kn_.z - floor_z
+        hv = kn_ - wr; m[f"_hand_pitch.{s}"] = math.degrees(math.asin(max(-1, min(1, abs(hv.z) / max(hv.length, 1e-6)))))
+        Mh = (RW.to_3x3() @ pb[f"ORG-hand.{s}"].matrix.to_3x3()).normalized()
+        nl = Vector((PALM_LOC.x * (1 if s == "L" else -1), PALM_LOC.y, PALM_LOC.z))   # the right hand is the mirror
+        m[f"_palm_down.{s}"] = ang(Mh @ nl, -Z)                                 # 0 = palm facing straight down
+        m[f"_wrist_ext.{s}"] = ang(P(f"ORG-forearm.{s}", "tail") - P(f"ORG-forearm.{s}"), hv)
+        m[f"_finger_curl.{s}"] = ang(P(f"ORG-f_middle.01.{s}", "tail") - P(f"ORG-f_middle.01.{s}"),
+                                     P(f"ORG-f_middle.03.{s}", "tail") - P(f"ORG-f_middle.03.{s}"))
     return m
 DRESS = [o for o in (C.get("human"), bpy.data.objects.get("vest"), bpy.data.objects.get("joggers"), bpy.data.objects.get("shoes")) if o]
-def lowest_mesh_z():
-    dg = bpy.context.evaluated_depsgraph_get(); lo = 1e9
+def mesh_world():
+    """world positions of every vertex of the evaluated body + clothes."""
+    dg = bpy.context.evaluated_depsgraph_get(); out_ = []
     for o in DRESS:
         oe = o.evaluated_get(dg); me = oe.to_mesh(); n = len(me.vertices)
         if n:
             a = np.empty(n * 3, dtype=np.float32); me.vertices.foreach_get("co", a); a = a.reshape(n, 3)
-            Mw = np.array(oe.matrix_world); lo = min(lo, float((a @ Mw[2, :3] + Mw[2, 3]).min()))
+            Mw = np.array(oe.matrix_world); out_.append(a @ Mw[:3, :3].T + Mw[:3, 3])
         oe.to_mesh_clear()
-    return lo
+    return np.concatenate(out_)
+def lowest_mesh_z(): return float(mesh_world()[:, 2].min())
+def hand_low(pts, s):
+    """lowest point of the skin within the hand (a capsule from the wrist joint to the middle fingertip)."""
+    a = np.array(RW @ pb[f"ORG-hand.{s}"].head); b = np.array(RW @ pb[f"ORG-f_middle.03.{s}"].tail)
+    ab = b - a; t = np.clip(((pts - a) @ ab) / max(float(ab @ ab), 1e-9), 0, 1)
+    d = np.linalg.norm(pts - (a + t[:, None] * ab), axis=1); sel = pts[d < 0.055 * S]
+    return (float(sel[:, 2].min()) if len(sel) else 1e9), int(len(sel))
 LIMITS = {"knee_flex": (0, 145), "hip_flex": (0, 130), "elbow_flex": (0, 150), "trunk_lean": (0, 60), "spine_bend": (0, 45),
           "reach": (-100, 1.0)}
 
@@ -454,6 +497,18 @@ def qa(name, frames, fault):
     if name == "jumping_jack":
         checks["arms overhead (shoulder abd)"] = True
     if name == "push_up":
+        # 2026-12-19 hand contact (AI viewer flagged a hovering, curled hand): every frame, both hands
+        hg = [r[f"_hand_gap.{s}"] for r in rows for s in "LR"]
+        def rng(k, nd=1): return [round(min(r[f"{k}.{s}"] for r in rows for s in "LR"), nd), round(max(r[f"{k}.{s}"] for r in rows for s in "LR"), nd)]
+        res.update(hand_gap_cm=[round(min(hg) * 100, 2), round(max(hg) * 100, 2)], wrist_z_cm=[x * 100 for x in rng("_wrist_z", 3)],
+                   palm_knuckle_z_cm=[x * 100 for x in rng("_knuck_z", 3)], hand_pitch=rng("_hand_pitch"), palm_down=rng("_palm_down"),
+                   wrist_ext=rng("_wrist_ext"), finger_curl=rng("_finger_curl"), hand_pts=rng("_hand_pts", 0))
+        checks["hands on the floor plane every frame (-1..+1 cm)"] = min(hg) > -0.01 and max(hg) < 0.01 and res["hand_pts"][0] > 50
+        checks["palm flat: wrist-knuckle line level (< 15 deg)"] = res["hand_pitch"][1] < 15
+        checks["palm faces the floor (< 25 deg)"] = res["palm_down"][1] < 25
+        checks["knuckles down: palm base <= 3 cm"] = res["palm_knuckle_z_cm"][1] <= 3.0
+        checks["fingers open, not curled (< 25 deg)"] = res["finger_curl"][1] < 25
+        checks["wrist extension within 60-100 deg"] = 60 <= res["wrist_ext"][0] and res["wrist_ext"][1] <= 100
         wslide = max(max((V(r, f"wr.{s}") - V(r0, f"wr.{s}")).length for r in rows) for s in "LR")
         kn = [min(V(r, "knuck.L").z, V(r, "knuck.R").z) - floor_z for r in rows]
         res.update(wrist_slide_cm=round(wslide * 100, 1), knuckle_z_cm=[round(min(kn) * 100, 1), round(max(kn) * 100, 1)])
@@ -462,7 +517,7 @@ def qa(name, frames, fault):
         checks["body in one line (< 15)"] = out_["body_line"] < 15
         checks["hands planted (< 1.5 cm)"] = wslide < 0.015
         checks["toes planted (< 1.5 cm)"] = res["toe_slide_cm"] < 1.5
-        checks["chest clears the floor (> 1 cm)"] = min(gaps) > 0.01 or min(kn) < 0.035
+        checks["chest clears the floor (> 1 cm)"] = min(gaps) > 0.01 or min(kn) < 0.035   # the hands are the lowest point
     if name == "glute_bridge":
         hz = [(V(r, "hip.L").z + V(r, "hip.R").z) / 2 for r in rows]; top = rows[hz.index(max(hz))]
         res.update(hip_lift_cm=round((max(hz) - min(hz)) * 100, 1), top={k: round(top[k], 1) for k in ("bridge_line", "knee_flex.L", "hip_flex.L")})
@@ -484,6 +539,26 @@ def qa(name, frames, fault):
     res["reach_max"] = {k: round(v, 1) for k, v in out_.items() if k.startswith("reach")}
     res["checks"] = checks; res["pass"] = all(checks.values())
     return res
+
+def _calib_wrist():
+    """palm on the floor plane: measure the lowest skin point of both hands (open, palm down) at the top and the
+    bottom of the rep, move the wrist so it sits 3 mm above the floor, and redo the push-up geometry at that height."""
+    global WRIST_H, PU
+    for _ in range(3):
+        gs = []
+        for t in (0.0, 0.5):
+            restore(); C["set_fists"](0); pushup_pose(t); bpy.context.view_layer.update()
+            pts = mesh_world(); gs += [hand_low(pts, s)[0] - floor_z for s in "LR"]
+        err = sum(gs) / len(gs) - 0.003
+        WRIST_H -= err; PU = _pu_setup()
+        if abs(err) < 0.001: break
+    restore(); C["set_fists"](75); touched.clear(); bpy.context.view_layer.update()
+    log["new_moves_geometry"]["push_up"].update(wrist_h_cm=round(WRIST_H * 100, 2), top_deg=round(PU["top"], 1), bottom_deg=round(PU["bot"], 1),
+                                               elbow_bot=round(PU["elbow_bot"], 1), chest_clear_cm=round(PU["clear"] * 100, 1),
+                                               calib_gaps_cm=[round(g * 100, 2) for g in gs])
+    print("GEOMETRY push_up wrist", json.dumps(log["new_moves_geometry"]["push_up"]), flush=True)
+_calib_wrist()
+MOVES["push_up"]["box"] = PU["box"]
 
 # ------------------------------------------------------------------ key every move as its own actions
 def new_actions(name):
@@ -570,7 +645,7 @@ for name in want:
     shadow.scale = (0.75 if not bx else 0.55, 0.55 if not bx else max(0.55, (bx[1] - bx[0]) / 1.4 * 1.1), 1)
     for f in range(1, n + 1):
         t = (f - 1) / n
-        restore(); C["set_fists"](75)
+        restore(); C["set_fists"](M.get("fist", 75))
         glow = M["fn"](t) or {}
         xray = glow.pop("_xray", 0.0)
         # pull every touched control back to base where this frame does not use it (keys stay continuous)
@@ -579,6 +654,7 @@ for name in want:
     sc.frame_start, sc.frame_end = 1, n
     log["moves"][name] = {"frames": n, "seconds": round(n / FPS, 2), "fault": M["fault"], "controls": sorted(touched)}
     log["moves"][name]["qa"] = qa(name, range(1, n + 1), M["fault"])
+    if name == "push_up": print("GEOMETRY push_up hands", json.dumps({k: log["moves"][name]["qa"].get(k) for k in ("hand_gap_cm", "wrist_z_cm", "palm_knuckle_z_cm", "hand_pitch", "palm_down", "wrist_ext", "finger_curl", "hand_pts", "floor_gap_cm")}), flush=True)
     print(name, json.dumps(log["moves"][name]["qa"]["checks"]), "PASS" if log["moves"][name]["qa"]["pass"] else "FAIL", flush=True)
     lap("keyed " + name)
     if CLIP and "--qa-only" in FLAGS: continue
@@ -620,6 +696,7 @@ if "--hook" in FLAGS and ck == 0:
     cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.lens = 50
     for g in GROUPS: skin.node_tree.nodes["act_" + g].outputs[0].default_value = 0.0     # no glow / x-ray left over
     for mn in ("joggers", "vest"): bpy.data.materials[mn].node_tree.nodes["xray"].outputs[0].default_value = 0.0
+    C["set_fists"](75)
     for tag, lv in (("hook_lv1", 1.0), ("hook_lv99", -0.45)):     # hook LV.99 pushed 45% past the build (key slider min -1)
         restore(); touched.clear()
         for o in sc.objects:
