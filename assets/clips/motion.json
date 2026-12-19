@@ -747,15 +747,15 @@
    ],
    "qa": {
     "max": {
-     "trunk_lean": 75.2,
+     "trunk_lean": 79.5,
      "knee_flex.L": 8.8,
-     "shin_angle.L": 85.3,
+     "shin_angle.L": 89.5,
      "hip_flex.L": 5.4,
      "knee_in.L": 0.1,
      "ankle_z.L": 0.2,
      "elbow_flex.L": 116.8,
      "knee_flex.R": 8.7,
-     "shin_angle.R": 85.2,
+     "shin_angle.R": 89.4,
      "hip_flex.R": 5.5,
      "knee_in.R": 0.1,
      "ankle_z.R": 0.2,
@@ -772,36 +772,87 @@
     "toe_slide_cm": 0.0,
     "knee_in_cm": 0.0,
     "bottom": {
-     "trunk_lean": 68.9,
+     "trunk_lean": 77.8,
      "knee_flex.L": 8.8,
-     "shin_angle.L": 79.0,
+     "shin_angle.L": 87.9,
      "hip_flex.L": 5.4,
      "knee_in.L": 0.1,
      "ankle_z.L": 0.2,
-     "elbow_flex.L": 76.5,
+     "elbow_flex.L": 107.3,
      "knee_flex.R": 8.7,
-     "shin_angle.R": 79.0,
+     "shin_angle.R": 87.8,
      "hip_flex.R": 5.5,
      "knee_in.R": 0.1,
      "ankle_z.R": 0.2,
-     "elbow_flex.R": 76.4,
+     "elbow_flex.R": 107.2,
      "spine_bend": 2.7,
      "reach.L.leg": -0.6,
-     "reach.L.arm": -22.0,
+     "reach.L.arm": -41.4,
      "reach.R.leg": -0.6,
-     "reach.R.arm": -22.0,
+     "reach.R.arm": -41.3,
      "body_line": 4.6,
      "bridge_line": 9.1
     },
     "floor_gap_cm": [
-     -0.0,
-     -0.0
+     -0.6,
+     -0.6
+    ],
+    "hand_gap_cm": [
+     -0.39,
+     -0.38
+    ],
+    "wrist_z_cm": [
+     3.8,
+     3.8
+    ],
+    "palm_knuckle_z_cm": [
+     3.8,
+     3.8
+    ],
+    "hand_pitch": [
+     0.0,
+     0.0
+    ],
+    "palm_down": [
+     0.0,
+     0.0
+    ],
+    "wrist_ext": [
+     50.7,
+     77.3
+    ],
+    "finger_curl": [
+     13.3,
+     13.3
+    ],
+    "hand_pts": [
+     3217,
+     3225
+    ],
+    "thumb_flat": {
+     "cost_cm": 0.52,
+     "x": 5,
+     "z": -40,
+     "spread_cm": 6.9
+    },
+    "finger_flat": {
+     "curl": -15,
+     "err_cm": 0.01
+    },
+    "heel_gap_cm": [
+     0.5,
+     0.5
+    ],
+    "tip_gap_cm": [
+     0.8999999999999999,
+     0.8999999999999999
     ],
     "wrist_slide_cm": 0.0,
     "knuckle_z_cm": [
-     2.3,
-     2.3
+     3.8,
+     3.8
     ],
+    "chest_gap_cm": 13.7,
     "bonelen_by_frame": [
      0.4,
      0.4,
@@ -830,6 +881,15 @@
      "elbow_flex<= 150": true,
      "spine_bend<= 45": true,
      "reach<= 1.0": true,
+     "hands on the floor plane every frame (-1..+1 cm)": true,
+     "palm flat: wrist-knuckle line level (< 15 deg)": true,
+     "palm faces the floor (< 25 deg)": true,
+     "palm heel on the floor (skin < 1.5 cm)": true,
+     "fingertips on the floor (skin < 1.5 cm)": true,
+     "knuckles level with the wrist (< 1.5 cm)": true,
+     "fingers open, not curled (< 25 deg)": true,
+     "wrist extension within 30-95 deg (anatomical)": true,
+     "thumb not through the floor (> -1 cm)": true,
      "depth: elbows bend >= 80": true,
      "top: arms nearly straight (<= 35)": true,
      "body in one line (< 15)": true,

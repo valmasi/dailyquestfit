@@ -35,7 +35,7 @@ code from the QA-passed motion library assets/clips/motion.json), dqf/quest3d.py
 the AI viewer (dqf.main.viewer_check). Kinds rotate routine, form_check, routine, xray. A held 3D Short falls back to the
 old single push-up Short, so no day is empty; the old 2D sprite-library builds are off while quest3d is on.
 - 3D move library (2026-12-18, owner "Build new 3D moves"): jumping_jack, squat (+ slow, 3 wrong-form), calf_raise (shoes
-  bend at the toes now), push_up (knuckle, IK arms), split_squat, glute_bridge. Routines rotate q3writer.ORDERS, using
+  bend at the toes now), push_up (flat palms since 2026-12-19: fingers open, thumbs in the palm plane, wrist height calibrated from the hand skin; joint QA checks the hands on the floor plane every frame; IK arms), split_squat, glute_bridge. Routines rotate q3writer.ORDERS, using
   only orders whose clips are in assets/clips and passed joint QA. Floor clips are dropped onto the arena ring by the engine.
   Iterate poses fast with blender-clips `extra=--qa-only` (no renders, ~3 min).
 - New moves come from blender/motion.py (joint QA on every frame) rendered by .github/workflows/blender-clips.yml; merge
