@@ -604,21 +604,24 @@ def qa(name, frames, fault):
     return res
 
 def _calib_wrist():
-    """palm on the floor plane: measure the lowest skin point of both hands (open, palm down) at the top and the
-    bottom of the rep, move the wrist so it sits 3 mm above the floor, and redo the push-up geometry at that height."""
+    """palm on the floor plane: at the top and the bottom of the rep, measure the skin of both hands (open, palm down)
+    and set the wrist height so the heel of the hand and the fingertips sit ~7 mm off the floor; the round palm pad
+    between them then presses a few mm into the floor, as a loaded palm flattens (never more than 8 mm). Then redo
+    the push-up geometry at that height."""
     global WRIST_H, PU
     for _ in range(3):
         gs = []
         for t in (0.0, 0.5):
-            restore(); pushup_pose(t); bpy.context.view_layer.update()
-            pts = mesh_world(); gs += [hand_low(pts, s)[0] - floor_z for s in "LR"]
-        err = sum(gs) / len(gs) - 0.003
+            restore(); pushup_pose(t); bpy.context.view_layer.update(); m = measure()
+            gs += [((m[f"_heel_gap.{s}"] + m[f"_tip_gap.{s}"]) / 2, m[f"_hand_gap.{s}"]) for s in "LR"]
+        err = sum(g[0] for g in gs) / len(gs) - 0.007
+        err = min(err, min(g[1] for g in gs) + 0.008)                  # the palm pad never more than 8 mm into the floor
         WRIST_H -= err; PU = _pu_setup()
         if abs(err) < 0.001: break
     restore(); C["set_fists"](75); touched.clear(); bpy.context.view_layer.update()
     log["new_moves_geometry"]["push_up"].update(wrist_h_cm=round(WRIST_H * 100, 2), top_deg=round(PU["top"], 1), bottom_deg=round(PU["bot"], 1),
                                                elbow_bot=round(PU["elbow_bot"], 1), chest_clear_cm=round(PU["clear"] * 100, 1),
-                                               calib_gaps_cm=[round(g * 100, 2) for g in gs])
+                                               calib_gaps_cm=[[round(x * 100, 2) for x in g] for g in gs])
     print("GEOMETRY push_up wrist", json.dumps(log["new_moves_geometry"]["push_up"]), flush=True)
 _calib_wrist()
 MOVES["push_up"]["box"] = PU["box"]
