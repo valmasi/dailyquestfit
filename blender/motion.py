@@ -653,10 +653,12 @@ def key_frame(f, glow, xray, yaw, t, dist, zt, cy=0.0, up=0.25):
 # ------------------------------------------------------------------ clip mode: frames for the Shorts, split over parallel jobs
 CLIP = "--clip" in FLAGS
 if CLIP:
-    sc.render.resolution_x, sc.render.resolution_y = 1000, 880       # = the arena box in the Short, drawn 1:1
+    # 2026-12-20: rendered 1.5x (1500x1320) so the engine can draw the hero ~30% bigger without upscaling blur
+    CLIP_SCALE = float(opt("clip_scale", "1.5"))
+    sc.render.resolution_x, sc.render.resolution_y = round(1000 * CLIP_SCALE), round(880 * CLIP_SCALE)
     cam.data.sensor_fit = "VERTICAL"; cam.data.sensor_height = 24; cam.data.lens = 50
 VFOV = 2 * math.atan(12 / 50)
-HFOV = 2 * math.atan(12 * 1000 / 880 / 50)
+HFOV = 2 * math.atan(12 * 1000 / 880 / 50)          # same aspect at any clip scale
 def framing(name):
     """camera distance + aim (+ centre y, camera height above the aim) so the whole move fills the frame."""
     box = MOVES[name].get("box")
@@ -776,11 +778,15 @@ if "--hook" in FLAGS and ck == 0:
     for g in GROUPS: skin.node_tree.nodes["act_" + g].outputs[0].default_value = 0.0     # no glow / x-ray left over
     for mn in ("joggers", "vest"): bpy.data.materials[mn].node_tree.nodes["xray"].outputs[0].default_value = 0.0
     C["set_fists"](75)
-    for tag, lv in (("hook_lv1", 1.0), ("hook_lv99", -0.45)):     # hook LV.99 pushed 45% past the build (key slider min -1)
+    # 2026-12-20: LV.99 = the BUFF shape key (extra muscle, no fat); it was the LV.1 key at -0.45, which also pushed
+    # body weight up and made the LV.99 hero look heavier instead of fitter
+    for tag, lv in (("hook_lv1", 1.0), ("hook_lv99", -1.0)):
         restore(); touched.clear()
         for o in sc.objects:
-            if o.data and getattr(o.data, "shape_keys", None) and "LV1" in o.data.shape_keys.key_blocks:
-                kb_ = o.data.shape_keys.key_blocks["LV1"]; kb_.slider_min = -1.0; kb_.value = lv
+            ks = getattr(o.data, "shape_keys", None) if o.data else None
+            if ks and "LV1" in ks.key_blocks:
+                ks.key_blocks["LV1"].value = max(lv, 0.0)
+                if "BUFF" in ks.key_blocks: ks.key_blocks["BUFF"].value = 1.0 if lv < 0 else 0.0
         if lv > 0:
             rot("torso", Q(X, 6)); rot("chest", Q(X, 24)); rot("hips", Q(X, -8))      # slumped gamer posture
             if "neck" in pb: rot("neck", Q(X, 22))
@@ -795,8 +801,10 @@ if "--hook" in FLAGS and ck == 0:
         cam.rotation_euler = (Vector((0, 0, zc)) - cam.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(out, f"{tag}.png"); bpy.ops.render.render(write_still=True)
     for o in sc.objects:
-        if o.data and getattr(o.data, "shape_keys", None) and "LV1" in o.data.shape_keys.key_blocks:
-            o.data.shape_keys.key_blocks["LV1"].value = 0.0
+        ks = getattr(o.data, "shape_keys", None) if o.data else None
+        if ks and "LV1" in ks.key_blocks:
+            ks.key_blocks["LV1"].value = 0.0
+            if "BUFF" in ks.key_blocks: ks.key_blocks["BUFF"].value = 0.0
     restore(); lap("hook stills")
 if CLIP and ck != 0:
     print("SUMMARY chunk done", flush=True); lap("done")

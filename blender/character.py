@@ -37,7 +37,9 @@ RS = importlib.import_module(MP + ".services.rigservice").RigService
 
 # ---------------------------------------------------------------- body
 macro = TS.get_default_macro_info_dict()
-macro.update({"gender": 1.0, "age": 0.5, "muscle": 1.0, "weight": 0.55, "height": 0.5, "proportions": 0.8})
+# 2026-12-20 (owner: "recent 3D videos are so bad"): weight 0.55 -> 0.42 and the cartoon build exaggerates MUSCLE only
+# (it used to push along LV.1 -> LV.99, which includes body weight, so the LV.99 hero read as heavier, not fitter)
+macro.update({"gender": 1.0, "age": 0.5, "muscle": 1.0, "weight": 0.42, "height": 0.5, "proportions": 0.9})
 if "race" in macro: macro["race"] = {"african": 0.35, "asian": 0.2, "caucasian": 0.45}
 log["macro"] = macro
 human = HS.create_human(macro_detail_dict=macro)
@@ -47,12 +49,28 @@ lv1_macro = dict(macro); lv1_macro.update({"muscle": 0.3, "weight": 0.35})
 lv1 = HS.create_human(macro_detail_dict=lv1_macro); TS.bake_targets(lv1)
 lv1_co = [v.co.copy() for v in lv1.data.vertices]
 bpy.data.objects.remove(lv1, do_unlink=True)
-# cartoon build: push the LV.99 body past the macro limit, away from LV.1 (bigger arms, chest, shoulders)
-EXAG = 0.5
-for v, c in zip(human.data.vertices, lv1_co): v.co = v.co + (v.co - c) * EXAG
-log["exaggerate"] = EXAG
+# muscle direction: the same body with little muscle at the SAME weight; (body - that) = muscle only, no fat
+mref_macro = dict(macro); mref_macro.update({"muscle": 0.3})
+mref = HS.create_human(macro_detail_dict=mref_macro); TS.bake_targets(mref)
+mdir = [v.co - r.co for v, r in zip(human.data.vertices, mref.data.vertices)]
+bpy.data.objects.remove(mref, do_unlink=True)
+# cartoon build: past the macro limit along the muscle direction only (bigger arms, chest, shoulders, defined legs)
+EXAG, BUFF = 0.6, 0.55
+for v, d in zip(human.data.vertices, mdir): v.co = v.co + d * EXAG
+# V-taper: a slightly narrower waist (cartoon hero silhouette), largest at the navel, fading out to hips and chest
+_z = np.array([v.co.z for v in human.data.vertices]); _zmin, _zmax = float(_z.min()), float(_z.max()); _Hh = _zmax - _zmin
+WAIST = 0.06
+for v in human.data.vertices:
+    u = (v.co.z - _zmin) / _Hh
+    if 0.50 < u < 0.70 and abs(v.co.x) < 0.17:          # trunk only (the A-pose arms hang further out)
+        k = 1 - WAIST * math.sin(math.pi * (u - 0.50) / 0.20)
+        v.co.x *= k; v.co.y = v.co.y * (1 - 0.5 * WAIST * math.sin(math.pi * (u - 0.50) / 0.20))
+log["exaggerate"] = {"muscle": EXAG, "buff_key": BUFF, "waist": WAIST}
 human.shape_key_add(name="Basis"); kb = human.shape_key_add(name="LV1", from_mix=False)
 for i, c in enumerate(lv1_co): kb.data[i].co = c
+# BUFF key: even more muscle (no fat) for the LV.99 hook / thumbnail figure
+kbb = human.shape_key_add(name="BUFF", from_mix=False)
+for i, (v, d) in enumerate(zip(human.data.vertices, mdir)): kbb.data[i].co = v.co + d * BUFF
 for p in human.data.polygons: p.use_smooth = True
 lap("body")
 
@@ -200,7 +218,7 @@ def mixc(nt, blend, a, b, fac=1.0):
         if isinstance(v, (tuple, list)): t.default_value = (*v[:3], 1)
         else: nt.links.new(v, t)
     return sock(m.outputs, "Result")
-def toon(nt, col, shadow=0.6, mid=0.82, hi=1.1, rim=0.12, bias=None):
+def toon(nt, col, shadow=0.72, mid=0.88, hi=1.1, rim=0.30, bias=None):
     """Cel shading: the diffuse light (one sun of strength 1 -> 0..1) is cut into flat bands
     shadow / mid / lit / highlight, times the base colour, plus a thin cool rim on lit edges. Returns a shader socket."""
     L = nt.links; col = cval(nt, col)
@@ -217,7 +235,8 @@ def toon(nt, col, shadow=0.6, mid=0.82, hi=1.1, rim=0.12, bias=None):
     sc_ = nt.nodes.new("ShaderNodeVectorMath"); sc_.operation = "SCALE"; sc_.inputs["Scale"].default_value = hi
     L.new(c, sc_.inputs[0])
     lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
-    rm = node_math(nt, "MULTIPLY", node_math(nt, "GREATER_THAN", lw.outputs["Facing"], 0.72), node_math(nt, "GREATER_THAN", bw.outputs[0], 0.06))
+    # rim on every silhouette edge (2026-12-20: was lit side only; the shadow side melted into the dark arena)
+    rm = node_math(nt, "GREATER_THAN", lw.outputs["Facing"], 0.70)
     c = mixc(nt, "ADD", sc_.outputs[0], (0.55, 0.85, 1.0), node_math(nt, "MULTIPLY", rm, rim))
     em = nt.nodes.new("ShaderNodeEmission"); L.new(c, em.inputs["Color"])
     return em.outputs[0]
@@ -352,7 +371,8 @@ def piece(name, keep, offset, material, colfn=None, subsurf=1, extra=None):
     if subsurf:
         s = ob.modifiers.new("smooth", "SUBSURF"); s.levels = 0; s.render_levels = subsurf
     return ob
-TEAL, COPPER, BLACK, HAIR = (0.024, 0.068, 0.074, 1), (0.50, 0.19, 0.055, 1), (0.026, 0.019, 0.017, 1), (0.022, 0.011, 0.007, 1)
+# 2026-12-20: brighter teal + charcoal joggers (the dark outfit melted into the dark arena); 2D design colours
+TEAL, COPPER, BLACK, HAIR = (0.020, 0.115, 0.120, 1), (0.50, 0.19, 0.055, 1), (0.042, 0.038, 0.040, 1), (0.022, 0.011, 0.007, 1)
 zrel = co[:, 2]; ax_ = np.abs(co[:, 0])
 torso_dom = np.array([d.startswith(("spine", "breast", "pelvis", "shoulder")) for d in dom])
 arm_dom = np.array([d.startswith(("upper_arm", "forearm", "hand", "f_", "thumb", "palm")) for d in dom])
