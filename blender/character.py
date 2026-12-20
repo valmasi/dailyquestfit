@@ -218,7 +218,7 @@ def mixc(nt, blend, a, b, fac=1.0):
         if isinstance(v, (tuple, list)): t.default_value = (*v[:3], 1)
         else: nt.links.new(v, t)
     return sock(m.outputs, "Result")
-def toon(nt, col, shadow=0.72, mid=0.88, hi=1.1, rim=0.30, bias=None):
+def toon(nt, col, shadow=0.72, mid=0.88, hi=1.1, rim=0.16, bias=None):
     """Cel shading: the diffuse light (one sun of strength 1 -> 0..1) is cut into flat bands
     shadow / mid / lit / highlight, times the base colour, plus a thin cool rim on lit edges. Returns a shader socket."""
     L = nt.links; col = cval(nt, col)
@@ -236,8 +236,8 @@ def toon(nt, col, shadow=0.72, mid=0.88, hi=1.1, rim=0.30, bias=None):
     L.new(c, sc_.inputs[0])
     lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
     # rim on every silhouette edge (2026-12-20: was lit side only; the shadow side melted into the dark arena)
-    rm = node_math(nt, "GREATER_THAN", lw.outputs["Facing"], 0.70)
-    c = mixc(nt, "ADD", sc_.outputs[0], (0.55, 0.85, 1.0), node_math(nt, "MULTIPLY", rm, rim))
+    rm = node_math(nt, "GREATER_THAN", lw.outputs["Facing"], 0.80)
+    c = mixc(nt, "ADD", sc_.outputs[0], (0.15, 0.75, 1.0), node_math(nt, "MULTIPLY", rm, rim))   # thin arena-cyan rim
     em = nt.nodes.new("ShaderNodeEmission"); L.new(c, em.inputs["Color"])
     return em.outputs[0]
 def toon_mat(name, col, **kw):
@@ -372,7 +372,7 @@ def piece(name, keep, offset, material, colfn=None, subsurf=1, extra=None):
         s = ob.modifiers.new("smooth", "SUBSURF"); s.levels = 0; s.render_levels = subsurf
     return ob
 # 2026-12-20: brighter teal + charcoal joggers (the dark outfit melted into the dark arena); 2D design colours
-TEAL, COPPER, BLACK, HAIR = (0.020, 0.115, 0.120, 1), (0.50, 0.19, 0.055, 1), (0.042, 0.038, 0.040, 1), (0.022, 0.011, 0.007, 1)
+TEAL, COPPER, BLACK, HAIR = (0.020, 0.115, 0.120, 1), (0.50, 0.19, 0.055, 1), (0.033, 0.030, 0.032, 1), (0.022, 0.011, 0.007, 1)
 zrel = co[:, 2]; ax_ = np.abs(co[:, 0])
 torso_dom = np.array([d.startswith(("spine", "breast", "pelvis", "shoulder")) for d in dom])
 arm_dom = np.array([d.startswith(("upper_arm", "forearm", "hand", "f_", "thumb", "palm")) for d in dom])

@@ -7,7 +7,10 @@
 const Q3 = { x: 40, y: 590, w: 1000, h: 880 };     // arena = the clip's own pixel size (rendered 1000x880)
 // owner 2026-12-18 "fix weak spots": the hero filled ~45% of the frame. The clip is now drawn 1.18x with the feet on a
 // floor line at y 1540 (inside the image-only band above the Shorts title overlay) and the header packed tighter.
-const Q3S = 1.18, Q3_FLOOR = 1540;
+// 2026-12-20 (owner: "recent 3D videos are so bad"): the hero is drawn ~30% bigger (1.53x of a 1000 px-wide clip; the
+// clips are rendered 1500 px wide, so that is ~1:1), capped so the figure's top stays under the header (Q3_TOP) and wide
+// floor moves stay inside the frame.
+const Q3S = 1.53, Q3_FLOOR = 1540, Q3_TOP = 520;
 const VERD = { red: '#ff3b4e', green: '#38f28a', gold: '#ffc94a', cyan: '#3ef2ff' };
 
 function q3Frame(clip, seg, t) {
@@ -24,7 +27,8 @@ function q3Draw(name, seg, t, box = Q3, alpha = 1, fixed = null) {
   } else {
     // wide floor moves (push-up, bridge) must keep head and feet inside the frame: cap the scale by the clip's widest
     // pose, and centre the figure itself (its union box), not the render frame
-    const uw = c.ub[2] - c.ub[0]; s = Math.min(Q3S, (W - 60) / uw);
+    const uw = c.ub[2] - c.ub[0], cw = c.w || 1000;
+    s = Math.min(Q3S * 1000 / cw, (W - 60) / uw, (Q3_FLOOR - Q3_TOP) / Math.max(1, c.ub[3] - c.ub[1]));
     x0 = W / 2 - (c.ub[0] + uw / 2) * s; y0 = Q3_FLOOR - im.height * s;
     if (c.ub[3] < c.h - 60) y0 += (c.h - 12 - c.ub[3]) * s;   // floor moves (push-up, bridge) are framed higher: drop the body onto the floor ring
   }
@@ -104,10 +108,21 @@ function q3Callouts(seg, t, fr) {
   }
 }
 
+function q3Spot(t) {
+  // a warm stage light behind the hero + a cool back glow, so the cel-shaded figure stands off the dark arena
+  const cx = W / 2, cy = Q3_FLOOR - 470;
+  let g = ctx.createRadialGradient(cx, cy, 40, cx, cy, 760);
+  g.addColorStop(0, 'rgba(255,196,120,.30)'); g.addColorStop(.55, 'rgba(255,150,70,.10)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save(); ctx.fillStyle = g; ctx.fillRect(0, cy - 800, W, 1600);
+  g = ctx.createRadialGradient(cx, cy - 60, 200, cx, cy - 60, 620);
+  g.addColorStop(0, 'rgba(62,242,255,0)'); g.addColorStop(.8, 'rgba(62,242,255,.07)'); g.addColorStop(1, 'rgba(62,242,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, cy - 700, W, 1400); ctx.restore();
+}
 function q3Floor(t) {
   const cx = Q3.x + Q3.w / 2, fy = Q3_FLOOR - 10;
-  ctx.save(); ctx.strokeStyle = 'rgba(62,242,255,.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, fy, 380, 38, 0, 0, 7); ctx.stroke();
-  const g = ctx.createRadialGradient(cx, fy, 10, cx, fy, 420); g.addColorStop(0, 'rgba(62,242,255,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  q3Spot(t);
+  ctx.save(); ctx.strokeStyle = 'rgba(62,242,255,.62)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, fy, 380, 38, 0, 0, 7); ctx.stroke();
+  const g = ctx.createRadialGradient(cx, fy, 10, cx, fy, 420); g.addColorStop(0, 'rgba(62,242,255,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.translate(cx, fy); ctx.scale(1, .14); ctx.fillStyle = g; ctx.fillRect(-440, -440, 880, 880); ctx.restore();
 }
 
