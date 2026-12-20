@@ -898,7 +898,8 @@
    "effort": "S",
    "test": "Monitor YouTube Search term accuracy and search-driven view share (search_share) over a 14-day sample following description metadata standardization.",
    "day": "2026-12-19",
-   "status": "new"
+   "status": "done",
+   "built": "2026-12-20 (cloud): dqf/q3writer.quest_log/with_log - QUEST LOG block (moves, sets/reps, on-screen muscles, cue) after description line 1 on every 3D Short"
   }
  ]
 }

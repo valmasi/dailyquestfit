@@ -197,6 +197,35 @@ def next_quest(hist, kind, moves):
     return f"{MOVES[order_for(h)[0]]['label']} + 2 MORE"
 
 
+FIXES = ("knees out over the toes", "whole foot down", "chest up, back flat")   # the spoken fixes the prompt asks for
+
+
+def _line(m):
+    """'Push-Ups: 10 reps x3 sets (chest, triceps). Body in one line, lower with control.' from the on-screen data."""
+    v = MOVES[m]
+    return f"{v['title']}: {' '.join(v['chips']).lower()} ({v['sub'].lower().replace(' · ', ', ')}). {v['cue'][0].upper() + v['cue'][1:]}."
+
+
+def quest_log(kind, moves):
+    """2026-12-20 improvement task (backlog idea 2026-12-19 'Quest Biomechanics Metadata'): the description gets the
+    routine written out, from the same fixed data the video shows (moves, sets/reps, the muscles on screen, the cue).
+    Search reads the description, so every move name and its muscles are indexed (we were found by game searches like
+    'gods of pushups gameplay'), and the finale's 'save it' now saves something a viewer can follow without rewatching."""
+    if kind == "form_check":
+        return ["SQUAT BUGS FIXED (no equipment):"] + [f"{i + 1}. {t}? Fix: {f}." for i, ((_, t, _, _, _), f) in enumerate(zip(MISTAKES, FIXES))] \
+            + ["Then " + _line("squat")]
+    if kind == "xray":
+        return ["QUEST LOG (no equipment):", _line("squat")]
+    return ["QUEST LOG (no equipment):"] + [f"{i + 1}. {_line(m)}" for i, m in enumerate(moves)]
+
+
+def with_log(desc, log):
+    """Line 1 stays the search-phrase line; the quest log goes right after it (in the first lines search shows).
+    No '<' or '>' anywhere: the YouTube API rejects a description that has them."""
+    lines = desc.strip().split("\n")
+    return "\n".join(lines[:1] + [""] + log + ([""] if len(lines) > 1 and lines[1].strip() else []) + lines[1:])
+
+
 def episode(kind, o, number, moves, moment, nxt=None):
     """The quest3d episode shape (see dqf/quest3d.py) from the writer's words + the fixed structure."""
     hook = {"lines": [{"text": o["hook_small"].upper(), "size": 104}, {"text": o["hook_big"].upper(), "size": 150, "color": "gold"}],
@@ -232,7 +261,7 @@ def episode(kind, o, number, moves, moment, nxt=None):
         fin = {"title": o["finale_title"].upper(), "line": "10 SQUATS · 3 SETS", "save": o["save_line"].upper(), "hero": xr}   # the locked x-ray clip here too (AI viewer saw the finale flicker)
     fin["say"] = o["finale_say"]
     if nxt: fin["next"] = f"NEXT #{number + 1}: {nxt}"          # the engine swaps the summary line for this teaser
-    desc = o["description"].strip() + f"\nDaily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}" \
+    desc = with_log(o["description"], quest_log(kind, moves)) + f"\nDaily Quest #{number}: a new quest every day. Subscribe so you don't miss #{number + 1}" \
         + (f" ({nxt.title().replace('X-Ray', 'X-ray')})." if nxt else ".")
     return {"format": "quest3d", "kind": kind, "moment": moment, "moves": list(moves), "exercise": moves[0], "number": number,
             "title": o["title"], "series": f"DAILY QUEST #{number}", "voice": "am_michael", "hook": hook, "segs": segs, "finale": fin,

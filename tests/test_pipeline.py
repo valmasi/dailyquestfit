@@ -864,3 +864,28 @@ def test_q3_routine_titles_name_a_move_and_tags_lead_with_the_phrase(monkeypatch
                    15, moves, "queue popped")
     assert ep["tags"] == ["home workout no equipment", "gamer workout", "push ups"]
     assert len(W.lead_tags([f"t{i}" for i in range(20)], "p")) == 12
+
+
+def test_q3writer_description_quest_log():
+    """2026-12-20: the 3D description lists the routine (moves, sets/reps, on-screen muscles, cue) right after line 1."""
+    from dqf import q3writer as W
+    o = {"description": "Push ups at home for your respawn timer.\n\nStop if anything hurts; ask a pro if you have an injury.\n\n#shorts #gaming",
+         "title": "t", "hook_small": "a", "hook_big": "b", "hook_say": "c", "says": ["w", "x", "y", "z"], "finale_title": "f",
+         "save_line": "s", "finale_say": "Subscribe.", "tags": ["push ups at home"], "first_comment": "Rank?", "search_phrase": "push ups at home"}
+    ep = W.episode("routine", o, 15, ("split_squat", "push_up", "glute_bridge"), "respawn timer", "SQUAT FORM CHECK")
+    lines = ep["description"].split("\n")
+    assert lines[0] == "Push ups at home for your respawn timer."                       # search phrase line stays first
+    assert lines[2] == "QUEST LOG (no equipment):"
+    assert lines[4] == "2. Push-Ups: 10 reps x3 sets (chest, triceps). Body in one line, lower with control."
+    assert "1. Split Squats: 8 each leg x3 sets (quads, glutes)." in lines[3] and "Glute Bridges" in lines[5]
+    assert lines[-1].startswith("Daily Quest #15") and "Stop if anything hurts" in ep["description"]
+    from dqf import mains                                                                  # shout-out still lands after the series line
+    assert mains.with_shoutout(ep["description"], "SHOUT").split("\n")[-1] == "SHOUT"
+    for kind, moves in [("form_check", ("squat",)), ("xray", ("squat",))] + [("routine", m) for m in W.ORDERS]:
+        d = W.episode(kind, o, 15, moves, "x", "X-RAY SQUAT")["description"]
+        assert "<" not in d and ">" not in d and len(d) < 5000                                 # YouTube API limits
+        assert d.split("\n")[0] == lines[0]
+        for m in moves:
+            if kind == "routine": assert W.MOVES[m]["title"] in d
+    fc = W.episode("form_check", o, 15, ("squat",), "x")["description"]
+    assert "1. Knees Cave In? Fix: knees out over the toes." in fc and "Then Squats: 10 reps x3 sets (quads, glutes)." in fc
