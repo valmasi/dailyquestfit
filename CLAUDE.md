@@ -34,6 +34,7 @@ The daily Shorts are 3D quest Shorts (config publish.format: quest3d): dqf/q3wri
 code from the QA-passed motion library assets/clips/motion.json), dqf/quest3d.py renders it and runs the 3D QA gate, then
 the AI viewer (dqf.main.viewer_check). Kinds rotate routine, form_check, routine, xray. A held 3D Short falls back to the
 old single push-up Short, so no day is empty; the old 2D sprite-library builds are off while quest3d is on.
+- Look v3 (2026-12-20, owner "recent 3D videos are so bad"): muscle-only cartoon build (weight 0.42, V-taper; never push along the LV1 key, it adds fat), hook LV.99 = BUFF shape key, brighter teal/charcoal outfit + thin cyan rim, clips rendered 1500x1320 (--clip_scale) and drawn ~30% bigger (engine Q3S/Q3_TOP) with a warm stage light. Test routine AI viewer 86.
 - 3D move library (2026-12-18, owner "Build new 3D moves"): jumping_jack, squat (+ slow, 3 wrong-form), calf_raise (shoes
   bend at the toes now), push_up (flat palms since 2026-12-19: fingers open, thumbs in the palm plane, wrist height calibrated from the hand skin; joint QA checks the hands on the floor plane every frame; IK arms), split_squat, glute_bridge. Routines rotate q3writer.ORDERS, using
   only orders whose clips are in assets/clips and passed joint QA. Floor clips are dropped onto the arena ring by the engine.
