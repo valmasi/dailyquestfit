@@ -3,15 +3,10 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (62)
+## New (67)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
-| 2026-12-11 | Embed an authentic arcade '3-2-1 GO' voice cue into the quest card transition and a crisp woodblock hit on the eccentric turnaround of each rep synced directly with the phonk beat. | sound | S | Track avg_seconds and overall avg_pct across 5 uploads with rhythmic audio cues versus past baseline uploads (12-13 s average). |
-| 2026-12-12 | Render a continuous, scrolling retro RPG 'Loading Screen Tip' ticker across the lower canvas banner displaying humorous, biomechanically accurate gamer posture and mobility micro-tips during the reps. | canvas engine | S | Measure Average Percentage Viewed (avg_pct) across 5 test uploads against our baseline average of ~50% to detect rewatch lift. |
-| 2026-12-12 | Programmatically duck the synth phonk audio bed by -6dB at the lowest point of each rep and trigger a resonant 808 sub-bass boom on the turnaround to rhythmically anchor the movement. | sound | S | Track second-by-second audience retention from second 6 to 18 to confirm whether the mid-workout abandonment curve flattens out. |
-| 2026-12-12 | Render a minimalist 7-pip weekly quest streak tracker in the top-left HUD that illuminates the current day's node while displaying remaining days as locked quest markers. | canvas engine | M | Track subscriber conversion rate (subs per 1k views) over a full 7-day upload sequence against our current 0 subscriber baseline. |
-| 2026-12-12 | Deploy an automated webhook script that replies to the first 20 comments within 60 minutes with an authentic RPG guild rank and dynamic XP verification message. | comments | M | Measure first-hour comment volume and the resulting 24-hour Shorts feed impressions compared to unassisted uploads. |
 | 2026-12-13 | Trigger retro arena-shooter announcer voice cues ('Killing Spree', 'Rampage', 'Dominating', 'Godlike') synthesized over the phonk track at reps 3, 6, 8, and 10. | sound | S | A/B test across 6 push-up Shorts to measure if average percentage viewed (avg_pct) increases past our current 48% baseline toward rival @Workout4D's 19-second full-watch median. |
 | 2026-12-13 | Display a Souls-style 'Equip Load' status meter on the form callout that shifts from 'Heavy / Fat Roll (Overencumbered)' on the mistake to 'Light Roll (Optimal)' on the fix. | engine | M | Compare retention drop-off during the form cue timestamp between standard form-cue Shorts and Equip-Load HUD Shorts to verify whether mid-Short drop drops by at least 10%. |
 | 2026-12-13 | Host a communal 'Raid Boss HP' battle in the pinned comment where every user comment deals 100 DMG to a weekly boss, with the pinned comment updating daily. | comments | S | Monitor comments_per_1k on 4 consecutive uploads, targeting an increase from our baseline (~10-28 per 1k) toward 50+ per 1k comments. |
@@ -47,6 +42,11 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-19 | Frame form-check mistakes as an esports 'Whiffed Input / Replay Review' complete with a split-second pause-and-scan rewind visual. | writer | S | Compare average percentage viewed and 3-second hold rate on form-check Shorts scripted as whiffed inputs versus standard mistake framing. |
 | 2026-12-19 | Render 3D wireframe collision hitboxes around critical joint angles that flash red and buckle when misaligned, snapping into solid green geometry when corrected. | engine | M | Track scene retention across seconds 6-10 during the technical form cue breakdown on videos featuring wireframe hitboxes. |
 | 2026-12-19 | Synthesize a bright 8-bit retro level-up fanfare and chiptune audio flourish at the exact transition frame from the LV.1 mistake to the LV.99 correction. | sound | S | Evaluate retention drop between seconds 3.0 and 6.0 on Shorts utilizing the level-up stinger compared to baseline phonk-only tracks. |
+| 2026-12-20 | Embed a 3-frame rapid-cycling Buff Roulette card at second 5 with an on-screen prompt: PAUSE TO ROLL YOUR DAILY BUFF. | engine | S | A/B test across 10 single-exercise Shorts: compare Average Percentage Viewed and retention rate at second 6 between roulette and standard cut. |
+| 2026-12-20 | Render a circular tactical zoom picture-in-picture inset in the upper corner from second 3 to 7 focused tightly on the primary joint angle. | engine | M | Measure second 3-to-6 retention drop rate across 5 consecutive Shorts utilizing the tactical inset against historical baseline loss of 28-30%. |
+| 2026-12-20 | Add a crisp, syncopated rhythm-game audio woodblock beat and visual target pulse ring locking the eccentric and concentric cadence to 2 seconds down, 1 second up. | sound | S | Track seconds 6-15 retention stability and average watch time on metronome-paced Shorts compared to flat background phonk tracks. |
+| 2026-12-20 | Render an MMO-style circular Debuff Cooldown Ring in the corner that visibly sweeps clockwise to zero over the full duration of the movement. | engine | S | Evaluate end-screen retention (seconds 20 to end) on 5 Shorts with the cooldown ring versus control Shorts without it. |
+| 2026-12-20 | Tag every exercise Short in the title, description, and HUD with a game-native difficulty tier: [Assist Mode] for regressions, [Normal Mode] for baseline, and [Hard Mode NG+] for progressions. | writer | S | Monitor YouTube Search impression-to-view click-through rate (CTR) and inbound search view share over a 14-day upload window. |
 
 ## Done (31)
 

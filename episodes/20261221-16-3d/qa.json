@@ -1,0 +1,100 @@
+{
+ "pilot": "20261221-16-3d",
+ "pass": true,
+ "checks": {
+  "final.mp4 exists": true,
+  "1080x1920": true,
+  "30 fps": true,
+  "Shorts length 15-60 s": true,
+  "audio track": true,
+  "loudness -14 LUFS (+-1)": true,
+  "layout audit: all text inside the Shorts safe area": true,
+  "anatomy QA passed: squat": true,
+  "clip complete: squat (96 frames)": true,
+  "anatomy QA passed: squat_back_round": true,
+  "clip complete: squat_back_round (96 frames)": true,
+  "anatomy QA passed: squat_heels_up": true,
+  "clip complete: squat_heels_up (96 frames)": true,
+  "anatomy QA passed: squat_knees_in": true,
+  "clip complete: squat_knees_in (96 frames)": true,
+  "anatomy QA passed: squat_slow": true,
+  "clip complete: squat_slow (240 frames)": true,
+  "no black frames": true,
+  "no frozen picture > 1.6 s": true,
+  "captions cover every spoken word": true,
+  "captions short (<= 30 chars)": true,
+  "captions.srt written": true,
+  "narration ends before the video": true,
+  "monetisation-safe claims (no body-change/medical claims)": true,
+  "licences registered (MakeHuman CC0, Blender, Kokoro, fonts, Omni)": true,
+  "recurring cost under $1 (this Short $0.00)": true
+ },
+ "probe": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30.0,
+  "audio": true,
+  "seconds": 23.65
+ },
+ "audio": {
+  "lufs": -14.0,
+  "peak_db": -1.38
+ },
+ "usd": 0,
+ "clips": [
+  "squat",
+  "squat_back_round",
+  "squat_heels_up",
+  "squat_knees_in",
+  "squat_slow"
+ ],
+ "passed": true,
+ "scenes": {
+  "duration": 23.65,
+  "marks": [
+   [
+    "hook",
+    0
+   ],
+   [
+    "move1",
+    2.21
+   ],
+   [
+    "move2",
+    6.22
+   ],
+   [
+    "move3",
+    10.02
+   ],
+   [
+    "move4",
+    13.82
+   ],
+   [
+    "finale",
+    19.82
+   ]
+  ]
+ },
+ "viewer": {
+  "hook_score": 85,
+  "muscle_info_clear": 75,
+  "form_correct": true,
+  "form_notes": "The correct demonstration ('The Fix') shows proper depth, knees tracking over toes, heels flat on the floor, and a neutral flat back with proper torso-to-shin angle alignment.",
+  "glitch_severity": 1,
+  "glitches": [
+   "00:05 - 'WRONG' stamp and 'KNEES IN' label linger awkwardly after the character returns to standing.",
+   "00:09 - 'WRONG' stamp remains on screen as the character stands upright after the heel lift fault.",
+   "00:20 - Subtitle 'SAVE THIS AND SUBSCRIBE' overlaps close to the 'SAVE FOR YOUR NEXT QUEUE' graphic."
+  ],
+  "readability": 88,
+  "overall": 82,
+  "fixes": [
+   "Fade out mistake tags ('WRONG', 'KNEES IN', 'HEELS UP') before the character returns to the starting standing posture.",
+   "Add anatomical muscle callout overlays or colored glow directly on the glutes and quads during the 'QUADS AND GLUTES WORK' callout to increase muscle clarity.",
+   "Adjust bottom text placement at 00:20-00:22 to eliminate visual crowding between the subtitle and the UI prompt."
+  ]
+ }
+}

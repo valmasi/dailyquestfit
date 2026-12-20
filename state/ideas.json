@@ -900,6 +900,51 @@
    "day": "2026-12-19",
    "status": "done",
    "built": "2026-12-20 (cloud): dqf/q3writer.quest_log/with_log - QUEST LOG block (moves, sets/reps, on-screen muscles, cue) after description line 1 on every 3D Short"
+  },
+  {
+   "idea": "Embed a 3-frame rapid-cycling Buff Roulette card at second 5 with an on-screen prompt: PAUSE TO ROLL YOUR DAILY BUFF.",
+   "where": "engine",
+   "why": "Retention drops steeply between seconds 3 and 6; a single-frame pause mechanic incentivizes users to tap, pause, and scrub back, directly driving rewatch loops and algorithmic holding signals.",
+   "effort": "S",
+   "test": "A/B test across 10 single-exercise Shorts: compare Average Percentage Viewed and retention rate at second 6 between roulette and standard cut.",
+   "day": "2026-12-20",
+   "status": "new"
+  },
+  {
+   "idea": "Render a circular tactical zoom picture-in-picture inset in the upper corner from second 3 to 7 focused tightly on the primary joint angle.",
+   "where": "engine",
+   "why": "Viewers abandon videos between seconds 3 and 6 when visual momentum stalls into repetitive reps; a tactical close-up injects visual novelty and feeds gamer fascination with detailed mechanical precision.",
+   "effort": "M",
+   "test": "Measure second 3-to-6 retention drop rate across 5 consecutive Shorts utilizing the tactical inset against historical baseline loss of 28-30%.",
+   "day": "2026-12-20",
+   "status": "new"
+  },
+  {
+   "idea": "Add a crisp, syncopated rhythm-game audio woodblock beat and visual target pulse ring locking the eccentric and concentric cadence to 2 seconds down, 1 second up.",
+   "where": "sound",
+   "why": "Gamers under 30 are deeply conditioned by rhythm-action feedback loops; providing an explicit audio-visual cadence locks attention to the beat, reducing mid-set drop-offs.",
+   "effort": "S",
+   "test": "Track seconds 6-15 retention stability and average watch time on metronome-paced Shorts compared to flat background phonk tracks.",
+   "day": "2026-12-20",
+   "status": "new"
+  },
+  {
+   "idea": "Render an MMO-style circular Debuff Cooldown Ring in the corner that visibly sweeps clockwise to zero over the full duration of the movement.",
+   "where": "engine",
+   "why": "Gamers are conditioned not to look away while a status cooldown or channel bar is active; providing a clear countdown ring eliminates uncertainty about duration and deters premature swipe-aways.",
+   "effort": "S",
+   "test": "Evaluate end-screen retention (seconds 20 to end) on 5 Shorts with the cooldown ring versus control Shorts without it.",
+   "day": "2026-12-20",
+   "status": "new"
+  },
+  {
+   "idea": "Tag every exercise Short in the title, description, and HUD with a game-native difficulty tier: [Assist Mode] for regressions, [Normal Mode] for baseline, and [Hard Mode NG+] for progressions.",
+   "where": "writer",
+   "why": "Search viewers abandoning push-up content often do so because the variation is mismatched to their fitness level; game-familiar mode tags capture search queries for beginner and advanced variations without clinical jargon.",
+   "effort": "S",
+   "test": "Monitor YouTube Search impression-to-view click-through rate (CTR) and inbound search view share over a 14-day upload window.",
+   "day": "2026-12-20",
+   "status": "new"
   }
  ]
 }

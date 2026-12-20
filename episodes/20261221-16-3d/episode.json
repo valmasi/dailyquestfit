@@ -1,0 +1,187 @@
+{
+ "id": "20261221-16-3d",
+ "format": "quest3d",
+ "kind": "form_check",
+ "moment": "loading screen",
+ "moves": [
+  "squat"
+ ],
+ "exercise": "squat",
+ "number": 16,
+ "title": "How to Do Squats Correctly: Quads and Glutes Form",
+ "series": "DAILY QUEST #16",
+ "voice": "am_michael",
+ "hook": {
+  "lines": [
+   {
+    "text": "IS YOUR SQUAT",
+    "size": 104
+   },
+   {
+    "text": "BUGGED OUT?",
+    "size": 150,
+    "color": "gold"
+   }
+  ],
+  "say": "Check your stance before you squat.",
+  "images": {
+   "stand_lv1": "/assets/clips/squat_knees_in/key.png",
+   "stand_lv99": "/assets/clips/squat/key.png"
+  },
+  "tags": [
+   [
+    "WRONG",
+    "#ff3b4e",
+    "#ffffff"
+   ],
+   [
+    "RIGHT",
+    "#38f28a",
+    "#04140a"
+   ]
+  ],
+  "lv_before": "KNEES IN",
+  "lv_after": "KNEES OUT"
+ },
+ "segs": [
+  {
+   "kind": "move",
+   "clip": "squat_knees_in",
+   "title": "Knees Cave In",
+   "badge": {
+    "text": "WRONG",
+    "color": "red",
+    "icon": "x"
+   },
+   "min": 3.8,
+   "callouts": [
+    {
+     "label": "KNEES IN",
+     "at": "knees",
+     "color": "red",
+     "from": 1.4
+    }
+   ],
+   "say": "Knees caving? Drive knees out over your toes."
+  },
+  {
+   "kind": "move",
+   "clip": "squat_heels_up",
+   "title": "Heels Lift",
+   "badge": {
+    "text": "WRONG",
+    "color": "red",
+    "icon": "x"
+   },
+   "min": 3.8,
+   "callouts": [
+    {
+     "label": "HEELS UP",
+     "at": "heels",
+     "color": "red",
+     "from": 1.4
+    }
+   ],
+   "say": "Heels lifting? Keep your whole foot down."
+  },
+  {
+   "kind": "move",
+   "clip": "squat_back_round",
+   "title": "Back Rounds",
+   "badge": {
+    "text": "WRONG",
+    "color": "red",
+    "icon": "x"
+   },
+   "min": 3.8,
+   "callouts": [
+    {
+     "label": "BACK ROUNDS",
+     "at": "spine",
+     "color": "red",
+     "from": 1.4
+    }
+   ],
+   "say": "Back rounding? Keep chest up, back flat."
+  },
+  {
+   "kind": "move",
+   "clip": "squat_slow",
+   "title": "The Fix",
+   "badge": {
+    "text": "RIGHT",
+    "color": "green",
+    "icon": "check"
+   },
+   "slowmo": true,
+   "min": 6.0,
+   "callouts": [
+    {
+     "label": "KNEES OVER TOES",
+     "at": "knees",
+     "color": "green",
+     "from": 2.4
+    },
+    {
+     "label": "HEELS DOWN",
+     "at": "heels",
+     "color": "green",
+     "from": 3.0
+    },
+    {
+     "label": "QUADS + GLUTES",
+     "at": "quads",
+     "from": 3.8
+    }
+   ],
+   "say": "Knees wide, heels down, quads and glutes work."
+  }
+ ],
+ "finale": {
+  "title": "FORM PATCHED",
+  "line": "3 MISTAKES · 1 FIX",
+  "save": "SAVE FOR YOUR NEXT QUEUE",
+  "cells": [
+   {
+    "clip": "squat_knees_in",
+    "label": "KNEES IN",
+    "icon": "x",
+    "color": "red"
+   },
+   {
+    "clip": "squat_heels_up",
+    "label": "HEELS UP",
+    "icon": "x",
+    "color": "red"
+   },
+   {
+    "clip": "squat_back_round",
+    "label": "BACK ROUNDS",
+    "icon": "x",
+    "color": "red"
+   },
+   {
+    "clip": "squat",
+    "label": "THE FIX",
+    "icon": "check",
+    "color": "green"
+   }
+  ],
+  "say": "Save this and subscribe for tomorrow's quest.",
+  "next": "NEXT #17: JACKS + 2 MORE"
+ },
+ "description": "Learn how to do squats correctly with three quick form fixes for your quads and glutes.\n\nSQUAT BUGS FIXED (no equipment):\n1. Knees Cave In? Fix: knees out over the toes.\n2. Heels Lift? Fix: whole foot down.\n3. Back Rounds? Fix: chest up, back flat.\nThen Squats: 10 reps x3 sets (quads, glutes). Sit back, heels down, back flat.\n\nStop if anything hurts; ask a pro if you have an injury.\n#shorts #squats #workout #fitness\nDaily Quest #16: a new quest every day. Subscribe so you don't miss #17 (Jacks + 2 More).",
+ "tags": [
+  "how to do squats correctly",
+  "squat form",
+  "squats for beginners",
+  "squats",
+  "squat workout",
+  "squat mistakes",
+  "squats at home",
+  "squat form for beginners",
+  "daily quest fit"
+ ],
+ "first_comment": "Which of these three squat bugs caught you off guard?",
+ "search_phrase": "how to do squats correctly"
+}

@@ -4,7 +4,7 @@
   "angle": "mistake",
   "exercise": "pushup",
   "title": "LV.1 Push-Up → LV.99 Armor Chest",
-  "views": 88,
+  "views": 87,
   "likes": 0,
   "comments": 0,
   "avg_pct": 46.22,
@@ -13,8 +13,8 @@
   "engaged": 0.25287356321839083,
   "look": null,
   "hook": null,
-  "at": "2026-12-19",
-  "score": 0.33
+  "at": "2026-12-20",
+  "score": 0.312
  },
  "kc3vdJzCNdk": {
   "id": "20261208-16-pushup",
@@ -30,15 +30,15 @@
   "engaged": 0.2702702702702703,
   "look": "headband",
   "hook": null,
-  "at": "2026-12-19",
-  "score": 0.211
+  "at": "2026-12-20",
+  "score": 0.204
  },
  "NmSDKOA-m7g": {
   "id": "20261209-16-pushup",
   "angle": "gamer",
   "exercise": "pushup",
   "title": "Push-Ups: LV.1 Desk Slouch → LV.99 Posture",
-  "views": 9,
+  "views": 8,
   "likes": 0,
   "comments": 0,
   "avg_pct": 51.55,
@@ -47,8 +47,8 @@
   "engaged": 0.625,
   "look": "headset",
   "hook": null,
-  "at": "2026-12-19",
-  "score": 0.232
+  "at": "2026-12-20",
+  "score": 0.228
  },
  "DkNK93Qq-Kc": {
   "id": "20261211-16-pushup",
@@ -64,8 +64,8 @@
   "engaged": 0.16374269005847952,
   "look": "shades",
   "hook": null,
-  "at": "2026-12-19",
-  "score": 0.509
+  "at": "2026-12-20",
+  "score": 0.478
  },
  "vK6FYx82NNQ": {
   "id": "20261212-16-pushup",
@@ -81,8 +81,8 @@
   "engaged": 0.34146341463414637,
   "look": "backwards_cap",
   "hook": null,
-  "at": "2026-12-19",
-  "score": 0.269
+  "at": "2026-12-20",
+  "score": 0.262
  },
  "T-d-wdgg8g8": {
   "id": "20261214-16-pushup",
@@ -98,8 +98,8 @@
   "engaged": 0.42857142857142855,
   "look": "towel",
   "hook": "open_loop",
-  "at": "2026-12-19",
-  "score": 0.323
+  "at": "2026-12-20",
+  "score": 0.311
  },
  "TESoHo9X5H8": {
   "id": "20261215-16-pushup",
@@ -109,30 +109,47 @@
   "views": 53,
   "likes": 0,
   "comments": 0,
-  "avg_pct": 174.28,
+  "avg_pct": 169.31,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.14285714285714285,
+  "engaged": 0.16981132075471697,
   "look": "headband",
   "hook": "open_loop",
-  "at": "2026-12-19",
-  "score": 0.4
+  "at": "2026-12-20",
+  "score": 0.396
  },
  "z3d8Bd_c7Ls": {
   "id": "20261216-16-pushup",
   "angle": "patch",
   "exercise": "pushup",
   "title": "Push-Up Form Patch 1.08: Hitbox Fix → LV.99",
-  "views": 485,
+  "views": 484,
   "likes": 0,
   "comments": 0,
-  "avg_pct": 55.08,
+  "avg_pct": 55.730000000000004,
   "shares": 0,
   "subs": 0,
-  "engaged": 0.22077922077922077,
+  "engaged": 0.2236024844720497,
   "look": "headband",
   "hook": "question",
-  "at": "2026-12-19",
-  "score": 0.536
+  "at": "2026-12-20",
+  "score": 0.538
+ },
+ "AriUN8kAdIg": {
+  "id": "20261217-16-pushup",
+  "angle": "transformation",
+  "exercise": "pushup",
+  "title": "Push-Ups Every Day: LV.1 Unranked → LV.99 Mythic",
+  "views": 126,
+  "likes": 1,
+  "comments": 0,
+  "avg_pct": 63.85999999999999,
+  "shares": 0,
+  "subs": 0,
+  "engaged": 0.30434782608695654,
+  "look": "headset",
+  "hook": "stake",
+  "at": "2026-12-20",
+  "score": 0.449
  }
 }
