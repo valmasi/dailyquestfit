@@ -889,3 +889,13 @@ def test_q3writer_description_quest_log():
             if kind == "routine": assert W.MOVES[m]["title"] in d
     fc = W.episode("form_check", o, 15, ("squat",), "x")["description"]
     assert "1. Knees Cave In? Fix: knees out over the toes." in fc and "Then Squats: 10 reps x3 sets (quads, glutes)." in fc
+
+
+def test_quest3d_progress_bar():
+    # 2026-12-20: one pip per segment, verdict colours, back to back; none for a one-segment Short
+    from dqf import quest3d
+    segs = [{"t0": 1.8, "t1": 5.6, "badge": {"color": "red"}}, {"t0": 5.6, "t1": 9.4, "badge": {"color": "green"}}, {"t0": 9.4, "t1": 13.0}]
+    bar = quest3d.quest_bar(segs)
+    assert [b["c"] for b in bar] == ["red", "green", "cyan"]
+    assert all(a["t1"] == b["t0"] for a, b in zip(bar, bar[1:])) and bar[0]["t0"] == 1.8
+    assert quest3d.quest_bar(segs[:1]) is None

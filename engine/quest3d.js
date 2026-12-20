@@ -180,6 +180,24 @@ function q3Finale(t) {
   }
 }
 
+// Quest progress pips (2026-12-20 improvement task: viewers left at 3-6 s; a visible "2/3" with a filling pip shows how
+// little is left, like a cooldown ring). spec.qbar = [{t0, t1, c}] from dqf.quest3d.quest_bar; drawn beside the series
+// chip, outside the header's slide so it stays put across segments. Done = gold, active fills in its colour, next = dim.
+function q3Bar(t) {
+  const B = S.qbar; if (!B || B.length < 2) return;
+  const k = B.findIndex(b => t >= b.t0 && t < b.t1); if (k < 0) return;
+  const n = B.length, x0 = 806, x1 = 922, gap = 8, pw = (x1 - x0 - gap * (n - 1)) / n, y = 208, h = 24;
+  text(`${k + 1}/${n}`, 726, 232, { size: 30, fam: 'Orbitron', wt: 900, fill: C.white, align: 'left', name: 'q_bar' });
+  B.forEach((b, i) => {
+    const x = x0 + i * (pw + gap), col = VERD[b.c] || C.cyan;
+    ctx.save(); rr(x, y, pw, h, 5); ctx.fillStyle = 'rgba(6,16,34,.85)'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = i < k ? C.gold : i === k ? col : 'rgba(62,242,255,.35)'; ctx.stroke();
+    const f = i < k ? 1 : i === k ? clamp((t - b.t0) / Math.max(.1, b.t1 - b.t0)) : 0;
+    if (f > 0) { ctx.save(); rr(x, y, pw, h, 5); ctx.clip(); ctx.fillStyle = i < k ? C.gold : col; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12; ctx.fillRect(x, y, pw * f, h); ctx.restore(); }
+    ctx.restore();
+  });
+}
+
 function q3Caption(t, y = 496) {
   const c = (S.lines || []).find(c => t >= c.t0 && t < c.t1); if (!c) return;
   const a = easeOut(win(t, c.t0, c.t0 + .12));
@@ -212,7 +230,7 @@ function drawQuest3d(t) {
       const fr = q3Draw(seg.clip, seg, t, Q3, clamp(d / .2));
       ctx.restore();
       if (enter > .98) q3Callouts(seg, t, fr);
-      q3Header(seg, t); q3Stamp(seg, t);
+      q3Header(seg, t); q3Bar(t); q3Stamp(seg, t);
       if (seg.slowmo || (seg.speed && seg.speed < 1)) text('SLOW-MO', 120, 1440, { size: 44, fam: 'Orbitron', wt: 900, fill: C.cyan, glow: C.cyan, align: 'left', name: 'q_slowmo' });
       q3Caption(t);
     }

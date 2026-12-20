@@ -83,6 +83,13 @@ def srt(caps, path):
     path.write_text("\n".join(f"{i + 1}\n{ts(c['t0'])} --> {ts(c['t1'])}\n{c['text']}\n" for i, c in enumerate(caps)), encoding="utf8")
 
 
+def quest_bar(segs):
+    """Progress pips for the quest (one per segment after the hook): [{t0, t1, c}], c = the verdict colour (red for a
+    WRONG demo, green for the fix, cyan otherwise). None for a one-segment Short (nothing to count)."""
+    bar = [{"t0": s["t0"], "t1": s["t1"], "c": (s.get("badge") or {}).get("color", "cyan")} for s in segs]
+    return bar if len(bar) >= 2 else None
+
+
 def build(pid):
     d, ep = load(pid)
     vo = ep.get("voice", "am_michael")
@@ -117,7 +124,7 @@ def build(pid):
           "hook": {"t1": hook_end, "lines": hk["lines"], "progress": hk.get("progress"), "tags": hk.get("tags"),
                    "lv_before": hk.get("lv_before", "LV. 1"), "lv_after": hk.get("lv_after", "LV. 99"), "impact": .06},
           "header": {"series": ep["series"]}, "clips": clips, "segs": segs, "finale": F,
-          "lines": caps, "captions": [], "flashes": [hook_end + .02]}
+          "qbar": quest_bar(segs), "lines": caps, "captions": [], "flashes": [hook_end + .02]}
     core.save(d / "spec.json", sp)
     return d, ep, sp, vr
 

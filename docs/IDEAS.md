@@ -3,10 +3,11 @@
 Brainstormed daily by `dqf.insights.brainstorm` (Gemini). The daily Claude improvement task
 picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected` with a reason) in state/ideas.json.
 
-## New (67)
+## New (66)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
+| 2026-12-12 | Deploy an automated webhook script that replies to the first 20 comments within 60 minutes with an authentic RPG guild rank and dynamic XP verification message. | comments | M | Measure first-hour comment volume and the resulting 24-hour Shorts feed impressions compared to unassisted uploads. |
 | 2026-12-13 | Trigger retro arena-shooter announcer voice cues ('Killing Spree', 'Rampage', 'Dominating', 'Godlike') synthesized over the phonk track at reps 3, 6, 8, and 10. | sound | S | A/B test across 6 push-up Shorts to measure if average percentage viewed (avg_pct) increases past our current 48% baseline toward rival @Workout4D's 19-second full-watch median. |
 | 2026-12-13 | Display a Souls-style 'Equip Load' status meter on the form callout that shifts from 'Heavy / Fat Roll (Overencumbered)' on the mistake to 'Light Roll (Optimal)' on the fix. | engine | M | Compare retention drop-off during the form cue timestamp between standard form-cue Shorts and Equip-Load HUD Shorts to verify whether mid-Short drop drops by at least 10%. |
 | 2026-12-13 | Host a communal 'Raid Boss HP' battle in the pinned comment where every user comment deals 100 DMG to a weekly boss, with the pinned comment updating daily. | comments | S | Monitor comments_per_1k on 4 consecutive uploads, targeting an increase from our baseline (~10-28 per 1k) toward 50+ per 1k comments. |
@@ -45,10 +46,9 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-20 | Embed a 3-frame rapid-cycling Buff Roulette card at second 5 with an on-screen prompt: PAUSE TO ROLL YOUR DAILY BUFF. | engine | S | A/B test across 10 single-exercise Shorts: compare Average Percentage Viewed and retention rate at second 6 between roulette and standard cut. |
 | 2026-12-20 | Render a circular tactical zoom picture-in-picture inset in the upper corner from second 3 to 7 focused tightly on the primary joint angle. | engine | M | Measure second 3-to-6 retention drop rate across 5 consecutive Shorts utilizing the tactical inset against historical baseline loss of 28-30%. |
 | 2026-12-20 | Add a crisp, syncopated rhythm-game audio woodblock beat and visual target pulse ring locking the eccentric and concentric cadence to 2 seconds down, 1 second up. | sound | S | Track seconds 6-15 retention stability and average watch time on metronome-paced Shorts compared to flat background phonk tracks. |
-| 2026-12-20 | Render an MMO-style circular Debuff Cooldown Ring in the corner that visibly sweeps clockwise to zero over the full duration of the movement. | engine | S | Evaluate end-screen retention (seconds 20 to end) on 5 Shorts with the cooldown ring versus control Shorts without it. |
 | 2026-12-20 | Tag every exercise Short in the title, description, and HUD with a game-native difficulty tier: [Assist Mode] for regressions, [Normal Mode] for baseline, and [Hard Mode NG+] for progressions. | writer | S | Monitor YouTube Search impression-to-view click-through rate (CTR) and inbound search view share over a 14-day upload window. |
 
-## Done (31)
+## Done (32)
 
 | Day | Idea | Where | Effort | Test |
 |---|---|---|---|---|
@@ -83,6 +83,7 @@ picks the best `new` idea, builds it, tests it and marks it `done` (or `rejected
 | 2026-12-18 | Snap finale for the 3D Shorts: the spoken finale line max 9 words (was 14, e.g. 'Save it and subscribe for tomorrow's quest.') and the finale = max(3.2 s, line + 1.0 s) (was max(3.6 s, line + 1.5 s)); the move grid, save line and subscribe tap still land. | 3D writer + timeline (dqf/q3writer.py check/prompt, dqf/quest3d.py finale_len) | S | Avg % viewed, finale retention and loops on 3D Shorts written from the 2026-12-19 run on vs the first 3D Shorts (pilots + 12-19); subscribers per 1k must not fall. |
 | 2026-12-19 | Searchable 3D routine titles: a routine title must name at least one of its moves (e.g. 'Push-Ups', 'Split Squats'), the writer's search phrases for routines come from today's moves ('push ups at home', 'glute bridges for beginners', plus terms that already found us) before the generic home-workout phrases, and the tags always lead with the exact search phrase (fixed in code, not left to the model). | 3D writer + seo (dqf/q3writer.py keywords/check/lead_tags) | S | Search share and search-sourced views on 3D routine Shorts written from the 2026-12-19 run on vs the first 3D routine (pilot 'Queue Popped? 3 Moves Before Your Match'); Hit = yes in 'Search: aimed vs found'. |
 | 2026-12-19 | Include a standardized 'Quest Biomechanics Metadata' block in the description defining exercise movement patterns, joint targets, and bodyweight equipment tags. | upload | S | Monitor YouTube Search term accuracy and search-driven view share (search_share) over a 14-day sample following description metadata standardization. |
+| 2026-12-20 | Render an MMO-style circular Debuff Cooldown Ring in the corner that visibly sweeps clockwise to zero over the full duration of the movement. | engine | S | Evaluate end-screen retention (seconds 20 to end) on 5 Shorts with the cooldown ring versus control Shorts without it. |
 
 ## Rejected (3)
 

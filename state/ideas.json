@@ -935,7 +935,8 @@
    "effort": "S",
    "test": "Evaluate end-screen retention (seconds 20 to end) on 5 Shorts with the cooldown ring versus control Shorts without it.",
    "day": "2026-12-20",
-   "status": "new"
+   "status": "done",
+   "note": "2026-12-20: built as quest progress pips beside the series chip (n/N + one pip per segment that fills like a cooldown, gold when done, red/green on form checks) instead of a corner ring: the corners are taken by callouts and the Shorts buttons."
   },
   {
    "idea": "Tag every exercise Short in the title, description, and HUD with a game-native difficulty tier: [Assist Mode] for regressions, [Normal Mode] for baseline, and [Hard Mode NG+] for progressions.",
