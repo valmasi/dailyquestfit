@@ -899,3 +899,32 @@ def test_quest3d_progress_bar():
     assert [b["c"] for b in bar] == ["red", "green", "cyan"]
     assert all(a["t1"] == b["t0"] for a, b in zip(bar, bar[1:])) and bar[0]["t0"] == 1.8
     assert quest3d.quest_bar(segs[:1]) is None
+
+
+def test_q3writer_hook_experiments(monkeypatch, tmp_path):
+    """2026-12-21 (cloud): 3D hooks were all flat commands ('Check your stance before you squat.') and their pattern was
+    never recorded. Each 3D Short now uses one honest hook pattern (learn.choose_hook), checked in code and recorded."""
+    import random
+    from dqf import q3writer as W, learn, core, main as M
+    assert set(W.Q3_HOOKS) == set(writer.HOOKS)                               # same patterns: one shared score table
+    assert "mistake" not in W.HOOK_FIT["routine"] and "mistake" not in W.HOOK_FIT["xray"] and "mistake" in W.HOOK_FIT["form_check"]
+    o = _q3_words("form_check")
+    assert W.check("form_check", o, [], ("squat",), "question") == []         # "Waiting for your match? Stand up."
+    errs = " | ".join(W.check("form_check", dict(o, hook_say="Your knees cave in when you squat."), [], ("squat",), "question"))
+    assert "question" in errs and "hook_say" in errs
+    assert any("filler" in e for e in W.check("routine", dict(_q3_words("routine"), hook_say="Let's warm up your legs."), [], ("jumping_jack", "squat", "calf_raise")))
+    assert any("speak to the viewer" in e for e in W.check("xray", dict(_q3_words("xray"), hook_say="Squat scan incoming."), [], ("squat",)))
+    assert any("does not fit" in e for e in W.check("routine", _q3_words("routine"), [], ("jumping_jack", "squat", "calf_raise"), "mistake"))
+    monkeypatch.setattr(learn, "METRICS", tmp_path / "m.json")
+    assert {learn.choose_hook([], random.Random(i), allowed=W.HOOK_FIT["routine"]) for i in range(80)} == set(W.HOOK_FIT["routine"])
+    # write(): the chosen pattern goes into the prompt, the check and the episode (and from there the history entry)
+    calls = []
+    monkeypatch.setattr(core, "ask", lambda *a, **k: (calls.append(a[1]) or dict(_q3_words("form_check"), search_phrase=""), None))
+    monkeypatch.setattr(core, "ROOT", tmp_path)
+    monkeypatch.setattr(W, "keywords", lambda kind, moves: [])
+    hist = [{"format": "quest3d", "status": "scheduled", "kind": "routine"}]  # next kind: form_check
+    ep = W.write("_t", hist, 5, hook="question")
+    assert ep["kind"] == "form_check" and ep["hook_pattern"] == "question" and W.Q3_HOOKS["question"] in calls[0] and len(calls) == 1
+    ep2 = W.write("_t2", hist, 5, hook="mistake")
+    assert ep2["hook_pattern"] == "mistake" and W.Q3_HOOKS["mistake"] in calls[1]
+    assert '"hook": ep.get("hook_pattern")' in open(M.__file__, encoding="utf8").read()   # recorded -> learn.update -> hook table

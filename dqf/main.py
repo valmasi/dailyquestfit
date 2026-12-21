@@ -162,6 +162,7 @@ def quest3d_slot(slot, at, hist, n, up):
         record({"status": "held", "id": ep_id, "format": "quest3d", "reason": str(h), "at": dt.datetime.now(dt.timezone.utc).isoformat()})
         core.log(f"HELD {ep_id}: {h}: a single push-up Short fills the slot instead"); return False   # never an empty day
     entry = {"status": "made", "id": ep_id, "format": "quest3d", "kind": ep["kind"], "moment": ep["moment"], "moves": ep["moves"],
+             "hook": ep.get("hook_pattern"),                     # 3D hook experiments (2026-12-21): scored by learn/insights
              "exercise": ep["exercise"], "title": ep["title"], "publish_at": at, "number": n, "usd": round(core.spent["usd"], 3),
              "viewer": json.dumps(v)[:300]}
     if up:

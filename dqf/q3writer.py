@@ -139,8 +139,10 @@ def lead_tags(tags, phrase, n=12):
 def _words(s): return len(re.findall(r"[A-Za-z0-9'-]+", s or ""))
 
 
-def check(kind, o, kw, moves=()):
-    errs = []
+def check(kind, o, kw, moves=(), hook=None):
+    from .writer import hook_errors
+    errs = [e.replace("narration_hook", "hook_say") for e in hook_errors(o.get("hook_say") or "", hook)]   # hook gate (2026-12-21)
+    if hook and hook not in HOOK_FIT[kind]: errs.append(f"hook pattern {hook!r} does not fit a {kind} Short")
     if not (20 <= len(o["title"]) <= 60): errs.append(f"title must be 20-60 characters (is {len(o['title'])})")
     if kind != "routine" and "squat" not in o["title"].lower(): errs.append("title must say 'squat' (search)")
     if kind == "routine" and moves and not names_a_move(o["title"], moves):   # 2026-12-19: searchable routine titles
@@ -195,6 +197,24 @@ def next_quest(hist, kind, moves):
     nk, _ = kind_for(h)
     if nk != "routine": return NEXT_LABEL[nk]
     return f"{MOVES[order_for(h)[0]]['label']} + 2 MORE"
+
+
+# Hook experiments for 3D (2026-12-21 improvement task, cloud): the 2D writer's hook patterns (2026-12-13) never carried
+# over, so every 3D hook came out as the same flat command ("Check your stance before you squat.", "Clear this quick
+# circuit before you respawn.") while we lose 30-55% of viewers by 3-6 s. Now each 3D Short uses ONE named pattern,
+# chosen by learn.choose_hook (engaged share, shared with the 2D Shorts' scores), the hook gate (writer.hook_errors:
+# no filler opener, speaks to the viewer, no invented stats, a question ends with '?') is checked in code, and the
+# pattern is recorded so docs/INSIGHTS.md's hook table scores 3D Shorts too. Only patterns the Short pays off:
+# routines and x-rays show no mistake, so they never use 'mistake'.
+Q3_HOOKS = {
+    "question": 'a challenge question to the viewer ("Can you squat ten without your heels lifting?"). It ends with "?"',
+    "mistake": 'a callout of the mistake this Short fixes ("Your knees cave in when you squat.")',
+    "open_loop": 'an open loop this Short pays off ("Your squat is missing one thing.")',
+    "stake": 'a gamer stake tied to the moment ("Your legs are AFK this whole queue.")',
+    "dare": 'a friendly gamer dare to finish every rep with clean form ("Bet you can\'t keep form for all three.")',
+}
+HOOK_FIT = {"routine": ("question", "open_loop", "stake", "dare"), "form_check": tuple(Q3_HOOKS),
+            "xray": ("question", "open_loop", "stake", "dare")}
 
 
 FIXES = ("knees out over the toes", "whole foot down", "chest up, back flat")   # the spoken fixes the prompt asks for
@@ -268,8 +288,10 @@ def episode(kind, o, number, moves, moment, nxt=None):
             "description": desc, "tags": lead_tags(o["tags"], o.get("search_phrase")), "first_comment": o["first_comment"].strip(), "search_phrase": o["search_phrase"]}
 
 
-def write(ep_id, hist, number, recent_titles=()):
+def write(ep_id, hist, number, recent_titles=(), hook=None):
+    from . import learn
     kind, made = kind_for(hist)
+    hook = hook if hook in HOOK_FIT[kind] else learn.choose_hook(hist, allowed=HOOK_FIT[kind])
     moment = moment_for(hist)
     moves = order_for(hist) if kind == "routine" else ("squat",)
     kw = keywords(kind, moves)
@@ -298,7 +320,9 @@ Search phrases people type on YouTube today: {kw[:20]}
 Write:
 - title: 20-60 chars, catchy, says what it trains{' and the word squat' if kind != 'routine' else ' and names at least one move (e.g. ' + ' / '.join(MOVES[m]['title'] for m in moves) + ') so search finds it'}, gamer flavour welcome (no other game's name).
 - hook_small (<=16 chars) + hook_big (<=12 chars): the first-frame headline, ALL CAPS, the two lines read as ONE thought about this Short's moment or mistake (e.g. "QUEUE TIMER" / "RUNNING?").
-- hook_say: <=8 words spoken over the first frame; talk to the viewer (you/your or a question), no filler opener.
+- hook_say: <=8 words spoken over the first frame; talk to the viewer (you/your or a question), no filler opener
+  ("Check/Clear/Time to/Let's..." commands lose viewers). Use THIS hook pattern: {Q3_HOOKS[hook]}. The headline
+  (hook_small + hook_big) says the same thing.
 - says: as described above.
 - finale_title (<=14 chars, ALL CAPS) + save_line (<=28 chars, ALL CAPS, e.g. "SAVE IT FOR YOUR NEXT QUEUE").
 - finale_say: <=9 words, ask them to save it and subscribe for tomorrow's quest (e.g. "Save it and subscribe for tomorrow's quest.").
@@ -310,11 +334,11 @@ Write:
     for _ in range(3):
         p = prompt + (f"\n\nYour last answer broke these rules, fix them: {errs}" if errs else "")
         o, _ = core.ask(core.CFG["models"]["text"], p, schema=schema, system=SYSTEM, temperature=.9)
-        errs = check(kind, o, kw, moves)
+        errs = check(kind, o, kw, moves, hook)
         if not errs: break
     if errs: raise core.Hold(f"3D writer broke rules three times: {errs}")
-    ep = {"id": ep_id, **episode(kind, o, number, moves, moment, next_quest(hist, kind, moves))}
+    ep = {"id": ep_id, **episode(kind, o, number, moves, moment, next_quest(hist, kind, moves)), "hook_pattern": hook}
     d = core.ROOT / "episodes" / ep_id; d.mkdir(parents=True, exist_ok=True)
     (d / "episode.json").write_text(json.dumps(ep, indent=1, ensure_ascii=False), encoding="utf8")
-    core.log(f"wrote 3D {kind} {ep_id}: {ep['title']} (${core.spent['usd']:.3f})")
+    core.log(f"wrote 3D {kind} {ep_id} (hook: {hook}): {ep['title']} (${core.spent['usd']:.3f})")
     return ep

@@ -946,6 +946,16 @@
    "test": "Monitor YouTube Search impression-to-view click-through rate (CTR) and inbound search view share over a 14-day upload window.",
    "day": "2026-12-20",
    "status": "new"
+  },
+  {
+   "idea": "Hook experiments for the 3D Shorts: each 3D Short uses one named hook pattern (question, mistake, open loop, gamer stake, dare) chosen by learn.choose_hook from engaged share; the hook gate (no filler, speaks to the viewer, no invented stats, a question ends with '?') is checked in code, and the pattern is recorded so the hook table scores 3D Shorts too. Routines and x-rays never use 'mistake' (nothing to pay it off).",
+   "where": "3D writer + learn (dqf/q3writer.py Q3_HOOKS/HOOK_FIT/check/write, dqf/learn.choose_hook allowed, dqf/main.py history 'hook')",
+   "why": "All three 3D hooks so far were the same flat command ('Check your stance before you squat.', 'Clear this quick circuit before you respawn.', 'Scan your squat form with this rep.'); every Short loses 30-55% of viewers by 3-6 s, and the 2D hook experiment stopped learning when the format switched.",
+   "effort": "S",
+   "test": "Engaged share (viewed vs swiped away) and retention at 3 s on 3D Shorts from 2026-12-22 on, per pattern, in docs/INSIGHTS.md 'Hook experiments'.",
+   "day": "2026-12-21",
+   "status": "done",
+   "note": "2026-12-21 (cloud): built; pytest 56 passed."
   }
  ]
 }

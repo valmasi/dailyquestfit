@@ -68,9 +68,10 @@ def hook_scores(m=None):
     return {h: [x["engaged"] for x in m.values() if x.get("hook") == h and x.get("engaged") is not None] for h in HOOKS}
 
 
-def choose_hook(hist, rng=random):
-    by = hook_scores()
-    allv = [v for vs in by.values() for v in vs]
+def choose_hook(hist, rng=random, allowed=None):
+    """allowed: the patterns this Short can honestly pay off (3D routines and x-rays show no mistake; 2026-12-21)."""
+    by = {h: vs for h, vs in hook_scores().items() if not allowed or h in allowed}
+    allv = [v for vs in hook_scores().values() for v in vs]
     base = statistics.mean(allv) if allv else .3
     last = [e.get("hook") for e in hist if e.get("status") in ("scheduled", "made") and e.get("hook")][-1:]
     best, pick = -9, None
