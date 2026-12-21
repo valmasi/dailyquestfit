@@ -956,6 +956,51 @@
    "day": "2026-12-21",
    "status": "done",
    "note": "2026-12-21 (cloud): built; pytest 56 passed."
+  },
+  {
+   "idea": "Overlay a transparent LiveSplit-style speedrun split timer in the upper corner tracking rep milestone splits with green negative deltas against a simulated PB pace.",
+   "where": "engine",
+   "why": "Speedrunning culture is universally recognized by gamers under 30; dynamic split times and flashing green pace deltas create urgency and visual progression that fight the steep mid-video retention decay between 6 and 15 seconds.",
+   "effort": "M",
+   "test": "Compare average viewer retention in the 6.0-15.0s window across 5 Shorts rendered with the speedrun HUD against our current baseline push-up videos.",
+   "day": "2026-12-21",
+   "status": "new"
+  },
+  {
+   "idea": "Replace the static form-mistake breakdown at seconds 3 to 5 with a sudden comical ragdoll physics wipeout and instant respawn animation paired with an arcade defeat sound effect.",
+   "where": "engine",
+   "why": "Analytics show a catastrophic cliff between seconds 3.0 and 6.0 where we lose 30-40% of all viewers; subverting dry biomechanics lectures with unexpected gaming slapstick and an instant respawn prevents the early swipe-away.",
+   "effort": "M",
+   "test": "Measure retention loss in the 3.0-6.0s scene interval on the next 4 form-check Shorts, aiming to cut viewer loss from ~30% down to under 15%.",
+   "day": "2026-12-21",
+   "status": "new"
+  },
+  {
+   "idea": "Reframe the outro subscription CTA as joining the channel Guild Roster, displaying an animated party level meter that prompts viewers to subscribe to join the guild and unlock tomorrow's raid buff.",
+   "where": "writer",
+   "why": "Generic subscribe buttons are ignored by under-30 gamers; reframing channel subscription as collective guild enrollment activates gaming clan identity and mutual progression, directly targeting our current 0.0 subs per 1k views.",
+   "effort": "S",
+   "test": "Track subscription conversion per 1,000 views over a 10-Short test batch against our current historical average of 0.0 subscribers.",
+   "day": "2026-12-21",
+   "status": "new"
+  },
+  {
+   "idea": "Optimize title prefixes and description headers for the high-volume 'IRL Level Up / Solo Leveling Workout' search cluster to capture organic gamer self-improvement queries without making fat-loss claims.",
+   "where": "seo",
+   "why": "Our organic search share reaches up to 43% but brings sporadic search terms; indexing systematically under the massive 'IRL quest' and 'Solo Leveling workout' queries brings high-intent gamer traffic looking specifically for video-game-styled fitness.",
+   "effort": "S",
+   "test": "Monitor organic YouTube Search impressions and search traffic percentage in YouTube Analytics over a 14-day window following upload.",
+   "day": "2026-12-21",
+   "status": "new"
+  },
+  {
+   "idea": "Pin an input-war debate prompt on posture-related Shorts pitting peripherals against each other (e.g., 'Controller Grip or Mouse & Keyboard: which one breaks your wrists harder?').",
+   "where": "comments",
+   "why": "Our viewer comment rate is currently flat at zero because generic questions create no emotional stakes; tribal hardware debates ignite passionate, low-friction arguments among gamers defending their primary control scheme.",
+   "effort": "S",
+   "test": "Measure viewer comments per 1,000 views across 5 uploads with the input-war pinned comment, targeting at least 2 distinct viewer comments per video to break the 0.0 comments/1k plateau.",
+   "day": "2026-12-21",
+   "status": "new"
   }
  ]
 }

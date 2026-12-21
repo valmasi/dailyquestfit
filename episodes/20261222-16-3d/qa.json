@@ -1,0 +1,87 @@
+{
+ "pilot": "20261222-16-3d",
+ "pass": true,
+ "checks": {
+  "final.mp4 exists": true,
+  "1080x1920": true,
+  "30 fps": true,
+  "Shorts length 15-60 s": true,
+  "audio track": true,
+  "loudness -14 LUFS (+-1)": true,
+  "layout audit: all text inside the Shorts safe area": true,
+  "anatomy QA passed: jumping_jack": true,
+  "clip complete: jumping_jack (48 frames)": true,
+  "anatomy QA passed: push_up": true,
+  "clip complete: push_up (78 frames)": true,
+  "anatomy QA passed: squat": true,
+  "clip complete: squat (96 frames)": true,
+  "no black frames": true,
+  "no frozen picture > 1.6 s": true,
+  "captions cover every spoken word": true,
+  "captions short (<= 30 chars)": true,
+  "captions.srt written": true,
+  "narration ends before the video": true,
+  "monetisation-safe claims (no body-change/medical claims)": true,
+  "licences registered (MakeHuman CC0, Blender, Kokoro, fonts, Omni)": true,
+  "recurring cost under $1 (this Short $0.00)": true
+ },
+ "probe": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30.0,
+  "audio": true,
+  "seconds": 19.69
+ },
+ "audio": {
+  "lufs": -14.0,
+  "peak_db": -1.38
+ },
+ "usd": 0,
+ "clips": [
+  "jumping_jack",
+  "push_up",
+  "squat"
+ ],
+ "passed": true,
+ "scenes": {
+  "duration": 19.69,
+  "marks": [
+   [
+    "hook",
+    0
+   ],
+   [
+    "move1",
+    2.8
+   ],
+   [
+    "move2",
+    7.18
+   ],
+   [
+    "move3",
+    11.38
+   ],
+   [
+    "finale",
+    16.11
+   ]
+  ]
+ },
+ "viewer": {
+  "hook_score": 84,
+  "muscle_info_clear": 85,
+  "form_correct": true,
+  "form_notes": "All exercises display safe and biomechanically sound form: jumping jacks show soft landing mechanics, squats adhere to proper hip hinge with a flat back and heels down, and push-ups maintain a rigid trunk line through full range of motion.",
+  "glitch_severity": 1,
+  "glitches": [
+   "00:16-00:18: Redundant call-to-action text layered around the subscribe button ('SAVE IT AND SUBSCRIBE' and 'SAVE IT FOR YOUR NEXT PATCH' clash visually)."
+  ],
+  "readability": 90,
+  "overall": 87,
+  "fixes": [
+   "Clean up the outro text at 00:16-00:18 by removing duplicate CTA captions above and below the subscribe button.",
+   "Refine the glute callout pointer in the squat section to target the posterior hip rather than the upper anterior thigh."
+  ]
+ }
+}

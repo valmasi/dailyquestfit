@@ -1,0 +1,151 @@
+{
+ "id": "20261222-16-3d",
+ "format": "quest3d",
+ "kind": "routine",
+ "moment": "patch downloading",
+ "moves": [
+  "jumping_jack",
+  "squat",
+  "push_up"
+ ],
+ "exercise": "jumping_jack",
+ "number": 17,
+ "title": "Patch Download Buff: Jumping Jacks and 10 Push Ups",
+ "series": "DAILY QUEST #17",
+ "voice": "am_michael",
+ "hook": {
+  "lines": [
+   {
+    "text": "CAN YOU BEAT",
+    "size": 104
+   },
+   {
+    "text": "THE PATCH?",
+    "size": 150,
+    "color": "gold"
+   }
+  ],
+  "say": "Can you finish before your patch downloads?",
+  "images": {
+   "stand_lv1": "/assets/clips/hook_lv1.png",
+   "stand_lv99": "/assets/clips/hook_lv99.png"
+  }
+ },
+ "segs": [
+  {
+   "kind": "move",
+   "clip": "jumping_jack",
+   "num": "#1",
+   "title": "Jumping Jacks",
+   "sub": "SHOULDERS · CALVES",
+   "chips": [
+    "30 SEC",
+    "x3 SETS"
+   ],
+   "reps": 2,
+   "callouts": [
+    {
+     "label": "SHOULDERS",
+     "at": "delts",
+     "from": 0.7
+    },
+    {
+     "label": "CALVES",
+     "at": "calves",
+     "from": 1.2
+    }
+   ],
+   "say": "One. Jumping jacks. Arms all up, land softly."
+  },
+  {
+   "kind": "move",
+   "clip": "squat",
+   "num": "#2",
+   "title": "Squats",
+   "sub": "QUADS · GLUTES",
+   "chips": [
+    "10 REPS",
+    "x3 SETS"
+   ],
+   "min": 4.2,
+   "callouts": [
+    {
+     "label": "QUADS",
+     "at": "quads",
+     "from": 1.4
+    },
+    {
+     "label": "GLUTES",
+     "at": "glutes",
+     "from": 1.9
+    }
+   ],
+   "say": "Two. Squats. Sit back, heels down, back flat."
+  },
+  {
+   "kind": "move",
+   "clip": "push_up",
+   "num": "#3",
+   "title": "Push-Ups",
+   "sub": "CHEST · TRICEPS",
+   "chips": [
+    "10 REPS",
+    "x3 SETS"
+   ],
+   "min": 3.6,
+   "callouts": [
+    {
+     "label": "CHEST",
+     "at": "chest",
+     "from": 1.0
+    },
+    {
+     "label": "TRICEPS",
+     "at": "triceps",
+     "from": 1.6
+    }
+   ],
+   "say": "Three. Push-ups. Keep a straight hitbox, lower with control."
+  }
+ ],
+ "finale": {
+  "title": "PATCH COMPLETE",
+  "line": "3 MOVES · x3 SETS",
+  "save": "SAVE IT FOR YOUR NEXT PATCH",
+  "cells": [
+   {
+    "clip": "jumping_jack",
+    "label": "1. JACKS",
+    "note": "30 SEC · x3"
+   },
+   {
+    "clip": "squat",
+    "label": "2. SQUATS",
+    "note": "10 REPS · x3"
+   },
+   {
+    "clip": "push_up",
+    "label": "3. PUSH-UPS",
+    "note": "10 REPS · x3"
+   }
+  ],
+  "say": "Save it and subscribe for tomorrow's quest.",
+  "next": "NEXT #18: X-RAY SQUAT"
+ },
+ "description": "Level up with 10 push ups and quick bodyweight reps while your game updates. Build quad and chest strength with no gear needed.\n\nQUEST LOG (no equipment):\n1. Jumping Jacks: 30 sec x3 sets (shoulders, calves). Arms all the way up, land softly.\n2. Squats: 10 reps x3 sets (quads, glutes). Sit back, heels down, back flat.\n3. Push-Ups: 10 reps x3 sets (chest, triceps). Body in one line, lower with control.\n\nStop if anything hurts; ask a pro if you have an injury.\n#shorts #pushups #squats #homeworkout\nDaily Quest #17: a new quest every day. Subscribe so you don't miss #18 (X-ray Squat).",
+ "tags": [
+  "10 push ups",
+  "push ups",
+  "jumping jacks",
+  "squats",
+  "push ups at home",
+  "squats at home",
+  "home workout no equipment",
+  "quick workout",
+  "gamer workout",
+  "daily quest"
+ ],
+ "first_comment": "What game are you patching right now?",
+ "search_phrase": "10 push ups",
+ "hook_pattern": "question"
+}
